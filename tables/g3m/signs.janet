@@ -859,6 +859,7 @@
    {:here "might you" :to "4-345-0-13456" :at :word :joins :next
     :join-only ["the"]}
    {:here "mightn't" :to "4-345-3" :at :word}
+   {:here "mighti" :to "4-345-24" :word-ends ["er" "est" "ly" "ness"]}
    {:here "mighty" :to "4-345-13456" :at :word-end}
    {:here "mind" :to "5-345"}
    {:here "mindy" :to "134-35-145-13456" :at :word}
