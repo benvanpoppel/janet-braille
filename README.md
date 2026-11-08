@@ -418,6 +418,7 @@ python3 test/check.py tables/g3m.janet path/to/en-g3m.ctb test/data/prose-held.t
 python3 test/linediff.py tables/g3m.janet path/to/en-g3m.ctb test/data/prose-dev.txt
 python3 test/check-search.py tables/g3m.janet CORPUS test/data/words-20k.txt
 janet test/collisions.janet tables/g3m.janet test/data/words-20k.txt
+python3 test/make-liblouis-yaml.py path/to/en-g3m.ctb en-g3m.yaml
 python3 test/check.py tables/ueb-g2.janet en-ueb-g2.ctb test/data/prose-held.txt -v 20
 python3 test/worddiff.py tables/ueb-g2.janet en-ueb-g2.ctb test/data/prose-dev.txt
 python3 test/backdiff.py tables/ueb-g2.janet test/data/prose-dev.txt
@@ -429,7 +430,8 @@ path, or a path) and checks round trips. liblouis's translations are cached besi
 only needed to make new ones. `worddiff.py` and `backdiff.py` list the
 words that differ, most frequent first. `check-search.py` round-trips
 a corpus through back-translation by search, and `collisions.janet` lists
-words a table writes alike.
+words a table writes alike. `make-liblouis-yaml.py` writes liblouis's
+own YAML tests for en-g3m.ctb from the G3M test data.
 
 The test texts are from Project Gutenberg (public domain); the word
 lists are from github.com/first20hours/google-10000-english.
