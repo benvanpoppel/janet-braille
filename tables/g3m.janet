@@ -223,6 +223,11 @@
     # where ⠄ would follow it, so ⠠⠄ can't be taken for the phrase's end:
     # directly before the close (BOHEMIA ⠃⠕⠓⠑⠍⠊⠁⠠⠄, not ⠍⠠⠠⠄) or an
     # apostrophe (AUSTRALIA'S ⠜⠇⠊⠁⠄⠎) (§1.2).
+    # A capital EN ending a word is written out, E then N: ⡢ there is >
+    # (AmEn ⡁⠍⡑⠝).
+    (and (= (get-in m [:rule :sign :here]) "en") (upper? (in cps (m :start)))
+         (not (g/letter-cp? (get cps (m :end) 32))) (not (in-phrase? ctx (m :start))))
+    false
     (and (> len 0) (ends-in-6? m) (in-phrase? ctx (m :start))
          (or (some (fn [[_ e]] (= e (m :end))) (caps-phrases ctx))
              (index-of (get cps (m :end)) [39 0x2019])))

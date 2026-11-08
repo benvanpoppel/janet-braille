@@ -176,8 +176,11 @@
    {:here "." :to "2567" :before :space :after :space}
    {:here "/" :to "5-2" :at :inside}
    {:here ":" :to "258" :at :not-end}
-   {:here ";" :to "56-23" :at :not-end}
-   {:here ";" :to "56-23" :before :space}
+   {:here ";" :to "6-23" :at :not-end}
+   {:here ";" :to "6-23" :before :space}
+   # > starting a word takes the dot-6 escape: ⡢ there is a capital EN
+   {:here ">" :to "6-267" :before '(+ :bot (* (! (+ :letter (range "09"))) :char))
+    :after '(+ :letter (range "09"))}
    {:here "?" :to "2368" :at :not-end}
    {:here "?" :to "2368" :before :space}
    {:here "a" :to "1" :at :word :joins :next :join-only ["the"]}

@@ -45,6 +45,18 @@ bb's	⠰⠃⠃⠄⠎
 they'll	⠈⠣⠄⠇⠇
 q	⠰⠠⠟
 AG	⡁⡛
+# Dot-6 escapes: ; touching a letter, > starting a word; a capital EN
+# ending a word is written out (§2)
+a;b	⠁⠠⠆⠰⠃
+x ;y	⠰⠭⠀⠠⠆⠰⠽
+>abc	⠠⡢⠁⠃⠉
+>5	⠠⡢⢑
+(>5)	⢆⠠⡢⢑⡰
+3>2	⢉⡢⢃
+a>b	⠁⡢⠰⠃
+AmEn.	⡁⠍⡑⠝⠲
+AmEnd	⡁⠍⡢⠙
+Enough	⡢
 # Capital phrases (§1.2): janet-braille only; liblouis can't do them
 THE BIG CAT sat	⠠⠠⠮⠃⠊⠛⠀⠉⠁⠞⠠⠄⠀⠎⠁⠞
 A SCANDAL IN BOHEMIA	⡁⠀⠠⠠⠎⠉⠯⠇⠀⠔⠀⠃⠕⠓⠑⠍⠊⠁⠠⠄
