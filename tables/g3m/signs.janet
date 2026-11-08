@@ -276,6 +276,10 @@
    {:here "arising" :to "345-24-234-346"}
    {:here "around" :to "4-2" :at :word :joins :next
     :join-except [:lower-prefix]}
+   # AS keeps its space before AN and a consonant: ⠵⠂ joined to a word
+   # would read as zea- (as an lot, zealot), and ⠵⠂ spaced as "as,"
+   {:here "as" :to "1356" :at :word
+    :after '(* (some :space) (+ "an" "An" "AN") (some :space) (set "bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ"))}
    {:here "as" :to "1356" :at :word :joins :next
     :join-only [:special "a" "an"] :tags [:special]}
    {:here "as far as" :to "1356-124-345-1356" :at :word :joins :next
@@ -1456,8 +1460,6 @@
    {:here "yourself" :to "13456-1235-124" :at :word}
    {:here "yourselves" :to "13456-1235-1236-156" :at :word}
    {:here "z" :to "6-1356" :at :ends}
-   # ⠵⠂ starting a word is AS joined to AN (as an lot, zealot)
-   {:here "zea" :to "1356-15-1" :at :begins}
    {:here "zz" :to true :at :ends}
    {:here "—" :to "36-36" :before '(some :space)
     :after '(some :space)}
