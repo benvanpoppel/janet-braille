@@ -45,6 +45,9 @@ bb's	⠰⠃⠃⠄⠎
 they'll	⠈⠣⠄⠇⠇
 q	⠰⠠⠟
 AG	⡁⡛
+# Typos in two signs
+teenaged	⠞⠑⠢⠁⠛⠫
+mighty	⠈⠜⠽
 # Dot-6 escapes: ; touching a letter, > starting a word; a capital EN
 # ending a word is written out (§2)
 a;b	⠁⠠⠆⠰⠃

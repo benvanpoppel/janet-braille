@@ -855,7 +855,7 @@
    {:here "might you" :to "4-345-0-13456" :at :word :joins :next
     :join-only ["the"]}
    {:here "mightn't" :to "4-345-3" :at :word}
-   {:here "mighty" :to "4-345-1345" :at :word-end}
+   {:here "mighty" :to "4-345-13456" :at :word-end}
    {:here "mind" :to "5-345"}
    {:here "mindy" :to "134-35-145-13456" :at :word}
    {:here "mis" :to "134-234" :at :begins}
@@ -1248,7 +1248,7 @@
    {:here "talk" :to "2345-123-13"}
    {:here "tect" :to "2345-14-2345" :at :not-start}
    {:here "teenage" :to "2345-15-26-1-1245-15" :at :word}
-   {:here "teenaged" :to "2345-15-26-1245-1-1245-1246" :at :word}
+   {:here "teenaged" :to "2345-15-26-1-1245-1246" :at :word}
    {:here "television" :to "2345-15-123-15-1236-46-3456"}
    {:here "tell" :to "2345-123"}
    {:here "text" :to "2345-1346-2345"}
