@@ -629,6 +629,9 @@
    {:here "going" :to "4-1245" :at :word :joins :next
     :join-except [:lower-prefix]}
    {:here "going" :to "4-1245" :before ["fore" "under"]}
+   {:here "going so" :to "4-1245-0-234" :at :word :joins :next
+    :join-only ["the"]}
+   {:here "goings" :to "4-1245-234" :at :word}
    {:here "gone" :to "456-1245" :at :word :joins :next
     :join-except [:lower-prefix]}
    {:here "gone" :to "456-1245" :at :ends}
