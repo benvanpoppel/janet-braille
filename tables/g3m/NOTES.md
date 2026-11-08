@@ -114,12 +114,14 @@ Made in both en-g3m.ctb and the Janet table (tested in
   (no a, e, i, o, u or y): gh ⠰⠛⠓, bg ⠰⠃⠛, Mr. ⠰⡍⠗⠲, hmm, nth, and
   with 's (Mr's ⠰⡍⠗⠄⠎). Not after an apostrophe (they'll), nor in a
   word in capitals (TV ⡞⡧, uncontracted anyway). In this table it is
-  one test (`consonant-cluster?`); the ctb lists the clusters found in
-  the test word lists, about 1,300, as `word` rules: as `contraction`
-  rules they ignored `capsnocont`, so TV and AG had come out as Tv and
-  Ag with the letter sign. The two tables agree on all of them (each
-  alone, capitalised, in capitals, in a sentence, in brackets, with
-  's: 7,716 forms).
+  one test (`consonant-cluster?`); the ctb has six `context` rules on
+  a consonant class, which cover any cluster (it first listed the
+  1,200 found in the test word lists). The other letter-sign strings
+  (ag, abt) are `word` rules: as `contraction` rules they ignored
+  `capsnocont`, so TV and AG had come out as Tv and Ag with the letter
+  sign. The two tables agree on all the listed clusters (each alone,
+  capitalised, in capitals, in a sentence, in brackets, with 's: 7,716
+  forms) and on others never listed (xkcd, pfft, grr's).
 
 ## Library features G3M needed (all general)
 
