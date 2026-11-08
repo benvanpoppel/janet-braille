@@ -84,16 +84,22 @@
 
 # ------------------------------------------------------------------
 # Letter sign (letsign 56): a letter, or a letter group listed in
-# signs/letter-groups, standing alone. Not for a, i, o (noletsign), nor for a
-# letter an apostrophe joins to a word (you'd, y'all, rock'n'roll).
+# signs/letter-groups, or a cluster of consonants, standing alone. Not
+# for a, i, o (noletsign), nor for a letter an apostrophe joins to a word
+# (you'd, y'all, rock'n'roll).
 
 (def- contraction-set (tabseq [c :in signs/letter-groups] c true))
 
-(defn- letsign-ok? [m]
+(defn- letsign-ok?
+  "Alone, not after a digit, and not joined by an apostrophe to a word
+  before it, nor (a single letter) to one after it: you'd, y'all, but
+  Mr's and bb's take the letter sign."
+  [m &opt group]
   (def cps (get-in m [:ctx :cps]))
   (def before (get cps (dec (m :start))))
   (and (alone? m)
-       (not (and (= (get cps (m :end)) 39) (g/letter-cp? (get cps (inc (m :end)) 32))))
+       (or group
+           (not (and (= (get cps (m :end)) 39) (g/letter-cp? (get cps (inc (m :end)) 32)))))
        (not (and (= before 39) (g/letter-cp? (get cps (- (m :start) 2) 32))))
        (not (and before (<= 48 before 57)))))
 
@@ -108,6 +114,14 @@
                  (not (and (g/letter-cp? (get cps (dec (m :start)) 32))
                            (g/letter-cp? (get cps (m :end) 32))))))}])
 
+(defn- consonant-cluster?
+  "Two or more letters and no vowel (y counts as one): Mr, gh, bg, hmm.
+  Standing alone it would read as a contraction, so it takes the letter
+  sign and is written out (§6.1e)."
+  [w]
+  (and (> (length w) 1)
+       (all |(index-of $ (string/bytes "bcdfghjklmnpqrstvwxz")) w)))
+
 (def letsign-rules
   [{:here :letter
     :when (fn [m] (and (letsign-ok? m) (not (index-of (m :match-folded) ["a" "i" "o"]))))
@@ -115,7 +129,9 @@
     :to (fn [m] (string "56-" (if (= (m :match-folded) "q") "6-12345" (letters (m :match-folded)))))
     :tags [:letter :letsign]}
    {:here ~(some :letter)
-    :when (fn [m] (and (contraction-set (m :match-folded)) (letsign-ok? m)))
+    :when (fn [m] (and (or (contraction-set (m :match-folded))
+                           (consonant-cluster? (m :match-folded)))
+                       (letsign-ok? m (> (length (m :match-folded)) 1))))
     :to (fn [m] (string "56-" (plain-dots (m :match-folded))))
     :tags [:letters :letsign]}])
 
@@ -191,11 +207,26 @@
   (while (g/letter-cp? (get cps e 32)) (++ e))
   (and (> (- e s) 1) (all upper? (slice cps s e)) (not (in-phrase? ctx i))))
 
+(defn- ends-in-6?
+  "Does the sign's braille end in cell 6 (IA)? Before ⠠⠄ it would read
+  as ⠠⠠, the start of a phrase."
+  [m]
+  (def to (get-in m [:rule :sign :to]))
+  (and (string? to) (or (= to "6") (string/has-suffix? "-6" to))))
+
 (defn- caps-guard [m]
   (def ctx (m :ctx))
   (def cps (ctx :orig-cps))
   (def len (- (m :end) (m :start)))
   (cond
+    # In a capital phrase, a sign ending in cell 6 (IA) is spelt out
+    # where ⠄ would follow it, so ⠠⠄ can't be taken for the phrase's end:
+    # directly before the close (BOHEMIA ⠃⠕⠓⠑⠍⠊⠁⠠⠄, not ⠍⠠⠠⠄) or an
+    # apostrophe (AUSTRALIA'S ⠜⠇⠊⠁⠄⠎) (§1.2).
+    (and (> len 0) (ends-in-6? m) (in-phrase? ctx (m :start))
+         (or (some (fn [[_ e]] (= e (m :end))) (caps-phrases ctx))
+             (index-of (get cps (m :end)) [39 0x2019])))
+    false
     # In a capital phrase, anything goes: it is written as lower case.
     (and (> len 0) (in-phrase? ctx (m :start))) true
     # Nothing but plain letters in a capital word (capsnocont).
@@ -293,7 +324,10 @@
     :search-caps-skip [0x2830 0x2820]
     :search-space-ok joining/space-ok?
     # A capital phrase is read as lower case, then put in capitals.
-    :search-spans [{:open "⠠⠠" :close "⠠⠄" :print string/ascii-upper}]
+    # A capital phrase reads as lower case, then goes into capitals; IA
+    # is spelt out before its close (see caps-guard).
+    :search-spans [{:open "⠠⠠" :close "⠠⠄" :print string/ascii-upper
+                    :respell [["⠊⠁⠄" "⠠⠄"] ["⠊⠁$" "⠠"]]}]
     :name "G3M"
     # Match lower case, and read ’ as ' (liblouis writes both as ⠄).
     :fold (fn [c] (if (= c 0x2019) 39 (g/lower-cp c)))

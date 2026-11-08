@@ -34,8 +34,23 @@ lure	⠇⠿⠑
 pointe	⠏⠕⠊⠝⠞⠑
 pointed	⠏⠞⠫
 sgh	⠰⠎⠛⠓
+# Consonant clusters standing alone take the letter sign (§6.1e)
+gh	⠰⠛⠓
+Mr. Smith	⠰⡍⠗⠲⠀⡎⠍⠊⠹
+TV set	⡞⡧⠀⠎⠑⠞
+the bg is	⠮⠰⠃⠛⠀⠊⠎
+nth	⠰⠝⠞⠓
+Mr's hat	⠰⡍⠗⠄⠎⠀⠓⠁⠞
+bb's	⠰⠃⠃⠄⠎
+they'll	⠈⠣⠄⠇⠇
+q	⠰⠠⠟
+AG	⡁⡛
 # Capital phrases (§1.2): janet-braille only; liblouis can't do them
 THE BIG CAT sat	⠠⠠⠮⠃⠊⠛⠀⠉⠁⠞⠠⠄⠀⠎⠁⠞
-A SCANDAL IN BOHEMIA	⡁⠀⠠⠠⠎⠉⠯⠇⠀⠔⠀⠃⠕⠓⠑⠍⠠⠠⠄
+A SCANDAL IN BOHEMIA	⡁⠀⠠⠠⠎⠉⠯⠇⠀⠔⠀⠃⠕⠓⠑⠍⠊⠁⠠⠄
 I HAVE tasted	⡊⠀⡓⡁⡧⡑⠀⠞⠁⠌⠫
 ‘YOU ARE OLD, FATHER WILLIAM,’	⣄⠠⠠⠽⠲⠕⠇⠙⠂⠀⠐⠋⠀⠺⠊⠿⠊⠁⠍⠠⠄⠂⣠
+# IA is spelt out where ⠄ or the close would follow it in a phrase
+AUSTRALIA'S FAVOURITE!	⠠⠠⠁⠥⠌⠗⠁⠇⠊⠁⠄⠎⠀⠋⠧⠗⠞⠠⠄⠖
+OK MARIA	⠠⠠⠕⠅⠀⠍⠜⠊⠁⠠⠄
+Australia's best	⡁⠥⠌⠗⠁⠇⠠⠄⠎⠀⠃⠌

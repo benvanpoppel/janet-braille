@@ -102,8 +102,24 @@ Made in both en-g3m.ctb and the Janet table (tested in
   `capsnocont` keeps single capital words uncontracted, and its phrase
   indicators don't work with dot-7 capitals.
 
-One thing to look at: a word ending in IA (⠠) at the end of a phrase
-gives ⠠⠠⠄ (BOHEMIA⠠⠠⠄), which also reads as the start of a phrase.
+  In a phrase, IA (⠠) is spelt out where ⠄ or the close would follow
+  it, so ⠠⠄ is only ever the close: BOHEMIA⠊⠁⠠⠄ at a phrase's end,
+  AUSTRALIA'S ⠜⠇⠊⠁⠄⠎ inside one.
+
+## Decided in v0.92
+
+- **-ure after d** stays (endure, procedure).
+- **IA in a capital phrase**, above.
+- **Clusters of consonants standing alone take the letter sign**
+  (no a, e, i, o, u or y): gh ⠰⠛⠓, bg ⠰⠃⠛, Mr. ⠰⡍⠗⠲, hmm, nth, and
+  with 's (Mr's ⠰⡍⠗⠄⠎). Not after an apostrophe (they'll), nor in a
+  word in capitals (TV ⡞⡧, uncontracted anyway). In this table it is
+  one test (`consonant-cluster?`); the ctb lists the clusters found in
+  the test word lists, about 1,300, as `word` rules: as `contraction`
+  rules they ignored `capsnocont`, so TV and AG had come out as Tv and
+  Ag with the letter sign. The two tables agree on all of them (each
+  alone, capitalised, in capitals, in a sentence, in brackets, with
+  's: 7,716 forms).
 
 ## Library features G3M needed (all general)
 
@@ -116,6 +132,11 @@ gives ⠠⠠⠄ (BOHEMIA⠠⠠⠄), which also reads as the start of a phrase.
   alternative that matches.
 - **Hooks reading a rule's own keys** (`(seg :rule)`): the signs' `:joins`
   and lists drive the joining hook.
+- **Span respellings** (`:respell` on a `:search-spans` entry): braille
+  the table writes differently inside a span, read back as the span
+  would have it (⠊⠁⠄ in a capital phrase as ⠠⠄). Search also reads
+  punctuation touching a span with it (“THE BIG CAT,” and SEE JULIA.),
+  where on its own it might be taken for a word.
 - **Named markers** (`{name}` in dot notation) and `:length` are still
   in the library; the G3M table no longer needs them.
 - **Output passes** (`:passes`, with virtual-dot markers) are still in
@@ -171,12 +192,10 @@ word list it reads about 58% of lines, and slowly.)
 What is left is mostly not the search's to fix:
 
 - **Words the code writes alike.** `test/collisions.janet` lists them:
-  58 groups among the 20,000 words. Most are -ize/-ise and US/UK
-  spellings (favor/favour, judgment/judgement), which a British word
-  list would settle. Nearly all the rest are a word and a string of
-  letters that spells its contraction (begin/bg, little/ll, them/gh,
-  sure/sr): like sgh, each such string could take the letter sign when
-  it stands alone.
+  35 groups among the 20,000 words (58 before v0.92). Most are
+  -ize/-ise and US/UK spellings (favor/favour, judgment/judgement), which the Australian word list settles. The
+  word-and-letters pairs (begin/bg, little/ll, them/gh, sure/sr) are
+  gone now that consonant clusters take the letter sign.
 - **Readings the code allows on purpose**: necessitate/necitate,
   treachery/teachery, "be disappointed"/"be are appointed" (§3.3b).
   The braille is right for the word meant; an author who wants the

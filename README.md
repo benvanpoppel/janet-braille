@@ -253,6 +253,9 @@ G3M's (see `data/README.md`). A table can help it:
   joins words; with it, words joined that way aren't checked one by one.
 - `:search-spans [{:open "⠠⠠" :close "⠠⠄" :print string/ascii-upper}]`:
   read what lies between as its own text, then transform it.
+  Punctuation touching the span is read with it. `:respell [["⠊⠁⠄"
+  "⠠⠄"] ["⠊⠁$" "⠠"]]`: braille written differently inside the span
+  (anywhere, or with `$` at its end), read as what it stands for.
 - `:search-caps-dot 0x40` and `:search-caps-skip [0x2830]`: capitals are
   a dot on the sign's first cell, perhaps after these cells.
 - `:back-pieces` and `:back-variants`: more readings for cells.

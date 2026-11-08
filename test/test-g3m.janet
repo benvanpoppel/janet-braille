@@ -19,7 +19,9 @@
   ["lovable" "one of them" "she; for" "you'd better" "Lizzy is not a bit"
    "THE BIG CAT sat" "O" "Q" "Xylophone" "Became" "and I am glad to find"
    "You are over-scrupulous, surely." "“Do you not want to know who has taken it?” cried his wife."
-   "and some of his servants are to be in the house by the end of next week."])
+   "and some of his servants are to be in the house by the end of next week."
+   "A SCANDAL IN BOHEMIA" "AUSTRALIA'S FAVOURITE!" "SEE JULIA." "“THE BIG CAT,” she said."
+   "Mr. Smith and the gh sound"])
 (each p back-cases
   (def braille ((b/translate t p) :braille))
   (def got ((b/back-search t braille) :text))

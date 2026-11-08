@@ -581,23 +581,71 @@
             (set rest (string/slice rest (+ j (length (d :close))))))))))
   parts)
 
+(defn- respell
+  "A span's content as its table would have written it but for the
+  span: the span's :respell is [written read-as] pairs, each written
+  braille standing for read-as at the span's end or (the last of
+  written's cells being the one that matters) before it. G3M spells IA
+  out in a capital phrase where ⠄ or the close follows: ⠊⠁ at the end
+  and ⠊⠁⠄ anywhere read as ⠠ and ⠠⠄."
+  [b d]
+  (var out b)
+  (each [w r] (get d :respell [])
+    (if (string/has-suffix? "$" w)
+      (let [w (string/slice w 0 -2)]
+        (when (string/has-suffix? w out)
+          (set out (string (string/slice out 0 (- (length out) (length w))) r))))
+      (set out (string/replace-all w r out))))
+  out)
+
+(defn- glue
+  "Parts with the punctuation that touches a span read with it, where it
+  can't be taken for a word of its own: “THE BIG CAT,” is read as one
+  span. Each part is [braille def before after]: before and after are
+  the glued braille on either side of the span's own."
+  [parts]
+  (def out @[])
+  (each [b d] parts
+    (if d
+      (let [prev (last out)
+            k (when (and prev (nil? (prev 1)) (not (string/has-suffix? "⠀" (prev 0))))
+                (if-let [j (last (string/find-all "⠀" (prev 0)))] (+ j (length "⠀")) 0))
+            before (if k (string/slice (prev 0) k) "")]
+        (when k
+          (if (= k 0) (array/pop out)
+            (put out (dec (length out)) [(string/slice (prev 0) 0 k) nil "" ""])))
+        (array/push out [b d before ""]))
+      (let [prev (last out)]
+        (if (and prev (prev 1) (not (string/has-prefix? "⠀" b)))
+          (let [k (or (string/find "⠀" b) (length b))]
+            (put out (dec (length out)) [(prev 0) (prev 1) (prev 2) (string/slice b 0 k)])
+            (when (< k (length b)) (array/push out [(string/slice b k) nil "" ""])))
+          (array/push out [b nil "" ""])))))
+  out)
+
 (defn back-translate
   "Back-translate braille with table t by search. Chunks that can't be
   read are left as braille. Options: :lexicon, a table of known words
   (lower case) to prefer; :limit, search steps per chunk."
   [t braille &named lexicon limit]
   (def parts (spans t braille))
-  (if (and (= 1 (length parts)) (nil? (get-in parts [0 1])))
+  (defn plain []
     (let [[text unread] (read-plain t braille lexicon limit)]
-      @{:text text :unread unread})
-    (do
-      (var unread 0)
-      (def text (string ;(seq [[b d] :in parts]
-                           (def [x u] (read-plain t b lexicon limit))
-                           (+= unread u)
-                           (if d ((d :print) x) x))))
-      # Trust the spans only if the whole reading gives the braille back.
-      (if (= ((tr/run t :forward text) :output) braille)
-        @{:text text :unread unread}
-        (let [[text unread] (read-plain t braille lexicon limit)]
-          @{:text text :unread unread})))))
+      @{:text text :unread unread}))
+  (defn read-parts [parts]
+    (var unread 0)
+    (def text (string ;(seq [[b d before after] :in parts]
+                         (def [x u] (read-plain t (string (or before "") (if d (respell b d) b) (or after ""))
+                                                lexicon limit))
+                         (+= unread u)
+                         (if d ((d :print) x) x))))
+    # Trust the spans only if the whole reading gives the braille back.
+    (when (= ((tr/run t :forward text) :output) braille)
+      @{:text text :unread unread}))
+  (if (and (= 1 (length parts)) (nil? (get-in parts [0 1])))
+    (plain)
+    (or (read-parts parts)
+        (let [g (glue parts)]
+          (when (some (fn [[_ d before after]] (and d (not (empty? (string before after))))) g)
+            (read-parts g)))
+        (plain))))
