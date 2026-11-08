@@ -1456,6 +1456,8 @@
    {:here "yourself" :to "13456-1235-124" :at :word}
    {:here "yourselves" :to "13456-1235-1236-156" :at :word}
    {:here "z" :to "6-1356" :at :ends}
+   # ⠵⠂ starting a word is AS joined to AN (as an lot, zealot)
+   {:here "zea" :to "1356-15-1" :at :begins}
    {:here "zz" :to true :at :ends}
    {:here "—" :to "36-36" :before '(some :space)
     :after '(some :space)}
