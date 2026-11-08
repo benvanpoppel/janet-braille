@@ -53,10 +53,13 @@ clarify	⠘⠉⠋
 clarification	⠘⠉⠋⠉⠠⠼
 qualify	⠸⠟⠋
 unqualified	⠬⠸⠟⠋⠫
+verify	⠧⠋
+verification	⠧⠋⠉⠠⠼
 # Symbols from the manual
 20°C	⢃⢚⣚⠰⡉
 £5	⣇⢑
-a → b	⠁⠀⠤⡢⠀⠰⠃
+a → b	⠁⠀⠤⠠⡢⠀⠰⠃
+x > 5	⠰⠭⠀⠠⡢⠀⢑
 # Dot-6 escapes: ; touching a letter, > starting a word; a capital EN
 # ending a word is written out (§2)
 a;b	⠁⠠⠆⠰⠃

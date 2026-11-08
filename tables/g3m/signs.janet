@@ -105,7 +105,7 @@
 
 (def before-ifi
   # the letter before -ify; clar for clarify, the one r that takes it
-  ["b" "c" "d" "g" "l" "m" "p" "s" "t" "v" "x" "clar"])
+  ["b" "c" "d" "g" "l" "m" "p" "s" "t" "v" "x" "clar" "ver"])
 
 (def ends-after-ag
   ["e" "ed" "ely" "ement" "ements" "er" "es" "ing"])
@@ -179,9 +179,9 @@
    {:here ":" :to "258" :at :not-end}
    {:here ";" :to "6-23" :at :not-end}
    {:here ";" :to "6-23" :before :space}
-   # > starting a word takes the dot-6 escape: ⡢ there is a capital EN
-   {:here ">" :to "6-267" :before '(+ :bot (* (! (+ :letter (range "09"))) :char))
-    :after '(+ :letter (range "09"))}
+   # > not after a letter or digit takes the dot-6 escape: ⡢ there is a
+   # capital EN or ENOUGH
+   {:here ">" :to "6-267" :before '(+ :bot (* (! (+ :letter (range "09"))) :char))}
    {:here "?" :to "2368" :at :not-end}
    {:here "?" :to "2368" :before :space}
    {:here "a" :to "1" :at :word :joins :next :join-only ["the"]}
@@ -1353,6 +1353,7 @@
    {:here "varied" :to "4-1236-1246" :at :word-end}
    {:here "varies" :to "4-1236-234" :at :word}
    {:here "vary" :to "4-1236" :at :word-start}
+   {:here "ver" :to "1236" :after ["ifi" "ify"] :word-starts ["" "un"]}
    {:here "very" :to "1236" :at :word}
    {:here "vi" :to "1236-24" :after ["sa" "se" "sing"]}
    {:here "vietnam" :to true}
@@ -1531,9 +1532,9 @@
    [:sign "£" "12378"]
    [:sign "§" "23478"]
    [:sign "←" "358-36"]
-   [:sign "→" "36-267"]
+   [:sign "→" "36-6-267"]
    [:sign "⇐" "358-3678"]
-   [:sign "⇒" "3678-267"]
+   [:sign "⇒" "3678-6-267"]
    [:punctuation "“" "236"]
    [:punctuation "”" "356"]
    [:punctuation "‘" "378"]
