@@ -1,0 +1,16 @@
+# usage: janet test/bench.janet TABLE.janet CORPUS
+(import ../braille :as b)
+(def [_ path corpus] (dyn :args))
+(def t0 (os/clock))
+(def t (b/load-table path))
+(def built (- (os/clock) t0))
+(def lines (filter |(not (empty? $)) (string/split "\n" (slurp corpus))))
+(def t1 (os/clock))
+(def outs (map |((b/translate t $) :braille) lines))
+(def fwd (- (os/clock) t1))
+(def t2 (os/clock))
+(each o outs (b/back-translate t o))
+(def back (- (os/clock) t2))
+(printf "%s: loaded in %.0f ms; %.1f ms per line forward, %.1f back (%d lines, %d chars on average)"
+        path (* 1000 built) (* 1000 (/ fwd (length lines))) (* 1000 (/ back (length lines)))
+        (length lines) (div (sum (map length lines)) (length lines)))

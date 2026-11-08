@@ -1,0 +1,110 @@
+#!/usr/bin/env janet
+# braille: translate text to braille, or braille back to text, with a
+# janet-braille table. Run with -h for the options.
+
+# Run from a checkout, find the library beside this script; installed
+# (jpm install), it is on the module path already.
+(def- root
+  (let [f (or (dyn :current-file) "bin/braille")
+        dir (if-let [i (last (string/find-all "/" f))] (string/slice f 0 i) ".")]
+    (string dir "/..")))
+(when (os/stat (string root "/braille.janet"))
+  (array/insert module/paths 0 [(string root "/:all:.janet") :source]))
+
+(import braille :as b)
+
+(def usage
+  ``usage: braille [options]
+
+Translates the input line by line and writes the result. With no input
+or output file it reads standard input and writes standard output, so
+it works in a pipe.
+
+  -i, --input FILE     text (or braille, with -b) to read
+  -o, --output FILE    where to write
+  -t, --table TABLE    a table name (ueb-g2, g3m) or a table file
+                       (default: ueb-g2)
+  -b, --back           braille to text
+  -w, --words FILE     with -b, for tables read back by search (g3m): the
+                       word list to prefer readings from, instead of the
+                       table's own (Australian English); "none" for none.
+                       Also settable as BRAILLE_WORDS in the environment.
+                       A list is word TAB cost (0 commonest) a line, or
+                       words alone, most common first
+  -l, --list           list the tables
+  -h, --help           this message
+``)
+
+(defn- die [& msg]
+  (eprint "braille: " ;msg)
+  (os/exit 1))
+
+(defn- table-dirs []
+  @[(string root "/tables") (string (dyn :syspath) "/tables")])
+
+(defn- table-names []
+  (sort (distinct
+          (seq [d :in (table-dirs) :when (os/stat d)
+                f :in (os/dir d) :when (string/has-suffix? ".janet" f)]
+            (string/slice f 0 -7)))))
+
+(defn- find-table [name]
+  (or (when (os/stat name) name)
+      (find os/stat (map |(string $ "/" name ".janet") (table-dirs)))
+      (die "no table " name " (try -l)")))
+
+(defn- parse-args [args]
+  (def opts @{:table "ueb-g2"})
+  (var i 0)
+  (defn value [flag]
+    (++ i)
+    (or (get args i) (die flag " needs a value")))
+  (while (< i (length args))
+    (def a (in args i))
+    (case a
+      "-i" (put opts :input (value a)) "--input" (put opts :input (value a))
+      "-o" (put opts :output (value a)) "--output" (put opts :output (value a))
+      "-t" (put opts :table (value a)) "--table" (put opts :table (value a))
+      "-w" (put opts :words (value a)) "--words" (put opts :words (value a))
+      "-b" (put opts :back true) "--back" (put opts :back true)
+      "-l" (put opts :list true) "--list" (put opts :list true)
+      "-h" (put opts :help true) "--help" (put opts :help true)
+      (die "unknown option " a " (try -h)"))
+    (++ i))
+  opts)
+
+(defn main [_ & args]
+  (def opts (parse-args args))
+  (when (opts :help) (print usage) (os/exit 0))
+  (when (opts :list) (each n (table-names) (print n)) (os/exit 0))
+  (def path (find-table (opts :table)))
+  (def t (try (b/load-table path)
+           ([e] (die "can't load table " path ": " e))))
+  (def input (if (and (opts :input) (not= (opts :input) "-"))
+               (try (slurp (opts :input)) ([e] (die "can't read " (opts :input))))
+               (file/read stdin :all)))
+  (def words (or (opts :words) (os/getenv "BRAILLE_WORDS")))
+  (when words
+    (b/use-lexicon (if (= words "none") false
+                     (try (b/load-lexicon words) ([e] (die "can't read " words))))))
+  (defn convert-line [line]
+    (cond
+      (empty? line) line
+      (not (opts :back)) ((b/translate t line) :braille)
+      # A table whose braille can't be read rule by rule says so.
+      (t :back-by-search) ((b/back-search t line) :text)
+      ((b/back-translate t line) :text)))
+  (defn convert [line0]
+    # Keep a Windows line end as it was.
+    (def cr (string/has-suffix? "\r" line0))
+    (def line (if cr (string/slice line0 0 -2) line0))
+    (string (convert-line line) (if cr "\r" "")))
+  (def text (string (or input "")))
+  # Lines in, lines out; a final newline stays.
+  (def body (if (string/has-suffix? "\n" text) (string/slice text 0 -2) text))
+  (def lines (string/split "\n" body))
+  (def out (string (string/join (map convert lines) "\n")
+                   (if (string/has-suffix? "\n" text) "\n" "")))
+  (if (and (opts :output) (not= (opts :output) "-"))
+    (try (spit (opts :output) out) ([e] (die "can't write " (opts :output))))
+    (prin out)))

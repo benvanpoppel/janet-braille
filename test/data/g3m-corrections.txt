@@ -1,0 +1,41 @@
+# Corrections to v0.90 (both tables agree on these)
+friend	⠋⠗
+friends	⠋⠗⠎
+friending	⠋⠗⠊⠢⠙⠬
+befriended	⠆⠋⠗⠊⠢⠙⠫
+process	⠟⠉⠮
+Sure	⡎⠗
+‘yes’ then	⣄⠽⠱⣠⠀⠈⠮
+it’s	⠭⠄⠎
+dogs’ bones	⠙⠕⠛⠎⣠⠀⠃⠐⠕⠎
+you’d	⠽⠄⠙
+y'all	⠽⠄⠸⠁
+rock'n'roll	⠗⠕⠉⠅⠄⠝⠄⠗⠕⠿
+he said 'b' then	⠈⠦⠎⠙⠀⠄⠰⠃⠄⠀⠈⠮
+THAT’S	⡞⡓⡁⡞⠄⡎
+B's	⡃⠄⠎
+I am	⡊⠂
+so I am.	⠎⠀⡊⠂⠲
+O	⠠⡕
+Q	⠰⠠⡟
+Xylophone	⠠⡭⠽⠇⠕⠏⠓⠐⠕
+Became	⡆⠸⠤
+For became	⡿⠀⠆⠸⠤
+the Are good	⠮⠀⡜⠑⠀⠛⠙
+and This	⠯⡹
+WHAT	⡺⡓⡁⡞
+cultural	⠉⠥⠇⠞⠗⠇
+structurally	⠌⠗⠉⠞⠗⠇⠸
+methodologies	⠍⠹⠙⠨⠛⠎
+groom	⠛⠗⠕⠕⠍
+broom	⠃⠗⠕⠕⠍
+failure	⠋⠁⠊⠇⠗
+lure	⠇⠿⠑
+pointe	⠏⠕⠊⠝⠞⠑
+pointed	⠏⠞⠫
+sgh	⠰⠎⠛⠓
+# Capital phrases (§1.2): janet-braille only; liblouis can't do them
+THE BIG CAT sat	⠠⠠⠮⠃⠊⠛⠀⠉⠁⠞⠠⠄⠀⠎⠁⠞
+A SCANDAL IN BOHEMIA	⡁⠀⠠⠠⠎⠉⠯⠇⠀⠔⠀⠃⠕⠓⠑⠍⠠⠠⠄
+I HAVE tasted	⡊⠀⡓⡁⡧⡑⠀⠞⠁⠌⠫
+‘YOU ARE OLD, FATHER WILLIAM,’	⣄⠠⠠⠽⠲⠕⠇⠙⠂⠀⠐⠋⠀⠺⠊⠿⠊⠁⠍⠠⠄⠂⣠

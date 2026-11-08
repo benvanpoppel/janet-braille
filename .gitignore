@@ -1,0 +1,4 @@
+build/
+jpm_tree/
+*.so
+*.jimage

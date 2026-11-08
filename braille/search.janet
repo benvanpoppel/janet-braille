@@ -1,0 +1,603 @@
+# Back-translation by search, checked by translating forward.
+#
+# Some codes can't be back-translated rule by rule: signs depend on
+# context, spaces between words disappear, and the same cells mean
+# different things in different places. If the forward table is right,
+# though, a reading of some braille is right exactly when translating it
+# forward gives that braille back. This module searches for such
+# readings:
+#
+#   1. The braille is cut into chunks at blank cells. (A blank always
+#      comes from a space, though not every space leaves a blank.)
+#   2. Each chunk is read as a sequence of pieces: cells -> print, taken
+#      from the forward rules with no context at all, so there are many
+#      candidate readings, some with spaces between pieces.
+#   3. Readings are tried cheapest first (fewer pieces, fewer added
+#      spaces, known words); the first whose forward translation gives
+#      the chunk back is the answer.
+#
+# Pieces come from every forward rule with a fixed output: its :here (or
+# its :print, for rules whose :here is a pattern) against its output with
+# markers removed. A table can add pieces with :back-pieces and variants
+# with :back-variants (fn [piece] ...) -> more print strings for it.
+
+(import ./cells)
+(import ./grammar :as g)
+(import ./table :as tb)
+(import ./translate :as tr)
+
+(defn- strip-markers [units]
+  (seq [u :in units
+        :let [c (cells/unit->cell u)]
+        :when (and c (not (cells/marker? u)))]
+    u))
+
+(defn- piece-key [units] (cells/utf8-encode units))
+
+(defn pieces
+  "Index of pieces for table t: braille string -> @[@{:print :tags}],
+  built once."
+  [t]
+  (or (t :search-pieces)
+      (let [idx @{}
+            variants (t :back-variants)]
+        (defn add [braille print tags rule]
+          (when (and (not (empty? braille)) print)
+            (def arr (or (idx braille) (do (def a @[]) (put idx braille a) a)))
+            # Where in a word the rule may stand, from its :at.
+            (def [before after] (if (and rule (rule :at)) (tb/positions (rule :at)) [nil nil]))
+            (each p (if variants (variants @{:braille braille :print print :tags tags :rule rule}) [print])
+              # The same print from two rules: keep the looser placement.
+              (if-let [e (find |(= ($ :print) p) arr)]
+                (do (when rule (array/push (e :rules) rule))
+                  (unless (= (e :starts) before) (put e :starts nil))
+                  (unless (= (e :ends) after) (put e :ends nil)))
+                # :rules: every rule this piece reads back, for the
+                # table's :search-space-ok
+                (array/push arr @{:print p :tags tags :rules (if rule @[rule] @[])
+                                  :starts before :ends after})))))
+        (each r (get-in t [:forward :rules])
+          (cond
+            (r :pairs)
+            (eachp [c b] (r :pairs) (add b c (r :tags) r))
+            (and (r :units) (or (r :print) (string? (r :here))))
+            (add (piece-key (strip-markers (r :units))) (or (r :print) (r :here)) (r :tags) r)))
+        (each [b p] (get t :back-pieces []) (add b p [:extra] nil))
+        (put t :search-pieces idx)
+        (put t :search-max (max ;(map |(length (cells/utf8-decode $)) (keys idx))))
+        idx)))
+
+# ------------------------------------------------------------------
+
+(defn- capital-at
+  "Where the capital dot is in part, or nil: the first cell, or the cell
+  after the signs in :search-caps-skip (a letter sign, an escape)."
+  [t part]
+  (def caps (t :search-caps-dot))
+  (when caps
+    (def skip (get t :search-caps-skip []))
+    (var k 0)
+    (while (and (< k (dec (length part))) (index-of (in part k) skip)) (++ k))
+    (def c (cells/unit->cell (in part k)))
+    (when (and c (not (zero? (band c caps)))) k)))
+
+(defn lookup
+  "Pieces matching cells at position i: [n print tags] where n is the
+  number of cells taken. A cell with dot 7 at its start (when the table
+  says capitals are dot 7) gives the piece a capital."
+  [t cs i]
+  (def idx (pieces t))
+  (def caps (t :search-caps-dot))
+  (def out @[])
+  (for n 1 (inc (min (t :search-max) (- (length cs) i)))
+    (def part (slice cs i (+ i n)))
+    # The cells as they are, and (if one has the capital dot) without it:
+    # a symbol may use dot 7 itself.
+    (def k (capital-at t part))
+    (def tries @[[part false]])
+    (when k
+      (array/push tries [(seq [[j u] :pairs part]
+                           (if (= j k) (cells/cell->cp (band (cells/unit->cell u) (bnot caps))) u))
+                         true]))
+    (each [cells-try capital] tries
+      (each p (get idx (piece-key cells-try) [])
+        (def pr (p :print))
+        (def ps (cells/utf8-decode pr))
+        (def j (find-index g/letter-cp? ps))
+        # A capital needs a letter to go on.
+        (when (or (not capital) j)
+          (array/push out [n (if capital
+                               (cells/utf8-encode (seq [[k c] :pairs ps] (if (= k j) (g/upper-cp c) c)))
+                               pr)
+                           p])))))
+  out)
+
+(def- suffixes
+  "Endings a known word may take, for words the lexicon doesn't list."
+  ["s" "es" "ed" "d" "ing" "er" "ers" "est" "ly" "ily" "ness" "ment" "ments"
+   "able" "ably" "ible" "ibly" "ful" "fully" "less" "ish" "ous" "al" "ally"
+   "ion" "ions" "ation" "ations" "ive" "ity" "ities" "ies" "ied" "ier" "iest"
+   "y" "en" "ism" "ist" "ists" "ize" "ized" "ise" "ised" "ship" "hood" "'s" "s'"])
+
+(def- prefixes-list ["un" "re" "dis" "in" "im" "non" "mis" "pre" "over" "under" "out" "be" "con"])
+
+(defn ranked-lexicon
+  "A lexicon from words in order of frequency (most common first): the
+  commonest cost nothing, rarer ones a little, so that a common reading
+  wins over a rare one (them, not gh)."
+  [words]
+  (def lex @{})
+  (eachp [i w] words
+    (def w (string/ascii-lower w))
+    (unless (lex w) (put lex w (cond (< i 1000) 0 (< i 5000) 1 2))))
+  lex)
+
+(defn read-lexicon
+  "A lexicon from the text of a word-list file: one word a line, either
+  word TAB cost (0 for the commonest), or words alone, most common first
+  (see `ranked-lexicon`). Lines starting with # are comments."
+  [text]
+  (def lines (filter |(not (or (empty? $) (string/has-prefix? "#" $)))
+                     (map string/trimr (string/split "\n" text))))
+  (if (some |(string/find "\t" $) lines)
+    (let [lex @{}]
+      (each l lines
+        (def [w c] (string/split "\t" l))
+        (def w (string/ascii-lower w))
+        (def c (or (scan-number (or c "0")) 0))
+        (when (or (nil? (lex w)) (< c (lex w))) (put lex w c)))
+      lex)
+    (ranked-lexicon lines)))
+
+(defn word-source
+  "A lexicon backed by functions, for a spellchecker: (cost word) is a
+  number (0 for the commonest), true for a known word, or nil for an
+  unknown one; known? may be given instead. base, an ordinary lexicon
+  (a table of words), gives the search what a spellchecker can't: which
+  letters could still start a word, and how English spells, for words
+  no one knows. Answers are remembered."
+  [&named cost known? base]
+  (assert (or cost known?) "word-source needs :cost or :known?")
+  @{:word-source true
+    :cost (or cost (fn [w] (when (known? w) 0)))
+    :base base
+    :answers @{}})
+
+(defn- has
+  "The lexicon's cost for w: a number, or nil if it doesn't know w."
+  [lexicon w]
+  (if (lexicon :word-source)
+    (let [answers (lexicon :answers)
+          a (get answers w :none)]
+      (if (not= a :none) a
+        (let [c ((lexicon :cost) w)
+              c (cond (number? c) c c 0 nil)]
+          (put answers w c)
+          c)))
+    (let [c (lexicon w)] (cond (number? c) c c 0 nil))))
+
+(defn- base-of
+  "The table of words behind a lexicon (nil for a word source without one)."
+  [lexicon]
+  (if (lexicon :word-source) (lexicon :base) lexicon))
+
+(defn- known? [lexicon w depth]
+  (or (has lexicon w)
+      (and (> depth 0)
+           (or
+             (some (fn [suf]
+                     (when (and (string/has-suffix? suf w) (> (length w) (+ 2 (length suf))))
+                       (def stem (string/slice w 0 (- (length w) (length suf))))
+                       # A stem's final e goes before a vowel: lovable,
+                       # not loveable; determined, not determineed.
+                       (def e-kept (and (string/has-suffix? "e" stem)
+                                        (index-of (first suf) (string/bytes "aeiouy"))))
+                       # A consonant's y becomes i: qualities, not qualitys.
+                       (def y-kept (and (string/has-suffix? "y" stem) (> (length stem) 1)
+                                        (not (index-of (get stem (- (length stem) 2)) (string/bytes "aeiou")))
+                                        (not (string/has-prefix? "i" suf))
+                                        (not (string/has-prefix? "'" suf))))
+                       (and (not e-kept) (not y-kept)
+                       (or (known? lexicon stem (dec depth))
+                           # love+able -> lovable; carry+ied -> carried
+                           (has lexicon (string stem "e"))
+                           (and (string/has-suffix? "i" stem) (has lexicon (string (string/slice stem 0 -2) "y")))
+                           # stop+ed -> stopped
+                           (and (> (length stem) 3)
+                                (= (last stem) (get stem (- (length stem) 2)))
+                                (not (index-of (last stem) (string/bytes "aeiouy")))
+                                (index-of (first suf) (string/bytes "aeiouy"))
+                                (has lexicon (string/slice stem 0 -2)))))))
+                   suffixes)
+             (some (fn [pre]
+                     (and (string/has-prefix? pre w) (> (length w) (+ 3 (length pre)))
+                          (known? lexicon (string/slice w (length pre)) (dec depth))))
+                   prefixes-list)))))
+
+(def- opening (map |(first (cells/utf8-decode $)) ["“" "‘" "(" "["]))
+(def- closing (map |(first (cells/utf8-decode $)) ["”" ")" "]"]))
+(def- inner-ok (map |(first (cells/utf8-decode $)) ["'" "’" "-" "/" "&"]))
+
+(defn- punctuation-cost
+  "How unnatural the punctuation in a word is: an opening quote after a
+  letter or at the end, a closing one before a letter, other punctuation
+  between letters. Where a cell is both a word sign and a mark (⠦ has
+  and “), this lets the mark win only where a mark makes sense."
+  [w]
+  (def cps (cells/utf8-decode w))
+  (def n (length cps))
+  (var cost 0)
+  (for i 0 n
+    (def c (in cps i))
+    (def before (get cps (dec i)))
+    (def after (get cps (inc i)))
+    (def letter-before (and before (g/letter-cp? before)))
+    (def letter-after (and after (g/letter-cp? after)))
+    (cond
+      (g/letter-cp? c) nil
+      (<= 48 c 57) nil
+      (index-of c opening)
+      (when (or letter-before (nil? after) (index-of after closing)) (+= cost 20))
+      (index-of c closing)
+      (when (or letter-after (nil? before)) (+= cost 20))
+      (index-of c inner-ok) nil
+      # . , ; : ! ? start no word
+      (and (nil? before) (index-of c (string/bytes ".,;:!?")) letter-after) (+= cost 20)
+      (and (= i 0) (index-of c (string/bytes ",;:!?"))) (+= cost 20)
+      (and letter-before letter-after (not= c 46)) (+= cost 20)
+      # , ; : straight before another mark: I,!
+      (and (index-of c (string/bytes ",;:")) after (index-of after (string/bytes ",;:!?.")))
+      (+= cost 20)))
+  # An apostrophe starting a word ('tis) is rare; one standing for a word
+  # sign much more likely.
+  (when (and (> n 1) (index-of (first cps) [39 0x2019]) (g/letter-cp? (in cps 1)))
+    (+= cost 10))
+  # A word of nothing but marks (. ” ") is no word, except dashes.
+  (when (and (> n 0)
+             (all |(not (or (g/letter-cp? $) (<= 48 $ 57))) cps)
+             (not (all |(index-of $ [45 0x2014 0x2013 38]) cps)))
+    (+= cost 20))
+  cost)
+
+(def- model-cache @{})
+(def- memo-cache @{})
+
+(defn- letter-model
+  "Counts of each letter after each two letters (with ^ and $ for the
+  ends) in the lexicon's words: what English spelling looks like, for
+  scoring words the lexicon lacks."
+  [lexicon]
+  (def lexicon (base-of lexicon))
+  (when lexicon (or (model-cache lexicon)
+      (let [tri @{} bi @{}]
+        # Counts keyed by the bytes as one number: no strings to make.
+        (eachk w lexicon
+          (when (string? w)
+            (def p (string "^^" w "$"))
+            (for i 0 (- (length p) 2)
+              (def k2 (+ (* 256 (in p i)) (in p (+ i 1))))
+              (def k3 (+ (* 256 k2) (in p (+ i 2))))
+              (put tri k3 (inc (get tri k3 0)))
+              (put bi k2 (inc (get bi k2 0))))))
+        # Is w the start of some word? Binary search in the sorted words.
+        (def sorted (sort (filter string? (keys lexicon))))
+        (defn prefixes [w]
+          (var lo 0) (var hi (length sorted))
+          (while (< lo hi)
+            (def mid (div (+ lo hi) 2))
+            (if (< (in sorted mid) w) (set lo (inc mid)) (set hi mid)))
+          (and (< lo (length sorted)) (string/has-prefix? w (in sorted lo))))
+        (def suffix-starts @{})
+        (each suf suffixes
+          (for i 0 (inc (length suf)) (put suffix-starts (string/slice suf 0 i) true)))
+        (def m {:tri tri :bi bi :prefixes prefixes :suffix-starts suffix-starts})
+        (put model-cache lexicon m)
+        m))))
+
+(defn- open?
+  "Could the letters w still become a word the lexicon knows, or one
+  made from such a word (dis+content, love+ab...)?"
+  [lexicon model w &opt depth]
+  (default depth 1)
+  (def prefixes (model :prefixes))
+  (or (prefixes w)
+      (and (> depth 0)
+           (some |(and (string/has-prefix? $ w) (> (length w) (length $))
+                       (open? lexicon model (string/slice w (length $)) (dec depth)))
+                 prefixes-list))
+      (do
+        (var ok false)
+        (for i 3 (length w)
+          (def root (string/slice w 0 i))
+          (def rest (string/slice w i))
+          (when (and ((model :suffix-starts) rest)
+                     (or (has lexicon root) (has lexicon (string root "e"))
+                         (and (> i 3) (= (last root) (get root (- i 2)))
+                              (not (index-of (last root) (string/bytes "aeiouy")))
+                              (has lexicon (string/slice root 0 -2)))
+                         (and (string/has-suffix? "i" root) (has lexicon (string (string/slice root 0 -2) "y")))))
+            (set ok true) (break)))
+        ok)))
+
+(defn- find-last-index [pred xs]
+  (var r nil)
+  (eachp [i x] xs (when (pred x) (set r i)))
+  r)
+
+(defn- word-bits
+  "Bits of surprise in the spelling of the letters w (lower case) under
+  the letter model, from the word's start; with its end if ended."
+  [model w ended]
+  (def {:tri tri :bi bi} model)
+  (def p (string "^^" w (if ended "$" "")))
+  (var bits 0)
+  (for i 0 (- (length p) 2)
+    (def k2 (+ (* 256 (in p i)) (in p (+ i 1))))
+    (def k3 (+ (* 256 k2) (in p (+ i 2))))
+    (+= bits (- (math/log2 (/ (+ (get tri k3 0) 1) (+ (get bi k2 0) 28))))))
+  bits)
+
+(defn spelling-cost
+  "What print text pr adds to a reading that so far is before, for the
+  spelling of the words it makes: nothing while a word is still the
+  start of some word in the lexicon, and once it can't be, half a bit
+  for each bit of surprise in its letters (under a model of the
+  lexicon's spelling). So readings that leave the lexicon pay at once,
+  more for odd spellings, and a known word pays only its lexicon cost."
+  [lexicon before pr]
+  (if (or (nil? lexicon) (nil? (letter-model lexicon))) 0
+    (let [model (letter-model lexicon)
+          prefixes (model :prefixes)
+          # The letters of the current word so far: back from the end of
+          # before to anything that isn't a letter, an apostrophe or part
+          # of a multibyte character.
+          w0 (do (var i (dec (length before)))
+               (while (and (>= i 0)
+                           (let [b (in before i)]
+                             (or (<= 97 (bor b 32) 122) (>= b 128))))
+                 (-- i))
+               (string/ascii-lower (string/from-bytes ;(filter |(<= 97 (bor $ 32) 122)
+                                                                (string/bytes (string/slice before (inc i)))))))
+          # Answers depend on the lexicon (a word source shares its
+          # base's model), so they are kept per lexicon.
+          memo (or (memo-cache lexicon) (let [m @{}] (put memo-cache lexicon m) m))
+          key (string w0 "|" pr)]
+      (if-let [v (memo key)] v (do
+      (var w w0)
+      (var bits 0)
+      (defn bits-of [w ended] (word-bits model w ended))
+      (defn add [c]
+        (def w2 (string w c))
+        (cond
+          (open? lexicon model w2) nil
+          # Leaving the lexicon: the whole word so far is charged.
+          (or (empty? w) (open? lexicon model w)) (+= bits (bits-of w2 false))
+          (+= bits (- (bits-of w2 false) (bits-of w false))))
+        (set w w2))
+      (defn end []
+        (unless (empty? w)
+          (cond
+            # A word the lexicon knows but its word list lacks (a
+            # spellchecker's): its spelling was charged; give it back.
+            (and (has lexicon w) (not (open? lexicon model w))) (-= bits (bits-of w false))
+            (or (has lexicon w) (known? lexicon w 2)) nil
+            (open? lexicon model w) (+= bits (bits-of w true))
+            (+= bits (- (bits-of w true) (bits-of w false)))))
+        (set w ""))
+      # Letters continue a word; an apostrophe or a byte of a multibyte
+      # character is skipped; anything else ends it.
+      (each b (string/ascii-lower pr)
+        (cond
+          (<= 97 b 122) (add (string/from-bytes b))
+          (>= b 128) nil
+          (end)))
+      (put memo key (/ bits 2))
+      (/ bits 2))))))
+
+(defn- letters-cost [lexicon w]
+  (cond (nil? lexicon) 0
+        (empty? w) 0
+        # she“two: each run of letters is a word of its own
+        (not (all |(or (<= 97 $ 122) (= $ 39) (= $ 45)) w))
+        (+ ;(map |(letters-cost lexicon $)
+                 (filter |(not (empty? $)) (peg/match ~(any (+ (<- (some (+ (range "az") (set "'-")))) 1)) w))))
+        # A letter on its own is rarely a word (word lists have them all).
+        (= 1 (length w)) (if (index-of w ["a" "i" "o"]) 0 3)
+        (has lexicon w) (has lexicon w)
+        # you'd, didn't, dogs': the word before the apostrophe
+        (string/find "'" w)
+        (let [i (string/find "'" w)
+              base (string/slice w 0 i)
+              tail (string/slice w (inc i))]
+          (cond
+            (and (= tail "t") (string/has-suffix? "n" base))
+            (min (letters-cost lexicon base) (letters-cost lexicon (string/slice base 0 -2)))
+            (index-of tail ["" "s" "d" "ll" "ve" "re" "m"]) (letters-cost lexicon base)
+            8))
+        # red-headed: as its hardest part
+        (string/find "-" w) (max 0 ;(map |(letters-cost lexicon $) (string/split "-" w)))
+        (known? lexicon w 2) 3
+        8))
+
+(defn word-cost
+  "What a word adds to a reading's cost: nothing when the lexicon knows
+  it, a little when it knows its stem, a lot when it doesn't, so that a
+  reading of real words wins over one that only translates back the same
+  (one of, not onemm; lovable, not loveble)."
+  [lexicon w0]
+  (def w (string/replace-all "’" "'" (string/ascii-lower (string/trim w0 "\"'.,;:!?()[]{}“”‘’-_"))))
+  (+ (punctuation-cost w0) (letters-cost lexicon w)))
+
+(defn- words-of [s] (filter |(not (empty? $)) (string/split " " s)))
+
+(defn- letter-at? [s from-end]
+  (def cps (cells/utf8-decode s))
+  (def c (if from-end (last cps) (first cps)))
+  (and c (g/letter-cp? c)))
+
+(defn- joiner? [pr] (or (string/has-prefix? " " pr) (string/has-suffix? " " pr)))
+
+(defn read-chunk
+  "The cheapest reading of one chunk of braille (a string, no blanks)
+  whose forward translation gives it back, or nil. Returns
+  @{:text :cost :tried :expansions}.
+
+  Each finished word is checked on its own as soon as it ends: unless it
+  touches a sign that joins words, its braille alone must be the cells it
+  took. That keeps the search small."
+  [t chunk &named lexicon limit]
+  (def cs (cells/utf8-decode chunk))
+  (def n (length cs))
+  (def limit (or limit 20000))
+  (def fwd-cache @{})
+  (defn forward [s] (or (fwd-cache s) (let [o ((tr/run t :forward s) :output)] (put fwd-cache s o) o)))
+  (defn word-ok? [word from to]
+    (= (forward word) (cells/utf8-encode (slice cs from to))))
+  (def buckets @{})
+  (var low 0)
+  (defn push [state]
+    (def c (math/floor (in state 0)))
+    (when (< c low) (set low c))
+    (array/push (or (buckets c) (do (def a @[]) (put buckets c a) a)) state))
+  (defn pop []
+    (var r nil)
+    (while (and (nil? r) (not (empty? buckets)))
+      (if-let [b (buckets low)]
+        (if (empty? b) (do (put buckets low nil) (++ low)) (set r (array/pop b)))
+        (++ low)))
+    r)
+  # state: [cost pos print prev-piece final word-start word-print-start word-joined]
+  (push [0 0 "" nil false 0 0 false])
+  (def seen @{})
+  (var tried 0)
+  (var found nil)
+  (var expansions 0)
+  (while (and (nil? found) (< expansions limit))
+    (def state (pop))
+    (unless state (break))
+    (def [cost pos print prev final wstart wpstart wjoined] state)
+    (++ expansions)
+    (cond
+      final
+      (do (++ tried)
+        (when (= (forward print) chunk) (set found @{:text print :cost cost})))
+      (= pos n)
+      (let [w (string/slice print wpstart)]
+        (when (or wjoined (word-ok? w wstart n))
+          (push [(+ cost (word-cost lexicon w) (spelling-cost lexicon print " "))
+                 n print prev true wstart wpstart wjoined])))
+      # The same print at the same place is the same state, unless the
+      # piece before it constrains what may follow differently.
+      (unless (seen [pos print (and prev (prev :ends)) wjoined])
+        (put seen [pos print (and prev (prev :ends)) wjoined] true)
+        (each [k pr0 p] (lookup t cs pos)
+          (def pr (if (and (string/has-suffix? " " print) (string/has-prefix? " " pr0))
+                    (string/slice pr0 1) pr0))
+          # Every word boundary a reading adds costs something, so that
+          # fewer words win (she; rather than she be).
+          (def base0 (+ cost 1 (* 2 (length (string/find-all " " (string/trim pr))))
+                        (if (string/has-prefix? " " pr) 2 0)
+                        (if (and (string/has-suffix? " " pr) (not= pr " ")) 1 0)))
+          (def base (+ base0 (spelling-cost lexicon print pr)))
+          (def joined (or (empty? print) (string/has-suffix? " " print) (string/has-prefix? " " pr)))
+          (def needs-space (and (not joined)
+                                (or (and prev (= (prev :ends) :boundary) (letter-at? pr false))
+                                    (and (= (p :starts) :boundary) (letter-at? print true)))))
+          # A space with no blank for it: only where the table says one
+          # can vanish between these two pieces (:search-space-ok).
+          (def may-space (and (not joined)
+                              (not= (p :starts) :word)
+                              (not (and prev (= (prev :ends) :word)))
+                              (if-let [ok (t :search-space-ok)] (ok prev p) true)))
+          (def np (string print pr))
+          # Where the current word starts, after this piece.
+          (def [ws wps wj]
+            (if (string/find " " pr)
+              (let [i (last (string/find-all " " np))] [(+ pos k) (inc i) true])
+              [wstart wpstart (or wjoined (joiner? pr0))]))
+          # A space in the piece closes the word before it: cost it too.
+          (def closed
+            (when-let [i (string/find " " pr)]
+              (string/slice np wpstart (+ (length print) i))))
+          (unless needs-space
+            (push [(+ base (if closed (word-cost lexicon closed) 0)) (+ pos k) np p false ws wps wj]))
+          (when may-space
+            # A space here ends the word so far: check it alone, unless
+            # the table says which spaces vanish: then the space is there
+            # only because the two words join, and each one's braille
+            # depends on the other.
+            (def w (string/slice print wpstart))
+            (def joining (truthy? (t :search-space-ok)))
+            (when (or wjoined joining (word-ok? w wstart pos))
+              (def sp (string print " " pr))
+              # The word now open: after the last space in the piece, if
+              # it has one (the joins the next word), else the piece.
+              (def [ws2 wps2] (if (string/find " " pr)
+                                [(+ pos k) (inc (last (string/find-all " " sp)))]
+                                [pos (+ (length print) 1)]))
+              # A word the piece closes (an internal space) is costed too.
+              (def closed2 (when-let [i (string/find " " pr)] (string/slice pr 0 i)))
+              # A space that joining removes is the code's normal way,
+              # so it costs less than one inserted anywhere.
+              (push [(+ base0 (if joining 1.5 2) (word-cost lexicon w) (if closed2 (word-cost lexicon closed2) 0)
+                        (spelling-cost lexicon print (string " " pr)))
+                     (+ pos k) sp p false ws2 wps2
+                     (or joining (joiner? pr0) (truthy? (string/find " " pr)))])))))))
+  (when found (put found :tried tried) (put found :expansions expansions))
+  found)
+
+(defn- read-plain [t braille lexicon limit]
+  # Chunks at blanks; those that can't be read are left as braille.
+  (def out @[])
+  (var unread 0)
+  (each ch (string/split "⠀" braille)
+    (if (empty? ch)
+      (array/push out "")
+      (if-let [r (read-chunk t ch :lexicon lexicon :limit limit)]
+        (array/push out (r :text))
+        (do (++ unread) (array/push out ch)))))
+  [(string/join out " ") unread])
+
+(defn- spans
+  "Braille cut into [braille span] parts by the table's :search-spans,
+  each {:open :close :print (fn [text] ...)}: what lies between open and
+  close is read on its own and then given to :print (a capital phrase is
+  read as lower case and then put in capitals)."
+  [t braille]
+  (def defs (get t :search-spans []))
+  (def parts @[])
+  (var rest braille)
+  (while (not (empty? rest))
+    (def hits (seq [d :in defs :let [i (string/find (d :open) rest)] :when i] [i d]))
+    (if (empty? hits)
+      (do (array/push parts [rest nil]) (set rest ""))
+      (let [[i d] (first (sort hits (fn [a b] (< (first a) (first b)))))
+            from (+ i (length (d :open)))
+            j (string/find (d :close) rest from)]
+        (if (nil? j)
+          (do (array/push parts [rest nil]) (set rest ""))
+          (do (when (> i 0) (array/push parts [(string/slice rest 0 i) nil]))
+            (array/push parts [(string/slice rest from j) d])
+            (set rest (string/slice rest (+ j (length (d :close))))))))))
+  parts)
+
+(defn back-translate
+  "Back-translate braille with table t by search. Chunks that can't be
+  read are left as braille. Options: :lexicon, a table of known words
+  (lower case) to prefer; :limit, search steps per chunk."
+  [t braille &named lexicon limit]
+  (def parts (spans t braille))
+  (if (and (= 1 (length parts)) (nil? (get-in parts [0 1])))
+    (let [[text unread] (read-plain t braille lexicon limit)]
+      @{:text text :unread unread})
+    (do
+      (var unread 0)
+      (def text (string ;(seq [[b d] :in parts]
+                           (def [x u] (read-plain t b lexicon limit))
+                           (+= unread u)
+                           (if d ((d :print) x) x))))
+      # Trust the spans only if the whole reading gives the braille back.
+      (if (= ((tr/run t :forward text) :output) braille)
+        @{:text text :unread unread}
+        (let [[text unread] (read-plain t braille lexicon limit)]
+          @{:text text :unread unread})))))

@@ -1,0 +1,300 @@
+(def ch (ev/chan 64))
+:file (fn [ed p] (read-path ed p))
+#   (:read d)         wait for the next Dot event (yields to the event loop)
+:code (b/insert-string buf
+[buf pos width]
+(defsetting status-fields [:modified :region :time]
+(string "default: " (show-value (s :default)))
+(defn- blank-line? [buf l] (all cells/blank? (line-at buf l)))
+(r/render-text (if km (string (km :name) " -") "describe key -") width))))
+(defn locate
+(do (handle-event ed e) (redraw ed))))
+(string/join (filter |(not (empty? $)) (string/split " " (string/replace-all "\n" " " s))) " "))
+(def reconnect-interval 2)
+[buf &opt path]
+(each part (string/split "/" path)
+(put ed :blink-on (not (ed :blink-on)))
+`cursor`, a position in the block, is passed on to the view."
+(def query (isearch-query buf q))
+(defn delete-range
+(def cursor-index (when cursor (index-of cursor charpos (length charpos))))
+leaves the cursor at the start of the range."
+(case (ev :kind)
+"134" :describe-mode                   #   m
+:minor-modes @[]
+(def poll-interval 0.02)
+(def item (get-in buf [:items (buf :line)]))
+(do
+(not= (ev :dots) 0))
+(defn boolean-value? [v] (or (= v true) (= v false)))
+(commit-composition ed)
+(def v (change-setting ed :route-style
+(when (= (parser/status p) :error) (error (string "can't read settings: " (parser/error p))))
+#   saved    tables/<mode>-<dir>.cti    rules kept from earlier sessions
+the cursor (spc+u first: for every buffer)." [ed]
+(def message-log-limit 500)
+(defn line-length [buf i] (length (line-at buf i)))
+"Move to the start of the next paragraph (lines separated by blank
+[text]
+(when (dictionary? found) found))
+(defn slice-range
+(def ps (dl :positions))
+# State
+(def buf (add-buffer ed (b/load-file path)))
+(def d (- c (chr "0")))
+(mkdirs (table-dir))
+:check table-name? :safe true)
+# canonical position [line col] it came from, so cursor, mark, region
+"Status cell fields: name -> function of ed returning dot patterns.
+(defn- route-pos [ed]
+(cond
+(file-manager-at ed dir))
+(import ./settings :prefix "" :export true)
+[(first from) (+ (last from) (length query))]
+(when (and (<= s k) (< k (+ s width)))
+(set found true))))
+(when (< (buf :line) (dec (line-count buf)))
+(defn buffer-completer [_] (map |($ :name) (editor :buffers)))
+# Incremental search
+#   d145   cell with dots 1-4-5      _      a plain space
+(var v (key-binding ed ev))
+# A display is a table with:
+(defn- pos<= [p q] (not (b/pos< q p)))
+:from-canon (fn [[l c]] [l (if (>= c (b/line-length buf l))
+(defn- ring-push [ed cps]
+:time (os/clock)}))
+(default mode :text)
+(defcommand jump-to-line "Go to a line: the numeric argument, or ask."
+1 (let [cmd (first matches)
+(replay buf :redo :undo))
+#
+(def br (n/louis-translate tlist text))
+problems)
+(cond
+# A list buffer is read-only, one item per line. Return (dot 8, spc+8 or
+# Running commands in fibers
+(put buf :col c)
+(> l 0) (delete-range buf [(dec l) (line-length buf (dec l))] [l 0])
+# The named command sees the command before this one, so that e.g.
+# ------------------------------------------------------------------
+:input-pos (r :input-pos)
+(defn- blank-at? [line i] (cells/blank? (in line i)))
+(string/join (map n/utf8-encode (buf :lines)) "\n"))
+(var [l c] (point buf))
+(map (fn [[s e]] {:cells (array/slice cs s e)
+# Cursor: blinking dots 7-8.
+"Insert code points at the cursor; 10 (newline) splits the line."
+(message ed (string "routing " v)))
+v)
+(put ed :buffer buf)
+(each cp cps
+(defn word-backward [buf]
+"Readable names of the keys that run `command` in the current buffer."
+"The buffer's wrapping: :lines or :reflow."
+prompts."
+(defsetting route-style :park
+(get-in ed [:frame :width] ((ed :display) :width)))
+(or (find |(string/has-prefix? name (string/ascii-lower ($ :name))) (ed :buffers))
+(or (some (fn [[where t]] (when (has? t name) where)) (sources buf))
+"Turn one input line into a list of Dot events."
+# Control
+"Pairs of [key-names binding] for a keymap and its prototypes."
+(do
+[buf]
+(def [params & body] (if rep (slice more 1) more))
+(unless (index-of (s/setting-source buf :source-format) ["file" "folder"])
+# Search
+(if (> c 0)
+(eachk k t (when (symbol? k) (array/push out (string k))))
+(error (string/join (map string (take 5 matches)) " "))))
+(all-bindings (major-keymap buf))))
+(unless (buf :undo-open)
+(put state :generation (inc (state :generation)))
+(def dl (in (loc :lines) (loc :k)))
+"Declare a setting. Options: :check, a function returning true for an
+(braille-text? raw)
+(filter truthy?
+(put buf :folder-settings
+(chord "36") :set-mark
+lines), or the end of the buffer."
+# Applications
+(case (length matches)
+(reload)
+(while (and (< l n) (not (blank-line? buf l))) (++ l))
+(set failing true)))
+(if (< l n)
+"Reflow paragraphs to fill the display, or keep every line of text on
+(> a 0) ((last (layout-block buf (block-of buf (dec a)) width)) :start)
+"Byte index where the last complete top-level form in `src` starts, or nil."
+(fn [ed [k v]] (unless (table? v) (run-binding ed v)))))
+(defn- brf-file? [path] (string/has-suffix? ".brf" (string/ascii-lower path)))
+(commit-composition ed)
+:text (string/join lines "\n"))))))
+:command (fn [ed p]
+"no" (set answer :no)
+(def problems @[])
+:lines (array ;lines)
+(put (current ed) :directory dir))
+# view; each view derives cells from the canonical side, with position
+(string "column " (inc (buf :col)))
+(string "search table: " (b/table-for buf :isearch))
+# again, it cycles through the candidates.
+(defcommand buffer-info "Say where you are in the buffer." [ed]
+"Names defined in the evaluation environment, Janet's core included."
+"Connect to BRLTTY and take the display.
+(defn read-number
+(chord "46") :next-paragraph
+(defn search-backward
+(import ./native :as n)
+(def p (parser/new))
+#
+(defcommand jump-to-position
+(chord "3") :previous-character
+(deftable-setter set-isearch-table :isearch "search")
+(def minor-mode-settings "Values by minor mode: mode -> table." @{})
+(++ l)
+(message ed "rule added")
+(def parsed (protect (parse text)))
+[s]
+(def p (parser/new))
+"A prefix keymap called `name`. Pairs are dot strings (typed letters)
+# Buffers.
+#   [:insert start end cps]   cps were inserted from start to end
+(set dir (if (= dir "/") nil (let [d (dirname dir)] (if (= d ".") "/" d)))))
+(import ./tables)
+(defmacro- deftable-setter [name dir lbl]
+(var p "")
+# ------------------------------------------------------------------
+#   2. the buffer's minor modes     (minor-mode-settings), in order
+:start (in positions s)})
+:doc (or docstring (get-in commands [command :doc]) "")})
+# register-command and squash-spaces are embedded as values, so the
+(array/push (last (buf :undo)) entry))))
+(while (and (nil? found) (< l (line-count buf)))
+(if (ed :arg)
+(var c start)
+[buf dir]
+(def parts (string/split "/" path))
+(array/push parts (n/utf8-encode line))
+(while (and ok (< k nlen))
+(when old (remove-buffer ed old))
+(defn delete-backward
+(set v (lookup-in km (read-key ed (fn [ed width blink]
+(when-let [p (in shown-pos k)]
+(var mult 4)
+or nil (pending input, or past the text)."
+(defcommand copy "Copy the region to the copy ring." [ed]
+:check string? :safe true)
+(def args (seq [i :range [0 (length specs)]]
+[(string (buf :mode) " mode")
+(def [a z] (region ed))
+used instead. A plain symbol is an argument that is nil unless given.
+[ed (name :setting "unset")]
+(if (get commands (keyword name))
+(def head (array/slice (line-at buf l1) 0 c1))
+(ev/spawn (forever (ev/sleep 0.5) (ev/give ch {:kind :tick}))))
+(def parts @[])
+(defn previous-display-line
+(defcommand set-mark "Set the mark at the cursor." [ed]
+# ------------------------------------------------------------------
+# A command run by name (execute-command) counts as itself.
+(def line (line-at buf l))
+at (fn [arr c] (if (empty? arr) 0 (in arr (max 0 (min c (dec (length arr)))))))]
+(def matches (complete-command name))
+(import ./render :as r)
+(and (> ml l) (= cp 10))
+# Each mode has base tables for input, output and isearch. For input and
+(def full |(if (= dir "/") (string "/" $) (string dir "/" $)))
+# ------------------------------------------------------------------
+(cond
+(array/insert line c cp)
+(def block-end [z (b/line-length buf z)])
+"Cells for canonical `text` in the buffer's view: {:cells :input-pos}."
+(> c 0) (delete-range buf [l (dec c)] [l c])
+(def dots (buffer/new-filled width 0))
+~(defcommand ,name ,docstring :repeat [ed]
+[buf l]
+(defcommand reverse-isearch "Search backward incrementally." [ed] (isearch-start ed :backward))
+(defn word-forward [buf]
+(import ./cells)
+"How the region shows: :block puts dots 7-8 on every cell of it,
+# (lines up to a blank line) is one block, its lines joined by the
+(defn config-dir
+(defn redo "Redo the last undone group; false if there is none." [buf]
+(clamp-point buf))
+:braille); :mode is :text, :janet or :list."
+"Dot pattern from a string of dot numbers: (dots \"145\") -> 0x19."
+(each e (reverse group) (apply-inverse buf e))
+#
+(def line (line-at buf l))
+(commit-composition ed)
+(it may blink at its own rate, or be steady). Returns {:dots buffer
+removed)
+# that instead, replacing what was just pasted if the previous command
+"True if dots 7 and 8 alone are backspace and return in `buf`."
+(def entry {:name name :command command
+(spit path ""))
+(defcommand describe-key "Say what the next key does." [ed]
+# ------------------------------------------------------------------
+(var found false)
+cells."
+"liblouis table list for typing into print buffers; nil uses the
+(defcommand add-translation-rule
+(not= 0 (get ev :dots 0)) [:key (ev :name) (ev :dots)]
+# Chunks of a long paragraph, fixed from its start.
+(cond (keyword? v) (run-command ed v)
+(b/insert (current ed) [10]))
+(array/push out 10)
+(keyword? v) (string v)
+(cond
+(while (and (nil? found) (>= c 0))
+(do (set direction :backward) (search :next))
+(commit-composition ed)
+(put registry name {:default dflt :doc (squash docstring)
+(array/remove (ed :message-log) 0))
+# BRLAPI
+(unless (n/louis-check-table name)
+(put ed :last-command (ed :this-command)))
+(for i 0 (length dls)
+(defn- each-direction [ed f verb]
+(var ok true)
+(import ./native :as n)
+(def m (ev :dots))
+(def out @[])
+(var found nil)
+:list @{:in "en-us-comp8-ext.utb" :out "en-us-comp8-ext.utb" :isearch "en-us-comp8-ext.utb"}})
+(defn- keyword-list? [v] (and (indexed? v) (all keyword? v)))
+(def nlen (length nd))
+(map |{:name (string $ "/") :path (full $) :dir true} dirs)
+(map |["folder" $] (get buf :folder-settings []))
+(lookup-in (major-keymap buf) ev))))
+[ed text &opt tables]
+#   ⠓⠊     Unicode braille, typed cell by cell
+(has? global name) (in global name)
+(if (= v :auto) (not (braille-canonical? buf)) v))
+(unless (= (fold (in line (+ c k))) (in nd k)) (set ok false))
+(display-line-move ed :backward)
+(import ./cells)
+(string/join
+(put buf :activate activate)
+(defn point [buf] [(buf :line) (buf :col)])
+(def v (buf :view))
+(put buf :line l)
+# Undo: a list of change groups, newest last. See record-change.
+(defn set-local
+#   7. the declared default
+(mapcat |(all-bindings (get minor-mode-keymaps $ @{})) (buf :minor-modes))
+(var n nil)
+:next (fn [text]
+(case (e :kind)
+(if (< c (line-length buf l))
+(-- l)
+#
+(default: the prompt table). With a `completer`, spc+45 completes."
+(def unsaved (filter |(and ($ :modified) ($ :file)) (ed :buffers)))
+# ------------------------------------------------------------------
+[ed]
+(array/push (buf :undo) @[])
+[ed dir]
+(unless (= (fold (in line (+ c k))) (in nd k)) (set ok false))
+(try

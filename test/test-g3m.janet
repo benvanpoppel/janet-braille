@@ -1,0 +1,40 @@
+# G3M: the reference's worked examples (§3), and the corrections made
+# to v0.90, as the table writes them.
+(import ../braille :as b)
+(def t (b/load-table "tables/g3m.janet"))
+(var failures 0)
+(defn cases [file]
+  (filter |(not (or (empty? $) (string/has-prefix? "#" $)))
+          (string/split "\n" (slurp file))))
+(def all-cases (array/concat @[] (cases "test/data/g3m-examples.txt")
+                             (cases "test/data/g3m-corrections.txt")))
+(each line all-cases
+  (def [p want] (string/split "\t" line))
+  (def got ((b/translate t p) :braille))
+  (unless (= got want) (++ failures) (eprintf "%s: want %s got %s" p want got)))
+# Back-translation by search, with the table's own word list: the
+# natural reading wins where the braille allows several (§3.3b; see
+# tables/g3m/NOTES.md).
+(def back-cases
+  ["lovable" "one of them" "she; for" "you'd better" "Lizzy is not a bit"
+   "THE BIG CAT sat" "O" "Q" "Xylophone" "Became" "and I am glad to find"
+   "You are over-scrupulous, surely." "“Do you not want to know who has taken it?” cried his wife."
+   "and some of his servants are to be in the house by the end of next week."])
+(each p back-cases
+  (def braille ((b/translate t p) :braille))
+  (def got ((b/back-search t braille) :text))
+  (unless (= got p) (++ failures) (eprintf "back %s: got %s" p got)))
+
+# A spellchecker in place of the word list: its words win
+(defn back-with [known? braille]
+  (b/use-lexicon (b/word-source :known? known?))
+  (def r ((b/back-search t braille) :text))
+  (b/use-lexicon nil)
+  r)
+(each [known? want] [[|(= $ "loveble") "loveble"] [|(= $ "lovable") "lovable"]]
+  (def got (back-with known? "⠸⠇⠘"))
+  (unless (= got want) (++ failures) (eprintf "word-source: want %s got %s" want got)))
+
+(if (zero? failures)
+  (printf "g3m: %d cases pass (reference examples and corrections), %d back by search" (length all-cases) (length back-cases))
+  (do (eprint failures " failed") (os/exit 1)))
