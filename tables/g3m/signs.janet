@@ -281,7 +281,7 @@
    # Not before a silent h (as an hour), where zeah- is written out.
    {:here "as" :to "1356" :at :word
     :after '(* (some :space) (+ "an" "An" "AN") (some :space)
-               (! (* (set "hH") (+ "our" "onest" "onor" "onour" "eir")))
+               (! (* (set "hH") (+ "our" "onest" "onor" "onour" "eir" "erb")))
                (set "bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ"))}
    {:here "as" :to "1356" :at :word :joins :next
     :join-only [:special "a" "an"] :tags [:special]}
