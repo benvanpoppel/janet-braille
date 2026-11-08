@@ -48,6 +48,11 @@ AG	⡁⡛
 # Typos in two signs
 teenaged	⠞⠑⠢⠁⠛⠫
 mighty	⠈⠜⠽
+# -ify after clar; qual- at the start of a word
+clarify	⠘⠉⠋
+clarification	⠘⠉⠋⠉⠠⠼
+qualify	⠸⠟⠋
+unqualified	⠬⠸⠟⠋⠫
 # Dot-6 escapes: ; touching a letter, > starting a word; a capital EN
 # ending a word is written out (§2)
 a;b	⠁⠠⠆⠰⠃

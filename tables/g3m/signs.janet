@@ -104,7 +104,8 @@
   ["b" "c" "d" "g" "m" "n" "p" "t" "v" "x"])
 
 (def before-ifi
-  ["b" "c" "d" "g" "l" "m" "p" "s" "t" "v" "x"])
+  # the letter before -ify; clar for clarify, the one r that takes it
+  ["b" "c" "d" "g" "l" "m" "p" "s" "t" "v" "x" "clar"])
 
 (def ends-after-ag
   ["e" "ed" "ely" "ement" "ements" "er" "es" "ing"])
@@ -1061,7 +1062,7 @@
    {:here "putting" :to "4-1234" :at :word-end}
    {:here "q" :to "6-12345"}
    {:here "qu" :to "12345" :after :vowel}
-   {:here "qual" :to "456-12345" :word-starts ["dis" "disun"]
+   {:here "qual" :to "456-12345" :word-starts ["" "dis" "disun" "un"]
     :after ["ifi" "ify"]}
    {:here "qualitative" :to "456-12345-6-1236"}
    {:here "qualities" :to "456-12345-234"}
