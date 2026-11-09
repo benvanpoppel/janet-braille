@@ -7,8 +7,6 @@
   [# be- as a syllable before a consonant pair; bed- compounds are not
    ["befriending" "⠆⠋⠗⠊⠢⠙⠬"] ["begrudge" "⠆⠛⠗⠥⠙⠛⠑"] ["bedroom" "⠃⠫⠗⠕⠕⠍"]
    ["bedraggled" "⠆⠙⠗⠁⠶⠇⠫"] ["bethel" "⠃⠑⠮⠇"]
-   # a shortform ending a word may take s
-   ["befriends" "⠆⠋⠗⠎"]
    # wordsigns standing alone, and not
    ["but" "⠃"] ["but." "⠃⠲"] ["but's" "⠃⠄⠎"] ["so-called" "⠎⠤⠉⠁⠇⠇⠫"] ["butter" "⠃⠥⠞⠞⠻"]
    ["it's" "⠭⠄⠎"] ["x-ray" "⠰⠭⠤⠗⠁⠽"] ["x" "⠰⠭"] ["a" "⠁"] ["I" "⠠⠊"]
@@ -39,7 +37,17 @@
    ["\"Hi!\"" "⠦⠠⠓⠊⠖⠴"] ["‘hi’" "⠠⠦⠓⠊⠠⠴"] ["it,’" "⠭⠂⠠⠴"] ["a/b" "⠁⠸⠌⠃"] ["50%" "⠼⠑⠚⠨⠴"]
    ["café" "⠉⠁⠋⠘⠌⠑"]])
 
+# Forward only: a two-letter shortform ending a longer word reads back as
+# its letters (fr), since braille alone can't tell it from plain letters.
+(def forward-only
+  [# a shortform ending a word may take s
+   ["befriends" "⠆⠋⠗⠎"] ["girlfriends" "⠛⠊⠗⠇⠋⠗⠎"]])
+
 (var failures 0)
+(each [print-text braille] forward-only
+  (def got ((b/translate t print-text) :braille))
+  (unless (= got braille)
+    (++ failures) (eprintf "forward %s: want %s got %s" print-text braille got)))
 (each [print-text braille] cases
   (def got ((b/translate t print-text) :braille))
   (def back ((b/back-translate t braille) :text))
@@ -49,5 +57,5 @@
   (unless (= (plain back) (plain print-text))
     (++ failures) (eprintf "back %s: got %s" braille back)))
 (if (zero? failures)
-  (printf "ueb: %d cases passed both ways" (length cases))
+  (printf "ueb: %d cases passed both ways" (+ (length cases) (length forward-only)))
   (do (eprint failures " failed") (os/exit 1)))

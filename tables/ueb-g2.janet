@@ -180,7 +180,7 @@
                :when (fn [m] (shortform-word-ok? w (sn :shortform) m))})}
      ;(if (and (>= (length w) 4) (not= (sn :shortform) :alone-only))
         [{:here w :at :not-start :word-ends ["" "s"] :to d :tags tags :sign sn
-          :back (if (shortform-safe-at-end? d) {:here (braille d) :at :ends :to w :tags tags} false)}]
+          :back (if (shortform-safe-at-end? d) {:here (braille d) :at :not-start :word-ends ["" "⠎"] :to w :tags tags} false)}]
         [])]
     (= at :alone)
     [{:here w :at :alone :when check :to d :tags tags :sign sn
