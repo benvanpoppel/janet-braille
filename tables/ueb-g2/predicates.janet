@@ -87,6 +87,10 @@
 # ------------------------------------------------------------------
 # Syllables and limits
 
+(def- be-onsets
+  ["bl" "br" "cl" "cr" "dr" "fl" "fr" "gl" "gr" "pl" "pr" "sc" "sl" "sm"
+   "sn" "sp" "sw" "tr" "tw" "wr" "ch" "sh" "th" "wh"])
+
 (defn be-syllable?
   "§10.6.2: be at the start of a word, as its own syllable: a single
   consonant (not r) and a vowel follow, as in before, belong, beyond."
@@ -96,8 +100,12 @@
   (or (index-of r ["ing" "ings"])
       (and c1 c2 (not (vowel? c1)) (not= c1 (chr "r"))
            (or (vowel? c2)
-               # be-tween, be-tray, be-stow
-               (and (= c1 (chr "t")) (index-of c2 [(chr "w") (chr "r")]))
+               # a consonant pair that can start a syllable, then a vowel:
+               # be-tween, be-tray, be-friend, be-grudge, be-cloud
+               (and (index-of (string/slice r 0 2) be-onsets) (vowel? (get r 2))
+                    # bed-room, bed-rock (but be-draggle); Beth-el, Beth-any
+                    (or (not= "dr" (string/slice r 0 2)) (string/has-prefix? "dragg" r))
+                    (or (not= "th" (string/slice r 0 2)) (index-of (get r 2) [(chr "i") (chr "o")])))
                (and (string/has-prefix? "st" r) (> (length r) 3)))
            (not= c1 c2)
            # ben-e-fit, bev-er-age: the syllable is "ben", "bev"

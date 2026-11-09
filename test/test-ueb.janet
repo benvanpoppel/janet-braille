@@ -4,7 +4,12 @@
 (def t (b/load-table "tables/ueb-g2.janet"))
 
 (def cases
-  [# wordsigns standing alone, and not
+  [# be- as a syllable before a consonant pair; bed- compounds are not
+   ["befriending" "⠆⠋⠗⠊⠢⠙⠬"] ["begrudge" "⠆⠛⠗⠥⠙⠛⠑"] ["bedroom" "⠃⠫⠗⠕⠕⠍"]
+   ["bedraggled" "⠆⠙⠗⠁⠶⠇⠫"] ["bethel" "⠃⠑⠮⠇"]
+   # a shortform ending a word may take s
+   ["befriends" "⠆⠋⠗⠎"]
+   # wordsigns standing alone, and not
    ["but" "⠃"] ["but." "⠃⠲"] ["but's" "⠃⠄⠎"] ["so-called" "⠎⠤⠉⠁⠇⠇⠫"] ["butter" "⠃⠥⠞⠞⠻"]
    ["it's" "⠭⠄⠎"] ["x-ray" "⠰⠭⠤⠗⠁⠽"] ["x" "⠰⠭"] ["a" "⠁"] ["I" "⠠⠊"]
    # lower wordsigns and their contact rule
