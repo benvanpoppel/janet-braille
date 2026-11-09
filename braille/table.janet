@@ -112,6 +112,9 @@
   [to dir]
   (first (units+tags to dir)))
 
+(defn- literal? [r]
+  (and (string? (r :here)) (not (empty? (r :here)))))
+
 (defn rank
   "How a match ranks against others at the same place; higher wins.
   :priority first (default 0), then the length matched, then whether
@@ -260,26 +263,38 @@
    :rules rs
    :guards guards
    :hooks hooks
-   # One PEG per first byte, made when first needed, collecting every
-   # rule that matches: literal rules starting with that byte, and every
-   # pattern rule. Literal rules that can't match are never tried.
-   # Keyed by the first two bytes there: a literal rule is kept when its
-   # :here starts with them (or is one byte long and starts with the
-   # first).
-   :peg-for (let [cache @{}]
-              (fn [byte &opt byte2]
-                (def key (+ (* 256 byte) (or byte2 256)))
-                (or (cache key)
-                    (let [keep (seq [[i r] :pairs rs
-                                     :let [h (r :here)]
-                                     :when (or (not (string? h))
-                                               (empty? h)
-                                               (and (= byte (first h))
-                                                    (or (= 1 (length h)) (= byte2 (in h 1)))))]
-                                 (in alts i))
-                          p (peg/compile (merge grammar {:main ~(* ,;keep)}))]
-                      (put cache key p)
-                      p))))
+   # Every rule that matches at a byte offset, checked (see translate's
+   # check): literal rules found by walking a trie of their :here
+   # strings, pattern rules by one PEG of them all.
+   :find (let [trie @{}
+               patterns (seq [[i r] :pairs rs :unless (literal? r)] (in alts i))
+               ppeg (unless (empty? patterns) (peg/compile (merge grammar {:main ~(* ,;patterns)})))
+               afters @{}]
+           (defn add [key i caps]
+             (var node trie)
+             (each b key
+               (set node (or (node b) (let [n @{}] (put node b n) n))))
+             (put node :rules (array/push (or (node :rules) @[]) [i caps])))
+           (eachp [i r] rs
+             (when (literal? r)
+               (add (r :here) i [])
+               (when (and (r :after) (not (regex/re? (r :after))) (not (word-list? (r :after))))
+                 (put afters i (peg/compile (merge grammar {:main (r :after)}))))))
+           (fn [text bpos check]
+             (def out @[])
+             (var node trie)
+             (var j bpos)
+             (def n (length text))
+             (while (and node (< j n))
+               (set node (node (in text j)))
+               (++ j)
+               (when-let [is (and node (node :rules))]
+                 (each [i caps] is
+                   (when (or (nil? (afters i)) (peg/match (afters i) text j))
+                     (when-let [m (check i bpos (array ;caps) j)] (array/push out m))))))
+             (when ppeg
+               (when-let [ms (peg/match ppeg text bpos)] (array/concat out ms)))
+             out))
    # Word positions for :at, from the grammar, so tables can redefine
    # what a word boundary is in each direction.
    :bow (peg/compile (merge grammar {:main :bow}))

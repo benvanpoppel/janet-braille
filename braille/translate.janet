@@ -132,8 +132,7 @@
       (put ctx :depth (inc depth))
       (def ms (try
                 (with-dyns [:braille/ctx ctx :braille/check (d :check)]
-                  (peg/match ((d :peg-for) (in (ctx :matched) bpos) (get (ctx :matched) (inc bpos)))
-                             (ctx :matched) bpos))
+                  ((d :find) (ctx :matched) bpos (d :check)))
                 ([err f] (put ctx :depth depth) (propagate err f))))
       (put ctx :depth depth)
       (def ms (or ms @[]))
