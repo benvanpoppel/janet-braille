@@ -297,6 +297,19 @@ docs, and `(b/set-table-setting path name value)` changes one for the
 loaded table. G3M has one, `short-signs-alone` (see
 `tables/g3m/NOTES.md`).
 
+## Editors
+
+`(b/translate-text t text :cache c)` translates a document line by line
+for an editor that shows print and braille side by side. Each line is
+translated on its own (nothing joins across a line break, and line
+breaks come out as they went in), and with the same `:cache` table on
+every call only the lines that changed are translated again: on a
+document of 800 lines a one-character edit costs about 8 ms, against two
+seconds for the whole. `:back true` reads braille back; `:cursor` and
+`:modes` work as for `translate`. `b/output-pos-of` and `b/input-pos-of`
+map positions between the two sides. A table setting change empties
+the cache.
+
 ## Command line
 
 `bin/braille` translates a file or a pipe, line by line:
@@ -422,6 +435,7 @@ janet test/test-rules.janet     # the rule model
 janet test/test-ueb.janet       # UEB cases for each rule, both ways
 janet test/test-g3m.janet       # G3M: worked examples, corrections, search
 janet test/test-cli.janet       # the command line
+janet test/test-text.janet      # translate-text: line by line, cached
 python3 test/check.py tables/g3m.janet path/to/en-g3m.ctb test/data/prose-held.txt
 python3 test/linediff.py tables/g3m.janet path/to/en-g3m.ctb test/data/prose-dev.txt
 python3 test/check-search.py tables/g3m.janet CORPUS test/data/words-20k.txt

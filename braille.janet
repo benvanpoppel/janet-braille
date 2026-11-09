@@ -124,10 +124,13 @@
            :when (and (symbol? k) (table? v) (v :ref) (not (v :private)))]
     (string k) {:value (get-in v [:ref 0]) :doc (v :doc)}))
 
+(var- settings-generation 0)
+
 (defn set-table-setting
   "Set one of a table module's settings (see table-settings). It applies
   to the loaded table from then on."
   [path name value]
+  (++ settings-generation)
   (def v (get (table-env path) (symbol name)))
   (unless (and (table? v) (v :ref) (not (v :private)))
     (errorf "%s has no setting %s" path name))
@@ -154,3 +157,97 @@
   (def r (tr/run t :back text cursor modes))
   (put r :text (r :output))
   r)
+
+(defn- translate-line [t line dir cursor modes]
+  # One line: @{:output :input-pos :output-pos :in-length :out-length};
+  # positions are nil when back-translation by search gives none.
+  (def [o ip op]
+    (cond
+      (= dir :forward)
+      (let [r (translate t line cursor modes)] [(r :braille) (r :input-pos) (r :output-pos)])
+      (t :back-by-search)
+      [((back-search t line) :text) nil nil]
+      (let [r (back-translate t line cursor modes)] [(r :text) (r :input-pos) (r :output-pos)])))
+  @{:output o :input-pos ip :output-pos op
+    :in-length (length (cells/utf8-decode line)) :out-length (length (cells/utf8-decode o))})
+
+(defn translate-text
+  ``Translate a document line by line: what an editor showing print and
+  braille side by side calls on every change. Each line is translated
+  on its own, so nothing joins across a line break (no sequencing, no
+  capital phrase), and line breaks come out as they went in.
+
+  Pass the same :cache (an empty table to start) each time and only the
+  lines that changed are translated again; a cache belongs to one
+  table and direction, and changing a table setting empties it. :back
+  true reads braille back. :cursor (a code point index in text) and
+  :modes work as for translate, on the line the cursor is in (not
+  cached when there are modes).
+
+  Returns @{:output :lines :cursor}. Each of :lines is @{:start
+  :out-start :output :input-pos :output-pos ...}: where the line starts
+  in the text and in the output (code points), and its own position
+  maps. output-pos-of and input-pos-of map whole positions. Lines read
+  back by search (G3M) map within themselves to their start.``
+  [t text &named cache back cursor modes]
+  (def dir (if back :back :forward))
+  (def cache (or cache @{}))
+  (unless (and (= (cache :table) t) (= (cache :generation) settings-generation)
+               (= (cache :dir) dir))
+    (table/clear cache)
+    (put cache :table t) (put cache :generation settings-generation) (put cache :dir dir)
+    (put cache :lines @{}))
+  (def lines-cache (cache :lines))
+  # Lines not in this text are dropped afterwards, so the cache stays the
+  # size of the document.
+  (def used @{})
+  (def out @"")
+  (def lines @[])
+  (var start 0) (var out-start 0) (var cursor-out nil)
+  (def raw (string/split "\n" text))
+  (eachp [k l] raw
+    # A carriage return before the newline is kept, untranslated.
+    (def cr (string/has-suffix? "\r" l))
+    (def line (if cr (string/slice l 0 -2) l))
+    (def here? (and cursor (<= start cursor (+ start (length (cells/utf8-decode line))))))
+    (def r (if (and here? modes)
+             (translate-line t line dir (- cursor start) modes)
+             (do (put used line true)
+               (or (lines-cache line)
+                   (let [r (translate-line t line dir nil nil)] (put lines-cache line r) r)))))
+    (when here?
+      (set cursor-out (+ out-start (if (r :output-pos) (get (r :output-pos) (- cursor start) (r :out-length)) 0))))
+    (array/push lines (merge r {:start start :out-start out-start}))
+    (buffer/push out (r :output))
+    (def ends (+ (if cr 1 0) (if (< k (dec (length raw))) 1 0)))
+    (when cr (buffer/push out "\r"))
+    (when (< k (dec (length raw))) (buffer/push out "\n"))
+    (+= start (+ (r :in-length) ends))
+    (+= out-start (+ (r :out-length) ends)))
+  (each k (keys lines-cache) (unless (used k) (put lines-cache k nil)))
+  @{:output (string out) :lines lines :cursor cursor-out})
+
+(defn- line-at [lines key i]
+  # The last line whose key is <= i (binary search).
+  (var lo 0) (var hi (dec (length lines)))
+  (while (< lo hi)
+    (def mid (div (+ lo hi 1) 2))
+    (if (<= ((in lines mid) key) i) (set lo mid) (set hi (dec mid))))
+  (in lines lo))
+
+(defn output-pos-of
+  "Where text code point i starts in a translate-text result's output."
+  [res i]
+  (def l (line-at (res :lines) :start i))
+  (def k (- i (l :start)))
+  (+ (l :out-start) (if (and (l :output-pos) (< k (length (l :output-pos))))
+                      (in (l :output-pos) k) (min k (l :out-length)))))
+
+(defn input-pos-of
+  "Which text code point output code point j of a translate-text result
+  comes from."
+  [res j]
+  (def l (line-at (res :lines) :out-start j))
+  (def k (- j (l :out-start)))
+  (+ (l :start) (if (and (l :input-pos) (< k (length (l :input-pos))))
+                  (in (l :input-pos) k) (min k (l :in-length)))))

@@ -283,11 +283,26 @@
   (def to (get-in m [:rule :sign :to]))
   (and (string? to) (or (= to "6") (string/has-suffix? "-6" to))))
 
+(defn- upper-counts
+  "Running count of capitals: entry i is how many come before code point
+  i. Worked out once for each text."
+  [ctx]
+  (or (ctx :g3m/uppers)
+      (let [cps (ctx :orig-cps) a (array/new (inc (length cps)))]
+        (var c 0)
+        (array/push a 0)
+        (each x cps (when (upper? x) (++ c)) (array/push a c))
+        (put ctx :g3m/uppers a)
+        a)))
+
 (defn- caps-guard [m]
   (def ctx (m :ctx))
   (def cps (ctx :orig-cps))
   (def len (- (m :end) (m :start)))
+  (def uc (upper-counts ctx))
   (cond
+    # No capitals in the text: nothing below applies.
+    (zero? (last uc)) true
     # In a capital phrase, a sign ending in cell 6 (IA) is spelt out
     # where ⠄ would follow it, so ⠠⠄ can't be taken for the phrase's end:
     # directly before the close (BOHEMIA ⠃⠕⠓⠑⠍⠊⠁⠠⠄, not ⠍⠠⠠⠄) or an
@@ -304,11 +319,12 @@
     # In a capital phrase, anything goes: it is written as lower case.
     (and (> len 0) (in-phrase? ctx (m :start))) true
     # Nothing but plain letters in a capital word (capsnocont).
-    (some |(caps-word? ctx $) (range (m :start) (m :end)))
+    (and (> (- (in uc (m :end)) (in uc (m :start))) 0)
+         (some |(caps-word? ctx $) (range (m :start) (m :end))))
     (or (all |(not (g/letter-cp? (in cps $))) (range (m :start) (m :end)))
         (and (= len 1) (index-of :letter (m :tags)) (not (index-of :letsign (m :tags)))))
     # A capital may only start a sign.
-    (some |(upper? (in cps $)) (range (inc (m :start)) (m :end))) false
+    (> (- (in uc (m :end)) (in uc (min (m :end) (inc (m :start))))) 0) false
     true))
 
 (def- no-caps-cells
