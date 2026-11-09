@@ -593,6 +593,8 @@
    {:here "figur" :to "124-1245-1235" :after ["e" "i"] :tags [:silent-e]}
    {:here "find" :to "5-235"}
    {:here "firm" :to "124-1235-134"}
+   # fire + arm: no EA across the join
+   {:here "firearm" :to "124-24-1235-15-345-134"}
    {:here "first" :to "124-34"}
    {:here "five" :to "124-1236"}
    {:here "follow" :to "456-124"}
