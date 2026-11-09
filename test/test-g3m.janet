@@ -37,6 +37,15 @@
   (def got (back-with known? "⠸⠇⠘"))
   (unless (= got want) (++ failures) (eprintf "word-source: want %s got %s" want got)))
 
+# The short-signs-alone setting
+(def tpath "tables/g3m.janet")
+(each [setting text want] [[true "if he." "⠈⠊⠈⠦⠲"] [false "if he." "⠈⠊⠓⠑⠲"]
+                           [false "he went" "⠈⠦⠐⠻"] [false "Up!" "⡥⠏⠖"]]
+  (b/set-table-setting tpath "short-signs-alone" setting)
+  (def got ((b/translate (b/load-table tpath) text) :braille))
+  (unless (= got want) (++ failures) (eprintf "short-signs-alone %j, %s: want %s got %s" setting text want got)))
+(b/set-table-setting tpath "short-signs-alone" true)
+
 (if (zero? failures)
   (printf "g3m: %d cases pass (reference examples and corrections), %d back by search" (length all-cases) (length back-cases))
   (do (eprint failures " failed") (os/exit 1)))

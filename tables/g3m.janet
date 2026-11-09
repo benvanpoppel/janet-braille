@@ -73,6 +73,26 @@
 (def- context-keys [:before :after :not-before :not-after :word-starts :word-ends
                     :previous-word :next-word])
 
+(var short-signs-alone
+  ``Write the short sequencing signs where they don't sequence? Some
+  two-cell word signs that join the next word stand for words of two
+  letters, or for words that would take two cells anyway (he ⠈⠦, if ⠈⠊,
+  up ⠈⠥, my ⠸⠜ ...): they are there to sequence. Where they don't (before
+  punctuation, at the end of the text, or before a word they don't join),
+  using them is a matter of style. true (the default): the sign; false:
+  the word as it would be written without it (he ⠓⠑). Set it with
+  (b/set-table-setting path "short-signs-alone" false), or the
+  command's -s short-signs-alone=false.``
+  true)
+
+(defn- prefix-cell? [d] (index-of d ["4" "45" "5" "456"]))
+
+(defn- sequencing-two-cell?
+  "A two-cell word sign that joins the following word (§6.2)."
+  [sn]
+  (and (string? (sn :to)) (= (sn :joins) :next)
+       (let [ds (string/split "-" (sn :to))] (and (= 2 (length ds)) (prefix-cell? (first ds))))))
+
 (defn sign-rule
   "The rule for one sign (see signs.janet): the sign itself, with its
   contexts as patterns."
@@ -80,6 +100,10 @@
   (def r (merge sn {:tags [:sign ;(get sn :tags [])] :sign sn :print (sn :here)}))
   (each k context-keys (when-let [x (sn k)] (put r k (pattern x))))
   (when (sn :forward-only) (put r :back false))
+  # Declined while working out how such a word is written without it.
+  (when (sequencing-two-cell? sn)
+    (def w (sn :when))
+    (put r :when (fn [m] (and (not (dyn :g3m/without-short)) (or (nil? w) (w m))))))
   r)
 
 # ------------------------------------------------------------------
@@ -311,6 +335,33 @@
     (map |(string (piece :print) $) ["" "e" "a" "i"])
     [(piece :print)]))
 
+# ------------------------------------------------------------------
+# Short sequencing signs where they don't sequence (short-signs-alone).
+
+(def- short-plain
+  "Each short sequencing sign's word and how it is written without the
+  sign; filled in once the table exists (below)."
+  @{})
+
+(defn- short-sign-hook
+  "With short-signs-alone false, a short sequencing sign that ended up
+  not joined to the next word is written as it would be without it."
+  [segs ctx]
+  (if short-signs-alone
+    segs
+    (do
+      (def cps (ctx :cps))
+      (for i 0 (length segs)
+        (def seg (in segs i))
+        (when-let [sn (get-in seg [:rule :sign])
+                   plain (short-plain (sn :here))]
+          (def R (get segs (inc i)))
+          (def joined (and R (g/letter-cp? (get cps (R :start) 32))
+                           (not (= [0x2800] (tuple ;(R :out))))))
+          (unless joined
+            (put seg :out (array ;(b/cells/utf8-decode plain))))))
+      segs)))
+
 (def table
   (b/table
     # Braille reads back by search (b/back-search), not rule by rule.
@@ -338,7 +389,7 @@
     :fold (fn [c] (if (= c 0x2019) 39 (g/lower-cp c)))
     :grammar grammar
     :guards [caps-guard]
-    :hooks [caps-hook joining/hook silent-e-hook]
+    :hooks [joining/hook short-sign-hook caps-hook silent-e-hook]
     # Signs first: on a tie they win over the plain characters.
     # A character with no definition: liblouis's escape, '\xhhhh'.
     :undefined (fn [m]
@@ -350,3 +401,15 @@
             (b/char-map letters :tags [:letter])
             (b/char-map digits :tags [:digit])
             (b/char-map symbols :tags [:symbol])]))
+
+# The short sequencing signs: those for two-letter words, or for words
+# that take two cells without them. (Some have other signs that apply
+# alone anyway, done and gave: those are left out.)
+(each sn signs/signs
+  (when (sequencing-two-cell? sn)
+    (def w (sn :here))
+    (def signed ((b/translate table w) :braille))
+    (def plain (with-dyns [:g3m/without-short true] ((b/translate table w) :braille)))
+    (when (and (or (= 2 (length w)) (<= (length (b/cells/utf8-decode plain)) 2))
+               (not= plain signed))
+      (put short-plain w plain))))

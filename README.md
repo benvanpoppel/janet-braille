@@ -291,6 +291,12 @@ built table also works as a module of another:
                     :back {:here "⠸⠲⠀" :to "- "}}]))
 ```
 
+A table module's public `var`s are its settings, for choices a code
+leaves to the writer. `(b/table-settings path)` lists them with their
+docs, and `(b/set-table-setting path name value)` changes one for the
+loaded table. G3M has one, `short-signs-alone` (see
+`tables/g3m/NOTES.md`).
+
 ## Command line
 
 `bin/braille` translates a file or a pipe, line by line:
@@ -301,6 +307,8 @@ bin/braille -t g3m < story.txt > story.brl       # in a pipe
 bin/braille -b -i story.brl                      # back to text
 bin/braille -b -t g3m < story.brl                # G3M reads back by search
 bin/braille -t mine.janet -i story.txt           # any table file
+bin/braille -t g3m -s short-signs-alone=false    # a table setting
+bin/braille -t g3m -S                            # the table's settings
 bin/braille -l                                   # the tables
 ```
 

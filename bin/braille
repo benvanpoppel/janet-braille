@@ -31,6 +31,9 @@ it works in a pipe.
                        Also settable as BRAILLE_WORDS in the environment.
                        A list is word TAB cost (0 commonest) a line, or
                        words alone, most common first
+  -s, --set NAME=VALUE  change one of the table's settings (true, false,
+                       a number or text); may be given more than once
+  -S, --settings       list the table's settings and what they do
   -l, --list           list the tables
   -h, --help           this message
 ``)
@@ -54,7 +57,7 @@ it works in a pipe.
       (die "no table " name " (try -l)")))
 
 (defn- parse-args [args]
-  (def opts @{:table "ueb-g2"})
+  (def opts @{:table "ueb-g2" :set @[]})
   (var i 0)
   (defn value [flag]
     (++ i)
@@ -67,6 +70,8 @@ it works in a pipe.
       "-t" (put opts :table (value a)) "--table" (put opts :table (value a))
       "-w" (put opts :words (value a)) "--words" (put opts :words (value a))
       "-b" (put opts :back true) "--back" (put opts :back true)
+      "-s" (array/push (opts :set) (value a)) "--set" (array/push (opts :set) (value a))
+      "-S" (put opts :settings true) "--settings" (put opts :settings true)
       "-l" (put opts :list true) "--list" (put opts :list true)
       "-h" (put opts :help true) "--help" (put opts :help true)
       (die "unknown option " a " (try -h)"))
@@ -80,6 +85,19 @@ it works in a pipe.
   (def path (find-table (opts :table)))
   (def t (try (b/load-table path)
            ([e] (die "can't load table " path ": " e))))
+  (when (opts :settings)
+    (def ss (b/table-settings path))
+    (when (empty? ss) (print "(no settings)"))
+    (each [k v] (sort (pairs ss))
+      (printf "%s = %j" k (v :value))
+      (when (v :doc) (print "    " (string/replace-all "\n" "\n    " (v :doc)))))
+    (os/exit 0))
+  (each kv (opts :set)
+    (def i (or (string/find "=" kv) (die "-s needs NAME=VALUE, not " kv)))
+    (def raw (string/slice kv (inc i)))
+    (def v (case raw "true" true "false" false (or (scan-number raw) raw)))
+    (try (b/set-table-setting path (string/slice kv 0 i) v)
+      ([e] (die e))))
   (def input (if (and (opts :input) (not= (opts :input) "-"))
                (try (slurp (opts :input)) ([e] (die "can't read " (opts :input))))
                (file/read stdin :all)))

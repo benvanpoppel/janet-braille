@@ -123,6 +123,18 @@ Made in both en-g3m.ctb and the Janet table (tested in
   capitalised, in capitals, in a sentence, in brackets, with 's: 7,716
   forms) and on others never listed (xkcd, pfft, grr's).
 
+## Settings
+
+`short-signs-alone` (default true). Some two-cell word signs that join
+the next word stand for two-letter words or for words that take two
+cells anyway: all, he, her, if, my, no, our, she, then, up, when, who,
+why. They are there to sequence; where they don't (before punctuation,
+at the end of the text, before a word they don't join), the manual
+leaves the sign to the writer. With the setting false they are written
+as they would be without the sign there: "if he." ⠈⠊⠓⠑⠲, "Who?" ⡱⠕⠦.
+The list is worked out when the table loads, by translating each such
+word with the signs declined. liblouis can't do this.
+
 ## Library features G3M needed (all general)
 
 - **Contexts as words**: `:before`/`:after` as lists of strings,

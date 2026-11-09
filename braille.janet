@@ -101,6 +101,7 @@
   Loaded modules are cached by path; pass :fresh true to reload."
   [path &named fresh]
   (def cache (or (dyn :braille/tables) (setdyn :braille/tables @{})))
+  (def envs (or (dyn :braille/table-envs) (setdyn :braille/table-envs @{})))
   (when fresh (put cache path nil))
   (or (cache path)
       (let [env (dofile path)
@@ -108,7 +109,29 @@
         (unless (and (dictionary? t) (t :forward))
           (errorf "%s doesn't define a table" path))
         (put cache path t)
+        (put envs path env)
         t)))
+
+(defn- table-env [path]
+  (load-table path)
+  ((dyn :braille/table-envs) path))
+
+(defn table-settings
+  "A table module's settings: its public vars (a table may have any,
+  e.g. G3M's short-signs-alone), as {name {:value :doc}}."
+  [path]
+  (tabseq [[k v] :pairs (table-env path)
+           :when (and (symbol? k) (table? v) (v :ref) (not (v :private)))]
+    (string k) {:value (get-in v [:ref 0]) :doc (v :doc)}))
+
+(defn set-table-setting
+  "Set one of a table module's settings (see table-settings). It applies
+  to the loaded table from then on."
+  [path name value]
+  (def v (get (table-env path) (symbol name)))
+  (unless (and (table? v) (v :ref) (not (v :private)))
+    (errorf "%s has no setting %s" path name))
+  (put (v :ref) 0 value))
 
 (defn translate
   "Print to braille: @{:braille :cells :dots :input-pos :output-pos
