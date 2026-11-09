@@ -263,16 +263,22 @@
    # One PEG per first byte, made when first needed, collecting every
    # rule that matches: literal rules starting with that byte, and every
    # pattern rule. Literal rules that can't match are never tried.
+   # Keyed by the first two bytes there: a literal rule is kept when its
+   # :here starts with them (or is one byte long and starts with the
+   # first).
    :peg-for (let [cache @{}]
-              (fn [byte]
-                (or (cache byte)
+              (fn [byte &opt byte2]
+                (def key (+ (* 256 byte) (or byte2 256)))
+                (or (cache key)
                     (let [keep (seq [[i r] :pairs rs
-                                     :when (or (not (string? (r :here)))
-                                               (empty? (r :here))
-                                               (= byte (first (r :here))))]
+                                     :let [h (r :here)]
+                                     :when (or (not (string? h))
+                                               (empty? h)
+                                               (and (= byte (first h))
+                                                    (or (= 1 (length h)) (= byte2 (in h 1)))))]
                                  (in alts i))
                           p (peg/compile (merge grammar {:main ~(* ,;keep)}))]
-                      (put cache byte p)
+                      (put cache key p)
                       p))))
    # Word positions for :at, from the grammar, so tables can redefine
    # what a word boundary is in each direction.

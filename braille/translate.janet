@@ -119,17 +119,28 @@
   (def depth (get ctx :depth 0))
   (def len (length (ctx :matched)))
   (def bpos (get (ctx :c2b) pos len))
-  (if (or (>= bpos len) (> depth (get-in ctx [:table :max-depth] 4)))
-    @[]
+  (def cache (ctx :candidates))
+  (cond
+    (or (>= bpos len) (> depth (get-in ctx [:table :max-depth] 4)))
+    (do (put ctx :cut (inc (get ctx :cut 0))) @[])
+    # The same position asked again (the main loop after a lookahead, or
+    # two lookaheads): the same answer, unless working it out ran into
+    # the lookahead limit, when a shallower call might see further.
+    (and cache (cache pos)) (cache pos)
     (do
+      (def cut (get ctx :cut 0))
       (put ctx :depth (inc depth))
       (def ms (try
                 (with-dyns [:braille/ctx ctx :braille/check (d :check)]
-                  (peg/match ((d :peg-for) (in (ctx :matched) bpos)) (ctx :matched) bpos))
+                  (peg/match ((d :peg-for) (in (ctx :matched) bpos) (get (ctx :matched) (inc bpos)))
+                             (ctx :matched) bpos))
                 ([err f] (put ctx :depth depth) (propagate err f))))
       (put ctx :depth depth)
-      (sort-by tb/rank (or ms @[]))
-      (reverse ms))))
+      (def ms (or ms @[]))
+      (sort-by tb/rank ms)
+      (reverse! ms)
+      (when (and cache (= cut (get ctx :cut 0))) (put cache pos ms))
+      ms)))
 
 (defn- realise [m dir]
   # Make a match's output. nil if its :to declines.
@@ -269,6 +280,7 @@
     (put ctx :cursor-word (word-around cps (min cursor (dec n)) word?)))
   (unless (d :check) (put d :check (make-check d)))
   (put ctx :dirtable d)
+  (put ctx :candidates @{})
   (put ctx :c2b (cp->byte matched))
   (put ctx :undefined-fn (fn [cs] (undefined d ctx cs (inc cs))))
   (def segs @[])

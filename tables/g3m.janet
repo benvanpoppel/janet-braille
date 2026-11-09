@@ -239,18 +239,42 @@
         (put ctx :g3m/phrases out)
         out)))
 
-(defn- in-phrase? [ctx i]
-  (some (fn [[s e]] (and (<= s i) (< i e))) (caps-phrases ctx)))
+(defn- in-phrase-map
+  "For each code point, is it in a capital phrase? Worked out once for
+  each text."
+  [ctx]
+  (or (ctx :g3m/in-phrase)
+      (let [n (length (ctx :orig-cps)) a (array/new-filled n false)]
+        (each [s e] (caps-phrases ctx) (for i s (min e n) (put a i true)))
+        (put ctx :g3m/in-phrase a)
+        a)))
+
+(defn- in-phrase? [ctx i] (get (in-phrase-map ctx) i false))
+
+(defn- caps-word-map
+  "For each code point, is it in a word of two or more letters, all
+  capitals (and not in a capital phrase)? Worked out once for each
+  text."
+  [ctx]
+  (or (ctx :g3m/caps-word)
+      (let [cps (ctx :orig-cps) n (length cps) a (array/new-filled n false)
+            ph (in-phrase-map ctx)]
+        (var i 0)
+        (while (< i n)
+          (if (g/letter-cp? (in cps i))
+            (let [s i]
+              (while (and (< i n) (g/letter-cp? (in cps i))) (++ i))
+              (when (and (> (- i s) 1) (all upper? (slice cps s i)))
+                (for k s i (unless (in ph k) (put a k true)))))
+            (++ i)))
+        (put ctx :g3m/caps-word a)
+        a)))
 
 (defn- caps-word?
   "Is code point i in a word of two or more letters, all capitals (and
   not in a capital phrase)?"
   [ctx i]
-  (def cps (ctx :orig-cps))
-  (var s i) (var e i)
-  (while (g/letter-cp? (get cps (dec s) 32)) (-- s))
-  (while (g/letter-cp? (get cps e 32)) (++ e))
-  (and (> (- e s) 1) (all upper? (slice cps s e)) (not (in-phrase? ctx i))))
+  (get (caps-word-map ctx) i false))
 
 (defn- ends-in-6?
   "Does the sign's braille end in cell 6 (IA)? Before ⠠⠄ it would read
