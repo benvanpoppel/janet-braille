@@ -139,7 +139,7 @@
 (defn- shortform-word-ok?
   "Back: does the shortform w, with the suffix after it, make a word the
   word list knows? (When the suffix isn't one we know, as before: yes.)"
-  [w m]
+  [w kind m]
   (def cps (get-in m [:ctx :cps]))
   (var e (m :end))
   (while (and (< e (length cps)) (not= (in cps e) 0x2800)) (++ e))
@@ -149,7 +149,11 @@
               (not (suffix-print-of (b/cells/utf8-encode (slice cps (m :end) e)))))
     (-- e))
   (def p (suffix-print-of (b/cells/utf8-encode (slice cps (m :end) e))))
-  (or (nil? p) (known-word? (string w p))))
+  (cond
+    (nil? p) true
+    # after, blind, friend: never before a vowel, so ⠋⠗⠫ is not friended
+    (and (= kind :not-before-vowel) (index-of (first p) (string/bytes "aeiouy"))) false
+    (known-word? (string w p))))
 
 (defn- sign-rules
   "The rules for one sign (see ueb-g2/signs.janet)."
@@ -173,7 +177,7 @@
      {:here w :at :word-start :when shortform-in-word? :to d :tags tags :sign sn
       :back (if (= (sn :shortform) :alone-only) false
               {:here ~(* ,(braille d) (if (* ,suffix-cells :eow) 0)) :at :word-start :to w :tags tags
-               :when (fn [m] (shortform-word-ok? w m))})}
+               :when (fn [m] (shortform-word-ok? w (sn :shortform) m))})}
      ;(if (and (>= (length w) 4) (not= (sn :shortform) :alone-only))
         [{:here w :at :ends :to d :tags tags :sign sn
           :back (if (shortform-safe-at-end? d) {:here (braille d) :at :ends :to w :tags tags} false)}]
