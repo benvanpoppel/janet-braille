@@ -85,6 +85,16 @@
   command's -s short-signs-alone=false.``
   true)
 
+(var ear-as-ea
+  ``Write EAR inside a word, not starting a syllable, as EA then R (⠂⠗:
+  heart ⠓⠂⠗⠞)? This is the older grade 2 form, which some readers
+  prefer. true (the default): yes; false: EAR is always ⠑⠜, as in
+  modern grade 2 (heart ⠓⠑⠜⠞). Either way it is ⠑⠜ starting a
+  syllable (earn, unearned) and in a weak one (linear, nuclear). Set
+  it with (b/set-table-setting path "ear-as-ea" false), or the
+  command's -s ear-as-ea=false.``
+  true)
+
 (defn- prefix-cell? [d] (index-of d ["4" "45" "5" "456"]))
 
 (defn- sequencing-two-cell?
@@ -103,6 +113,13 @@
   (def r (merge sn {:tags [:sign ;(get sn :tags [])] :sign sn :print (sn :here)}))
   (each k context-keys (when-let [x (sn k)] (put r k (pattern x))))
   (when (sn :forward-only) (put r :back false))
+  # Signs that write EAR as EA then R (swear, beard, rear ...) write it
+  # ⠑⠜ when ear-as-ea is false.
+  (when (and (string? (sn :to)) (string/find "ear" (sn :here))
+             (string/find "2-1235" (sn :to)))
+    (def old (sn :to))
+    (def new (string/replace "2-1235" "15-345" old))
+    (put r :to (fn [m] (if ear-as-ea old new))))
   # Declined while working out how such a word is written without it:
   # every sign for the word, not only the one that sequences.
   (when (sequencing-words (sn :here))
@@ -400,6 +417,8 @@
                  (def hex (string/format "'\\x%04x'" (first (b/cells/utf8-decode (m :match)))))
                  (string/join (map |(let [c (string/from-bytes $)] (or (letters c) (symbols c) "0")) hex) "-"))
     :rules [;(map sign-rule signs/signs)
+            # EAR always ⠑⠜ when ear-as-ea is false
+            {:here "ear" :to "15-345" :when (fn [_] (not ear-as-ea))}
             ;letsign-rules
             ;quote-rules
             (b/char-map letters :tags [:letter])

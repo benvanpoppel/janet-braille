@@ -45,6 +45,14 @@
   (def got ((b/translate (b/load-table tpath) text) :braille))
   (unless (= got want) (++ failures) (eprintf "short-signs-alone %j, %s: want %s got %s" setting text want got)))
 (b/set-table-setting tpath "short-signs-alone" true)
+# The ear-as-ea setting
+(each [setting text want] [[true "pearl" "⠏⠂⠗⠇"] [false "pearl" "⠏⠑⠜⠇"]
+                           [false "swear" "⠎⠺⠑⠜"] [false "beard" "⠃⠑⠜⠙"]
+                           [true "earn" "⠑⠜⠝"] [true "linear" "⠇⠔⠑⠜"]]
+  (b/set-table-setting tpath "ear-as-ea" setting)
+  (def got ((b/translate (b/load-table tpath) text) :braille))
+  (unless (= got want) (++ failures) (eprintf "ear-as-ea %j, %s: want %s got %s" setting text want got)))
+(b/set-table-setting tpath "ear-as-ea" true)
 
 (if (zero? failures)
   (printf "g3m: %d cases pass (reference examples and corrections), %d back by search" (length all-cases) (length back-cases))

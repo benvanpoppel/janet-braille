@@ -136,6 +136,13 @@ The list is worked out when the table loads, by translating each such
 word with all its signs declined (so liking, gave and similar, longer
 without their signs, aren't on it). liblouis can't do this.
 
+`ear-as-ea` (default true). EAR inside a word, not starting a
+syllable, is the older grade 2 EA then R: pearl ⠏⠂⠗⠇, dear ⠙⠂⠗. With the
+setting false it is always ⠑⠜, as in modern grade 2: pearl ⠏⠑⠜⠇, and the
+signs that spell EA R themselves (beard, swear, rear, rehearse) follow.
+Either way EAR starting a syllable (earn, unearned) or in a weak one
+(linear, nuclear) is ⠑⠜. liblouis does the default only.
+
 ## Library features G3M needed (all general)
 
 - **Contexts as words**: `:before`/`:after` as lists of strings,
