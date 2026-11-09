@@ -101,6 +101,56 @@
 # Rules
 
 
+# Back-translation: a shortform starting a longer word (§10.9.3) is read
+# as the shortform only when that makes a word the word list knows:
+# agained for aged, accordinger for acer are not words.
+(def- word-list-path
+  (string (let [f (dyn :current-file) i (last (string/find-all "/" f))]
+            (if i (string/slice f 0 i) "."))
+          "/../data/words-en-au.tsv"))
+
+(var- word-list nil)
+
+(defn- known-word? [w]
+  (when (nil? word-list)
+    (set word-list (if (os/stat word-list-path) (b/load-lexicon word-list-path) false)))
+  (or (= word-list false) (not (nil? (get word-list (string/ascii-lower w))))))
+
+(var- table-ref nil)
+
+(var- suffix-print nil)
+(var- closing-cps @[])  # set below, once the closing cells are defined
+
+(defn- suffix-print-of
+  "The print of a suffix's braille after a shortform (⠎ s, ⠫ ed ...),
+  worked out once by translating them after QUICK."
+  [cells]
+  (when (nil? suffix-print)
+    (set suffix-print @{})
+    (def base ((b/translate table-ref "quick") :braille))
+    (each p ["s" "'s" "d" "ed" "er" "ers" "r" "rs" "ing" "ings" "ly" "ness" "nesses"
+             "ship" "ships" "est" "ward" "wards" "hand" "hands" "ness's"]
+      (def br ((b/translate table-ref (string "quick" p)) :braille))
+      (when (string/has-prefix? base br)
+        (def k (string/slice br (length base)))
+        (unless (suffix-print k) (put suffix-print k p)))))
+  (suffix-print cells))
+
+(defn- shortform-word-ok?
+  "Back: does the shortform w, with the suffix after it, make a word the
+  word list knows? (When the suffix isn't one we know, as before: yes.)"
+  [w m]
+  (def cps (get-in m [:ctx :cps]))
+  (var e (m :end))
+  (while (and (< e (length cps)) (not= (in cps e) 0x2800)) (++ e))
+  # trailing punctuation isn't part of the word
+  (def closing closing-cps)
+  (while (and (> e (m :end)) (index-of (in cps (dec e)) closing)
+              (not (suffix-print-of (b/cells/utf8-encode (slice cps (m :end) e)))))
+    (-- e))
+  (def p (suffix-print-of (b/cells/utf8-encode (slice cps (m :end) e))))
+  (or (nil? p) (known-word? (string w p))))
+
 (defn- sign-rules
   "The rules for one sign (see ueb-g2/signs.janet)."
   [sn]
@@ -122,7 +172,8 @@
       :back {:here (braille d) :at :word :to w :tags tags :priority 1}}
      {:here w :at :word-start :when shortform-in-word? :to d :tags tags :sign sn
       :back (if (= (sn :shortform) :alone-only) false
-              {:here ~(* ,(braille d) (if (* ,suffix-cells :eow) 0)) :at :word-start :to w :tags tags})}
+              {:here ~(* ,(braille d) (if (* ,suffix-cells :eow) 0)) :at :word-start :to w :tags tags
+               :when (fn [m] (shortform-word-ok? w m))})}
      ;(if (and (>= (length w) 4) (not= (sn :shortform) :alone-only))
         [{:here w :at :ends :to d :tags tags :sign sn
           :back (if (shortform-safe-at-end? d) {:here (braille d) :at :ends :to w :tags tags} false)}]
@@ -236,11 +287,15 @@
 # Word boundaries in braille, for back-translation.
 
  (def- closing-cells (map ubr ["46-16" "6-3" "6-356" "2" "23" "25" "256" "235" "236" "356" "3" "36" "5-345" "46-345" "456-345"]))
+(set closing-cps (map |(first (b/cells/utf8-decode $)) closing-cells))
 (def- opening-cells (map b/cells/dots ["6" "56" "236" "5" "126" "46" "45" "456" "36" "3"]))
 
 (def back-grammar
   {:eow ~(+ :eot (if (+ :blank ,(ubr "36")) 0)
             (* (some (+ ,;closing-cells)) (+ :eot (if :blank 0)))
+            # closing punctuation then a dash: can;--but, it!--That
+            (if (* (some (+ ,;(filter |(not= $ (ubr "36")) closing-cells)))
+                   (+ ,(ubr "36") ,(ubr "5-6-36"))) 0)
             # 's 'd 't 'll 're 've 'm
             (if (* ,(ubr "3") (? ,(ubr "6")) (+ ,;(map ubr ["234" "145" "2345" "123-123" "1235-15" "1236-15" "134"]))
                    (+ :eot :blank (some (+ ,;closing-cells)))) 0))
@@ -279,3 +334,5 @@
                  (def hex (string/format "%04x" (first (b/cells/utf8-decode (m :match)))))
                  (string (ubr "4-46-1346")
                          ;(map |(ubr (letters (string/from-bytes (hex-letter $)))) hex)))))
+
+(set table-ref table)

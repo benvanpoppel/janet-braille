@@ -230,8 +230,10 @@
   (def after (get cps j))
   (def apostrophe-s (and (not strict) (= after (+ 0x2800 (b/cells/dots "3")))
                          (= (get cps (inc j)) (+ 0x2800 (b/cells/dots "234")))))
+  # A dash may follow, as the forward rules write it: enough--
+  (def dash (= after (+ 0x2800 (b/cells/dots "36"))))
   (not (or (and before (not= before 0x2800) (index-of before lower-cells))
-           (and after (not= after 0x2800) (index-of after lower-cells) (not apostrophe-s)))))
+           (and after (not= after 0x2800) (index-of after lower-cells) (not apostrophe-s) (not dash)))))
 
 
 (defn back-contact-strict? [m] (back-contact-ok? true m))
