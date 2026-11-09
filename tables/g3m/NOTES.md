@@ -133,7 +133,8 @@ at the end of the text, before a word they don't join), the manual
 leaves the sign to the writer. With the setting false they are written
 as they would be without the sign there: "if he." ⠈⠊⠓⠑⠲, "Who?" ⡱⠕⠦.
 The list is worked out when the table loads, by translating each such
-word with the signs declined. liblouis can't do this.
+word with all its signs declined (so liking, gave and similar, longer
+without their signs, aren't on it). liblouis can't do this.
 
 ## Library features G3M needed (all general)
 

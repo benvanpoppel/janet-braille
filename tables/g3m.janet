@@ -93,6 +93,9 @@
   (and (string? (sn :to)) (= (sn :joins) :next)
        (let [ds (string/split "-" (sn :to))] (and (= 2 (length ds)) (prefix-cell? (first ds))))))
 
+(def- sequencing-words
+  (tabseq [sn :in signs/signs :when (sequencing-two-cell? sn)] (sn :here) true))
+
 (defn sign-rule
   "The rule for one sign (see signs.janet): the sign itself, with its
   contexts as patterns."
@@ -100,8 +103,9 @@
   (def r (merge sn {:tags [:sign ;(get sn :tags [])] :sign sn :print (sn :here)}))
   (each k context-keys (when-let [x (sn k)] (put r k (pattern x))))
   (when (sn :forward-only) (put r :back false))
-  # Declined while working out how such a word is written without it.
-  (when (sequencing-two-cell? sn)
+  # Declined while working out how such a word is written without it:
+  # every sign for the word, not only the one that sequences.
+  (when (sequencing-words (sn :here))
     (def w (sn :when))
     (put r :when (fn [m] (and (not (dyn :g3m/without-short)) (or (nil? w) (w m))))))
   r)
@@ -403,13 +407,8 @@
             (b/char-map symbols :tags [:symbol])]))
 
 # The short sequencing signs: those for two-letter words, or for words
-# that take two cells without them. (Some have other signs that apply
-# alone anyway, done and gave: those are left out.)
-(each sn signs/signs
-  (when (sequencing-two-cell? sn)
-    (def w (sn :here))
-    (def signed ((b/translate table w) :braille))
-    (def plain (with-dyns [:g3m/without-short true] ((b/translate table w) :braille)))
-    (when (and (or (= 2 (length w)) (<= (length (b/cells/utf8-decode plain)) 2))
-               (not= plain signed))
-      (put short-plain w plain))))
+# that take two cells without them.
+(each w (keys sequencing-words)
+  (def plain (with-dyns [:g3m/without-short true] ((b/translate table w) :braille)))
+  (when (or (= 2 (length w)) (<= (length (b/cells/utf8-decode plain)) 2))
+    (put short-plain w plain)))
