@@ -21,11 +21,10 @@
 (each [print-text braille] cases
   (check (string "forward " print-text) ((b/translate t print-text) :braille) braille)
   (check (string "back " braille) ((b/back-translate t braille) :text) print-text))
-# Every printable ASCII character, one cell each but the backtick (⠈⢀,
-# two cells in §2), and back.
+# Every printable ASCII character, one cell each, and back.
 (def ascii (string/from-bytes ;(range 33 127)))
 (def br ((b/translate t ascii) :braille))
-(check "one cell per ASCII character" (length (b/cells/utf8-decode br)) (inc (length ascii)))
+(check "one cell per ASCII character" (length (b/cells/utf8-decode br)) (length ascii))
 (check "ASCII back" ((b/back-translate t br) :text) ascii)
 # — is two hyphens' cells: it reads back as --, so code reads back exactly.
 (check "— forward" ((b/translate t "a—b") :braille) "⠁⠤⠤⠃")

@@ -35,7 +35,7 @@
 # G3M's verbatim layer: every character as G3M (en-g3m.ctb) writes it
 # on its own, with no contractions and no indicators, for typing and
 # reading source code, web addresses and the like. One cell for each
-# character, but for the backtick and a few non-ASCII signs: letters
+# character, but for a few non-ASCII signs: letters
 # a-z as in grade 1, capitals with dot 7, digits a-j with dot 8,
 # punctuation and symbols as in G3M. ? is plain ⠦ only after a letter or
 # digit and takes dot 8 elsewhere, since ⠦ is also “.

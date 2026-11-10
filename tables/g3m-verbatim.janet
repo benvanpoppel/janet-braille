@@ -1,9 +1,9 @@
 # G3M's verbatim layer: every character as G3M writes it on its own,
 # with no contractions and no indicators, for typing and reading source
-# code, web addresses and the like. One character, one cell (only the
-# backtick, ⠈⢀, and a few non-ASCII signs take more): letters a-z as in
-# grade 1, capitals with dot 7 (§1.2), digits a-j with dot 8 (§1.3),
-# punctuation and symbols as §2 gives them. Nothing contracts, so no
+# code, web addresses and the like. One character, one cell (a few
+# non-ASCII signs take more): letters a-z as in grade 1, capitals with
+# dot 7 (§1.2), digits a-j with dot 8 (§1.3), punctuation and symbols
+# as §2 gives them. Nothing contracts, so no
 # mark needs an escape, except ? (below). A character G3M doesn't define
 # is written as liblouis writes it, '\xhhhh'.
 #
