@@ -16,6 +16,7 @@
 (import ../braille/grammar :as g)
 (import ../braille/segments :as sg)
 (import ../braille/modules/joining)
+(import ../braille/modules/dot-capitals)
 (import ../braille/words)
 (import ./g3m/signs :as signs)
 
@@ -186,95 +187,16 @@
 # letter and isn't contracted (capsnocont); a run of two or more such
 # words is a capital phrase instead, ⠠⠠ ... ⠠⠄, written as lower case.
 
+# They are the library's dot-capitals module, with G3M's defaults; its
+# hook goes among G3M's own (below), after joining and the short signs.
+# G3M adds two exceptions of its own (caps-guard).
+
+(def- caps (dot-capitals/module))
+
 (defn- upper? [c] (and c (g/letter-cp? c) (g/upper-cp? c)))
 
-(defn- words
-  "Words of the text: [start end] of each run of letters, with
-  apostrophes between letters."
-  [cps]
-  (def out @[])
-  (var i 0)
-  (def n (length cps))
-  (while (< i n)
-    (if (g/letter-cp? (in cps i))
-      (do (def s i)
-        (while (and (< i n) (or (g/letter-cp? (in cps i))
-                                (and (index-of (in cps i) [39 0x2019])
-                                     (g/letter-cp? (get cps (inc i) 32))
-                                     (> i s))))
-          (++ i))
-        (array/push out [s i]))
-      (++ i)))
-  out)
-
-(defn- caps-phrases
-  "[start end] of each capital phrase: two or more words of two or more
-  letters, all in capitals, with nothing between them but spaces,
-  punctuation and one-letter capital words (A, I). A one-letter word at
-  either end stays outside (I THINK is I and a capital word). Worked out
-  once for each text."
-  [ctx]
-  (or (ctx :g3m/phrases)
-      (let [cps (ctx :orig-cps)
-            out @[]
-            ws (words cps)
-            caps? (fn [[s e]] (all |(or (not (g/letter-cp? $)) (upper? $)) (slice cps s e)))
-            long? (fn [[s e]] (> (count g/letter-cp? (slice cps s e)) 1))
-            # Nothing but spaces and punctuation between two words.
-            gap-ok? (fn [e s] (all |(not (or (g/letter-cp? $) (<= 48 $ 57))) (slice cps e s)))]
-        (var k 0)
-        (while (< k (length ws))
-          (if (and (caps? (in ws k)) (long? (in ws k)))
-            (do
-              # Extend over capital words; end on the last long one.
-              (var j k) (var last-long k)
-              (while (and (< (inc j) (length ws)) (caps? (in ws (inc j)))
-                          (gap-ok? (get-in ws [j 1]) (get-in ws [(inc j) 0])))
-                (++ j)
-                (when (long? (in ws j)) (set last-long j)))
-              (when (> (count long? (slice ws k (inc last-long))) 1)
-                (array/push out [(get-in ws [k 0]) (get-in ws [last-long 1])]))
-              (set k (inc last-long)))
-            (++ k)))
-        (put ctx :g3m/phrases out)
-        out)))
-
-(defn- in-phrase-map
-  "For each code point, is it in a capital phrase? Worked out once for
-  each text."
-  [ctx]
-  (or (ctx :g3m/in-phrase)
-      (let [n (length (ctx :orig-cps)) a (array/new-filled n false)]
-        (each [s e] (caps-phrases ctx) (for i s (min e n) (put a i true)))
-        (put ctx :g3m/in-phrase a)
-        a)))
-
-(defn- in-phrase? [ctx i] (get (in-phrase-map ctx) i false))
-
-(defn- caps-word-map
-  "For each code point, is it in a word of two or more letters, all
-  capitals (and not in a capital phrase)? Worked out once for each
-  text."
-  [ctx]
-  (or (ctx :g3m/caps-word)
-      (let [cps (ctx :orig-cps) n (length cps) a (array/new-filled n false)
-            ph (in-phrase-map ctx)]
-        (var i 0)
-        (while (< i n)
-          (if (g/letter-cp? (in cps i))
-            (let [s i]
-              (while (and (< i n) (g/letter-cp? (in cps i))) (++ i))
-              (when (and (> (- i s) 1) (all upper? (slice cps s i)))
-                (for k s i (unless (in ph k) (put a k true)))))
-            (++ i)))
-        (put ctx :g3m/caps-word a)
-        a)))
-
-(defn- caps-word?
-  "Is code point i in a word of two or more letters, all capitals (and
-  not in a capital phrase)?"
-  [ctx i]
-  (get (caps-word-map ctx) i false))
+(defn- in-phrase? [ctx i]
+  (some (fn [[s e]] (and (<= s i) (< i e))) (dot-capitals/phrases ctx)))
 
 (defn- ends-in-6?
   "Does the sign's braille end in cell 6 (IA)? Before ⠠⠄ it would read
@@ -283,79 +205,28 @@
   (def to (get-in m [:rule :sign :to]))
   (and (string? to) (or (= to "6") (string/has-suffix? "-6" to))))
 
-(defn- upper-counts
-  "Running count of capitals: entry i is how many come before code point
-  i. Worked out once for each text."
-  [ctx]
-  (or (ctx :g3m/uppers)
-      (let [cps (ctx :orig-cps) a (array/new (inc (length cps)))]
-        (var c 0)
-        (array/push a 0)
-        (each x cps (when (upper? x) (++ c)) (array/push a c))
-        (put ctx :g3m/uppers a)
-        a)))
-
-(defn- caps-guard [m]
+(defn- caps-guard
+  "G3M's exceptions to the capitals module's rules."
+  [m]
   (def ctx (m :ctx))
   (def cps (ctx :orig-cps))
-  (def len (- (m :end) (m :start)))
-  (def uc (upper-counts ctx))
   (cond
-    # No capitals in the text: nothing below applies.
-    (zero? (last uc)) true
-    # In a capital phrase, a sign ending in cell 6 (IA) is spelt out
-    # where ⠄ would follow it, so ⠠⠄ can't be taken for the phrase's end:
-    # directly before the close (BOHEMIA ⠃⠕⠓⠑⠍⠊⠁⠠⠄, not ⠍⠠⠠⠄) or an
-    # apostrophe (AUSTRALIA'S ⠜⠇⠊⠁⠄⠎) (§1.2).
     # A capital EN ending a word is written out, E then N: ⡢ there is >
     # (AmEn ⡁⠍⡑⠝).
     (and (= (get-in m [:rule :sign :here]) "en") (upper? (in cps (m :start)))
          (not (g/letter-cp? (get cps (m :end) 32))) (not (in-phrase? ctx (m :start))))
     false
-    (and (> len 0) (ends-in-6? m) (in-phrase? ctx (m :start))
-         (or (some (fn [[_ e]] (= e (m :end))) (caps-phrases ctx))
+    # In a capital phrase, a sign ending in cell 6 (IA) is spelt out
+    # where ⠄ would follow it, so ⠠⠄ can't be taken for the phrase's end:
+    # directly before the close (BOHEMIA ⠃⠕⠓⠑⠍⠊⠁⠠⠄, not ⠍⠠⠠⠄) or an
+    # apostrophe (AUSTRALIA'S ⠜⠇⠊⠁⠄⠎) (§1.2).
+    (and (> (m :end) (m :start)) (ends-in-6? m) (in-phrase? ctx (m :start))
+         (or (some (fn [[_ e]] (= e (m :end))) (dot-capitals/phrases ctx))
              (index-of (get cps (m :end)) [39 0x2019])))
     false
-    # In a capital phrase, anything goes: it is written as lower case.
-    (and (> len 0) (in-phrase? ctx (m :start))) true
-    # Nothing but plain letters in a capital word (capsnocont).
-    (and (> (- (in uc (m :end)) (in uc (m :start))) 0)
-         (some |(caps-word? ctx $) (range (m :start) (m :end))))
-    (or (all |(not (g/letter-cp? (in cps $))) (range (m :start) (m :end)))
-        (and (= len 1) (index-of :letter (m :tags)) (not (index-of :letsign (m :tags)))))
-    # A capital may only start a sign.
-    (> (- (in uc (m :end)) (in uc (min (m :end) (inc (m :start))))) 0) false
     true))
 
-(def- no-caps-cells
-  "Cells that can't take dot 7 (liblouis's swapdd caps classes leave
-  them out)."
-  (map b/cells/dots ["6" "36" "56"]))
-
 (defn- tag? [seg tag] (index-of tag (get seg :tags [])))
-
-(defn- caps-hook
-  "Dot 7 on the first cell of each segment that starts with a capital,
-  past a letter sign or a dot-6 escape (Q, O, Xylophone); indicators
-  around capital phrases."
-  [segs ctx]
-  (def cps (ctx :orig-cps))
-  (each seg segs
-    (def out (seg :out))
-    (when (and (< (seg :start) (length cps)) (upper? (in cps (seg :start)))
-               (> (seg :end) (seg :start)) (not (empty? out))
-               (not (in-phrase? ctx (seg :start))))
-      (var k 0)
-      (def cell-at |(b/cells/unit->cell (in out $)))
-      (when (and (= (cell-at k) (b/cells/dots "56")) (> (length out) (inc k))) (++ k))
-      (when (and (= (cell-at k) (b/cells/dots "6")) (> (length out) (inc k))) (++ k))
-      (def c (cell-at k))
-      (unless (index-of c no-caps-cells)
-        (put seg :out (put (array/slice out) k (b/cells/unit (bor c 0x40)))))))
-  (each [s e] (caps-phrases ctx)
-    (sg/insert-before segs s (sg/indicator s "6-6" [:caps-phrase]))
-    (sg/insert-after segs e (sg/indicator e "6-3" [:caps-phrase-end])))
-  segs)
 
 # ------------------------------------------------------------------
 # Joining (§3) is the library's joining module: each sign's :joins,
@@ -449,8 +320,8 @@
     # Match lower case, and read ’ as ' (liblouis writes both as ⠄).
     :fold (fn [c] (if (= c 0x2019) 39 (g/lower-cp c)))
     :grammar grammar
-    :guards [caps-guard]
-    :hooks [joining/hook short-sign-hook caps-hook silent-e-hook]
+    :guards [caps-guard ;(caps :guards)]
+    :hooks [joining/hook short-sign-hook ;(caps :hooks) silent-e-hook]
     # Signs first: on a tie they win over the plain characters.
     # A character with no definition: liblouis's escape, '\xhhhh'.
     :undefined (fn [m]
