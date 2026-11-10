@@ -34,6 +34,11 @@ it works in a pipe.
   -s, --set NAME=VALUE  change one of the table's settings (true, false,
                        a number or text); may be given more than once
   -S, --settings       list the table's settings and what they do
+  --build-index        for tables read back by search: translate the
+                       word list (-w, or the table's own) once and keep
+                       the result, so known words read back by lookup.
+                       Takes about a minute; needed again after a change
+                       to the table, the word list or a setting (-s)
   -l, --list           list the tables
   -h, --help           this message
 ``)
@@ -73,6 +78,7 @@ it works in a pipe.
       "-s" (array/push (opts :set) (value a)) "--set" (array/push (opts :set) (value a))
       "-S" (put opts :settings true) "--settings" (put opts :settings true)
       "-l" (put opts :list true) "--list" (put opts :list true)
+      "--build-index" (put opts :build-index true)
       "-h" (put opts :help true) "--help" (put opts :help true)
       (die "unknown option " a " (try -h)"))
     (++ i))
@@ -98,13 +104,21 @@ it works in a pipe.
     (def v (case raw "true" true "false" false (or (scan-number raw) raw)))
     (try (b/set-table-setting path (string/slice kv 0 i) v)
       ([e] (die e))))
-  (def input (if (and (opts :input) (not= (opts :input) "-"))
-               (try (slurp (opts :input)) ([e] (die "can't read " (opts :input))))
-               (file/read stdin :all)))
   (def words (or (opts :words) (os/getenv "BRAILLE_WORDS")))
   (when words
     (b/use-lexicon (if (= words "none") false
                      (try (b/load-lexicon words) ([e] (die "can't read " words))))))
+  (when (opts :build-index)
+    (unless (t :back-by-search) (die path " is read back rule by rule: it needs no index"))
+    (when (t :search-space-ok) (die path " joins words, so it reads back by search alone: an index wouldn't be used"))
+    (def r (try (b/build-word-index t :progress |(eprin "\r" $ " words"))
+             ([e] (die "can't build the index: " e))))
+    (eprint "\r" (r :words) " words, " (r :entries) " in the index")
+    (if (r :path) (print (r :path)) (eprint "(not kept: the word list isn't a file)"))
+    (os/exit 0))
+  (def input (if (and (opts :input) (not= (opts :input) "-"))
+               (try (slurp (opts :input)) ([e] (die "can't read " (opts :input))))
+               (file/read stdin :all)))
   (defn convert-line [line]
     (cond
       (empty? line) line

@@ -1,0 +1,33 @@
+# The word index (build-word-index): known words read back by lookup,
+# with capitals and punctuation, in a table that doesn't join words.
+(import ../braille :as b)
+(def dir (string (os/cwd) "/test/.cache-" (os/time)))
+(os/setenv "BRAILLE_CACHE" dir)
+(def t (b/load-table "tables/g3m-flat.janet"))
+(def lex (b/load-lexicon "test/data/index-words.tsv"))
+(var failures 0)
+(defn check [what got want]
+  (unless (= got want) (++ failures) (eprintf "%s: want %j got %j" what want got)))
+
+(check "no index yet" (b/word-index-for t lex) nil)
+(def r (b/build-word-index t :lexicon lex))
+(check "words indexed" (r :entries) 9)
+(check "kept on disk" (truthy? (os/stat (r :path))) true)
+(each text ["Hello, world!" "It is faced." "\"Facing\" hello" "I wouldn't."]
+  (def br ((b/translate t text) :braille))
+  (check text ((b/back-search t br :lexicon lex) :text) text))
+# Cells taken off a word are only punctuation: SUCH AS (⠎⠡⠵) is not
+# the indexed sch with ⠵ read as letters.
+(let [br ((b/translate t "such as it") :braille)]
+  (check "such as" ((b/back-search t br :lexicon lex) :text)
+         ((b/back-search t br :lexicon lex :index false) :text)))
+# A second build replaces the first; a changed setting means another key.
+(b/build-word-index t :lexicon lex)
+(check "one index kept" (length (os/dir dir)) 1)
+(b/set-table-setting "tables/g3m-flat.janet" "ear-as-ea" false)
+(check "a setting changes the key" (b/word-index-for t lex) nil)
+(b/set-table-setting "tables/g3m-flat.janet" "ear-as-ea" true)
+(check "back to the first" (truthy? (b/word-index-for t lex)) true)
+(each f (os/dir dir) (os/rm (string dir "/" f)))
+(os/rmdir dir)
+(if (zero? failures) (print "index: all passed") (do (eprint failures " failed") (os/exit 1)))

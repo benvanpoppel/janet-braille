@@ -263,6 +263,45 @@ G3M's (see `data/README.md`). A table can help it:
 
 See `tables/g3m/NOTES.md` for how it does on G3M.
 
+#### The word index
+
+```janet
+(b/build-word-index t)        # about four minutes for 160,000 words
+(b/back-search t braille)     # known words now read by lookup
+```
+
+`build-word-index` translates every word in the table's word list (or
+`:lexicon`) once and keeps braille → word on disk, in `$BRAILLE_CACHE`,
+else `$XDG_CACHE_HOME/janet-braille`, else `~/.cache/janet-braille`.
+Back-search then reads a chunk of braille between blanks by lookup:
+
+- the whole chunk;
+- else a word inside it, with up to three cells of punctuation taken
+  off each end;
+- else the search as before.
+
+A word found with punctuation or a capital added is used only if it
+translates back to the chunk. Cells taken off the ends are read only
+as punctuation, never as letters.
+
+The index is named for everything its braille depends on: the
+library's and the table's sources, the word list and the table's
+settings. Change any of them and back-search goes back to searching
+until the index is built again. Building again replaces the table's
+older indexes. An editor can build it in the background with the
+command below.
+
+It isn't used for a table that joins words (`:search-space-ok`, as in
+full G3M), since there a chunk may be two words that read the same as
+one rare word (in a, ina). For G3M without sequencing
+(`tables/g3m-flat.janet`) it cuts back-translation of prose from about
+11 to 4 ms a line.
+
+Back-search also remembers each chunk it has read, unread ones
+included, so text read again (an editor's unchanged lines) costs
+almost nothing. The memory is per table, emptied when a setting
+changes or after 50,000 chunks.
+
 ## Writing a table
 
 A table relies on the library for what it does, and holds only the
@@ -323,6 +362,7 @@ bin/braille -b -t g3m < story.brl                # G3M reads back by search
 bin/braille -t mine.janet -i story.txt           # any table file
 bin/braille -t g3m -s short-signs-alone=false    # a table setting
 bin/braille -t g3m -S                            # the table's settings
+bin/braille -t g3m-flat --build-index            # known words read back by lookup
 bin/braille -l                                   # the tables
 ```
 

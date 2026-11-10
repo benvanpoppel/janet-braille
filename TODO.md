@@ -25,3 +25,10 @@
   daylight. prose-held 98.8% exact against 96.6%, +13% cells. Next: a
   proper table or a `sequencing` setting.
 - Profile back-translation by search; it is slow (deferred).
+- Word index for full G3M: a chunk may be two joined words that read
+  the same as one rare word (in a, ina), so the index is off where words
+  join. It could offer its word to the search as one candidate instead.
+- Back-search of an unreadable chunk inside a capital phrase (an
+  accented or broken character) searches to its limit: 68 s for one
+  line of prose-held. Give up sooner on a chunk with a cell no piece
+  starts with.

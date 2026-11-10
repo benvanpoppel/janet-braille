@@ -37,6 +37,7 @@
 # use-lexicon; the table's own, from its :lexicon-file.
 
 (def- lexicons @{})          # path -> lexicon, loaded once
+(def- lexicon-paths @{})     # lexicon -> path, for the word index
 (var- chosen-lexicon nil)
 
 (defn load-lexicon
@@ -45,6 +46,7 @@
   (or (lexicons path)
       (let [lex (search/read-lexicon (slurp path))]
         (put lexicons path lex)
+        (put lexicon-paths lex path)
         lex)))
 
 (defn word-source
@@ -72,18 +74,6 @@
     chosen-lexicon chosen-lexicon
     (t :lexicon-file) (load-lexicon (t :lexicon-file))))
 
-(defn back-search
-  "Back-translate by search, verified by forward translation (see
-  braille/search): for codes whose braille can't be read rule by rule.
-  :lexicon is a lexicon, or false for none; by default, lexicon-for."
-  [t braille &named lexicon limit]
-  (def lex (if (nil? lexicon) (lexicon-for t) (if (= lexicon false) nil lexicon)))
-  # A word source with no word list of its own borrows the table's, for
-  # what a spellchecker can't say (see word-source).
-  (when (and lex (lex :word-source) (nil? (lex :base)) (t :lexicon-file))
-    (put lex :base (load-lexicon (t :lexicon-file))))
-  (search/back-translate t braille :lexicon lex :limit limit))
-
 (defn read-lexicon
   "A lexicon for back-search from a word-list file's text: word TAB cost
   lines, or words alone, most common first."
@@ -108,6 +98,7 @@
             t (get-in env ['table :value])]
         (unless (and (dictionary? t) (t :forward))
           (errorf "%s doesn't define a table" path))
+        (put t :source-path path)
         (put cache path t)
         (put envs path env)
         t)))
@@ -135,6 +126,136 @@
   (unless (and (table? v) (v :ref) (not (v :private)))
     (errorf "%s has no setting %s" path name))
   (put (v :ref) 0 value))
+
+
+# ------------------------------------------------------------------
+# Word index (back-search): every word of a table's word list as the
+# table writes it, so known words read back by lookup. Building one
+# takes a while (about a minute for 160,000 words), so it is made on
+# request and kept on disk, under the cache directory ($BRAILLE_CACHE,
+# else $XDG_CACHE_HOME/janet-braille, else ~/.cache/janet-braille), named
+# for everything its braille depends on: the library's and the table's
+# sources, the word list and the table's settings. Change any of them
+# and the old index is no longer used.
+
+(def- lib-root
+  (let [f (or (dyn :current-file) "braille.janet")]
+    (if-let [i (last (string/find-all "/" f))] (string/slice f 0 i) ".")))
+
+(defn- janet-files [dir]
+  (def out @[])
+  (defn walk [d]
+    (each f (sort (or (os/dir d) @[]))
+      (def p (string d "/" f))
+      (def st (os/stat p))
+      (cond
+        (nil? st) nil
+        (= (st :mode) :directory) (walk p)
+        (string/has-suffix? ".janet" f) (array/push out p))))
+  (when (os/stat dir) (walk dir))
+  out)
+
+(defn- dir-of [path]
+  (if-let [i (last (string/find-all "/" path))] (string/slice path 0 i) "."))
+
+(defn- word-index-path
+  "Where table t's word index for lexicon lex is kept, or nil if it
+  can't have one (a table not loaded from a file, a lexicon not read
+  from one)."
+  [t lex]
+  (def tpath (t :source-path))
+  (def lpath (or (lexicon-paths lex) (and (dictionary? lex) (lexicon-paths (lex :base)))))
+  (when (and tpath lpath)
+    (def b @"")
+    (each f [(string lib-root "/braille.janet") ;(janet-files (string lib-root "/braille"))
+             ;(janet-files (dir-of tpath))]
+      (buffer/push b (slurp f) "\0"))
+    (buffer/push b (slurp lpath))
+    (each [k v] (sort (pairs (table-settings tpath))) (buffer/push b k "=" (string/format "%j" (v :value)) "\0"))
+    (def dir (or (os/getenv "BRAILLE_CACHE")
+                 (when-let [x (os/getenv "XDG_CACHE_HOME")] (string x "/janet-braille"))
+                 (string (or (os/getenv "HOME") ".") "/.cache/janet-braille")))
+    (def name (let [n (last (string/split "/" tpath))] (string/slice n 0 (or (string/find "." n) (length n)))))
+    # Strings hash by content (a buffer would hash by identity).
+    (def k (string b))
+    (string dir "/" name "-" (string/replace-all "-" "n" (string/format "%d-%d-%d" (hash k) (hash (string/reverse k)) (length k))) ".idx")))
+
+(def- word-indexes @{})   # table -> @{:lex :generation :index}
+
+(defn word-index-for
+  "Table t's word index for lexicon lex, if one has been built (see
+  build-word-index), else nil."
+  [t lex]
+  (when lex
+    (def m (word-indexes t))
+    (if (and m (= (m :lex) lex) (= (m :generation) settings-generation))
+      (m :index)
+      (let [p (word-index-path t lex)
+            idx (when (and p (os/stat p)) (try (unmarshal (slurp p)) ([_] nil)))]
+        (put word-indexes t @{:lex lex :generation settings-generation :index idx})
+        idx))))
+
+(def- chunk-memos @{})   # table -> @{:lex :index :generation :memo}
+
+(defn- chunk-memo
+  "Where back-search remembers how it read each chunk of braille, for
+  table t with this word list and index: emptied when a setting
+  changes, and when it grows past 50,000 chunks."
+  [t lex ix]
+  (def m (chunk-memos t))
+  (if (and m (= (m :lex) lex) (= (m :index) ix) (= (m :generation) settings-generation)
+           (< (length (m :memo)) 50000))
+    (m :memo)
+    (let [memo @{}]
+      (put chunk-memos t @{:lex lex :index ix :generation settings-generation :memo memo})
+      memo)))
+
+(defn build-word-index
+  "Build table t's word index for its word list (or :lexicon) and keep
+  it (see above); back-search uses it from then on. :progress is called
+  with the number of words done, every thousand. Returns @{:words
+  :entries :path}."
+  [t &named lexicon progress]
+  (def lex (or lexicon (lexicon-for t) (error "no word list to index")))
+  (def words (if (lex :word-source) (or (lex :base) (error "a word source needs a :base list to index")) lex))
+  (def idx (search/build-word-index t words progress))
+  (def p (word-index-path t lex))
+  (when p
+    (os/mkdir (dir-of (dir-of p)))
+    (os/mkdir (dir-of p))
+    # The table's older indexes are no use now (about 5 MB each). An
+    # index is named TABLE-KEY.idx, the key three parts with dashes.
+    (defn table-of [f]
+      (when (string/has-suffix? ".idx" f)
+        (def parts (string/split "-" (string/slice f 0 -5)))
+        (when (> (length parts) 3) (string/join (slice parts 0 -4) "-"))))
+    (def name (last (string/split "/" p)))
+    (each f (os/dir (dir-of p))
+      (when (and (not= f name) (= (table-of f) (table-of name)))
+        (os/rm (string (dir-of p) "/" f))))
+    (spit p (marshal idx)))
+  (put word-indexes t @{:lex lex :generation settings-generation :index idx})
+  @{:words (length (filter string? (keys words))) :entries (length idx) :path p})
+
+(defn back-search
+  "Back-translate by search, verified by forward translation (see
+  braille/search): for codes whose braille can't be read rule by rule.
+  :lexicon is a lexicon, or false for none; by default, lexicon-for.
+  Words in the table's word index (see build-word-index) are read by
+  lookup, unless the table joins words; :index false reads everything
+  by search."
+  [t braille &named lexicon limit index]
+  (def lex (if (nil? lexicon) (lexicon-for t) (if (= lexicon false) nil lexicon)))
+  # A word source with no word list of its own borrows the table's, for
+  # what a spellchecker can't say (see word-source).
+  (when (and lex (lex :word-source) (nil? (lex :base)) (t :lexicon-file))
+    (put lex :base (load-lexicon (t :lexicon-file))))
+  # Not where words join (:search-space-ok): there a chunk may be two
+  # words, which the search weighs against a word that looks the same
+  # (in a for ina).
+  (def ix (if (or (= index false) (t :search-space-ok)) nil (or index (word-index-for t lex))))
+  (search/back-translate t braille :lexicon lex :limit limit :index ix
+                         :memo (chunk-memo t lex ix)))
 
 (defn translate
   "Print to braille: @{:braille :cells :dots :input-pos :output-pos

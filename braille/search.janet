@@ -557,7 +557,87 @@
   (when found (put found :tried tried) (put found :expansions expansions))
   found)
 
-(defn- read-plain [t braille lexicon limit]
+# ------------------------------------------------------------------
+# Word index: the braille of every word in a word list, read back by
+# lookup instead of search. Built once (build-word-index) and kept by
+# the caller; a chunk is looked up whole, then with up to three cells of
+# punctuation taken off either end, and a reading is used only if it
+# translates back to the chunk where it stands.
+
+(defn build-word-index
+  "braille -> word for the words of a lexicon (word -> cost), each as
+  table t writes it on its own; where two words share their braille the
+  commoner keeps it. progress, if given, is called with the count done
+  every thousand words."
+  [t lexicon &opt progress]
+  (def idx @{})
+  (def costs @{})
+  (var done 0)
+  (eachp [w c] lexicon
+    (when (and (string? w) (not (empty? w)))
+      (def br ((tr/run t :forward w) :output))
+      (unless (or (empty? br) (string/find "⠀" br))
+        (when (or (nil? (costs br)) (< c (costs br)))
+          (put idx br w) (put costs br c)))
+      (++ done)
+      (when (and progress (zero? (% done 1000))) (progress done))))
+  idx)
+
+(defn- forward-in
+  "Print translated as it stands between blanks (see read-chunk)."
+  [t s before after]
+  (let [o ((tr/run t :forward (string (if before " " "") s (if after " " ""))) :output)
+        o (if (and before (string/has-prefix? "⠀" o)) (string/slice o (length "⠀")) o)]
+    (if (and after (string/has-suffix? "⠀" o)) (string/slice o 0 (- (length o) (length "⠀"))) o)))
+
+(defn- index-word
+  "The word for cells cs in the index: as they are, or with the
+  capital dot off and the word's first letter made a capital."
+  [t index cs]
+  (or (index (cells/utf8-encode cs))
+      (when-let [k (capital-at t cs)
+                 w (index (cells/utf8-encode
+                            (seq [[j u] :pairs cs]
+                              (if (= j k) (cells/cell->cp (band (cells/unit->cell u) (bnot (t :search-caps-dot)))) u))))]
+        (def ps (cells/utf8-decode w))
+        (when-let [j (find-index g/letter-cp? ps)]
+          (cells/utf8-encode (seq [[i c] :pairs ps] (if (= i j) (g/upper-cp c) c)))))))
+
+(defn- edge-readings
+  "The punctuation the cells cs could be, from the sign index: what a
+  word may have taken off either end. Only readings without letters,
+  or a word would be read as part of another (such as: sch-ose)."
+  [t cs]
+  (distinct (seq [p :in (get (pieces t) (cells/utf8-encode cs) [])
+                  :let [pr (p :print)]
+                  :unless (find g/letter-cp? (cells/utf8-decode pr))]
+              pr)))
+
+(defn- read-indexed
+  "A chunk read with the word index, or nil: the whole chunk, or a word
+  inside it with up to three cells on either side read as punctuation.
+  Other than the whole chunk as the index has it, a reading is used
+  only if it translates back to the chunk where it stands."
+  [t index chunk before after]
+  (def cs (cells/utf8-decode chunk))
+  (def n (length cs))
+  # The whole chunk, as the index has it: the table wrote just this for
+  # the word standing alone, as it stands here, between blanks.
+  (var found (index chunk))
+  # Least taken off first.
+  (loop [cut :range [0 (inc (min 6 (dec n)))] :until found
+         i :range [0 (inc (min 3 cut))] :until found
+         :let [j (- n (- cut i))]
+         :when (and (<= (- cut i) 3) (< i j))]
+    (when-let [w (index-word t index (slice cs i j))]
+      (loop [pre :in (if (zero? i) [""] (edge-readings t (slice cs 0 i))) :until found
+             post :in (if (= j n) [""] (edge-readings t (slice cs j n))) :until found]
+        (def text (string pre w post))
+        (when (= (forward-in t text before after) chunk)
+          (set found text)))))
+  found)
+
+(defn- read-plain [t braille lexicon limit &opt index memo]
   # Chunks at blanks; those that can't be read are left as braille.
   (def out @[])
   (var unread 0)
@@ -565,10 +645,22 @@
   (eachp [i ch] chs
     (if (empty? ch)
       (array/push out "")
-      (if-let [r (read-chunk t ch :lexicon lexicon :limit limit
-                             :space-before (> i 0) :space-after (< i (dec (length chs))))]
-        (array/push out (r :text))
-        (do (++ unread) (array/push out ch)))))
+      (let [before (> i 0)
+            after (< i (dec (length chs)))]
+        # memo: chunk readings already made, kept by the caller. A
+        # reading depends only on the chunk, the blanks around it and
+        # the limit, so failures are remembered too.
+        (def key [ch before after limit])
+        (def r (if-let [m (and memo (memo key))]
+                 (m :reading)
+                 (let [r (or (when-let [x (and index (read-indexed t index ch before after))] {:text x})
+                             (read-chunk t ch :lexicon lexicon :limit limit
+                                         :space-before before :space-after after))]
+                   (when memo (put memo key {:reading (when r {:text (r :text)})}))
+                   r)))
+        (if r
+          (array/push out (r :text))
+          (do (++ unread) (array/push out ch))))))
   [(string/join out " ") unread])
 
 (defn- spans
@@ -639,17 +731,19 @@
 (defn back-translate
   "Back-translate braille with table t by search. Chunks that can't be
   read are left as braille. Options: :lexicon, a table of known words
-  (lower case) to prefer; :limit, search steps per chunk."
-  [t braille &named lexicon limit]
+  (lower case) to prefer; :limit, search steps per chunk; :index, a
+  word index (build-word-index) to read known words by lookup; :memo, a
+  table the caller keeps, where chunk readings are remembered."
+  [t braille &named lexicon limit index memo]
   (def parts (spans t braille))
   (defn plain []
-    (let [[text unread] (read-plain t braille lexicon limit)]
+    (let [[text unread] (read-plain t braille lexicon limit index memo)]
       @{:text text :unread unread}))
   (defn read-parts [parts]
     (var unread 0)
     (def text (string ;(seq [[b d before after] :in parts]
                          (def [x u] (read-plain t (string (or before "") (if d (respell b d) b) (or after ""))
-                                                lexicon limit))
+                                                lexicon limit index memo))
                          (+= unread u)
                          (if d ((d :print) x) x))))
     # Trust the spans only if the whole reading gives the braille back.
