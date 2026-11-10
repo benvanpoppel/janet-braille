@@ -58,6 +58,14 @@
 # listed first wins.
 
 (use ./predicates)
+(import ./endings)
+
+(defn- ends
+  "A suffix or infix sign's closed list of endings (endings.janet), as
+  what may follow it to the end of the word."
+  [k]
+  (def here (first (string/split " " k)))
+  (map |(string/slice $ (length here)) (endings/endings k)))
 
 # ------------------------------------------------------------------
 # Word lists the signs refer to
@@ -76,14 +84,8 @@
    "token" "took" "tray" "tread" "trod" "troth" "twixt" "wail" "ware"
    "whiskered" "wigged" "wilder" "witch"])
 
-(def after-es
-  ["b" "d" "f" "g" "j" "m" "n" "p" "r" "v" "w"])
-
 (def after-ic
   ["al" "ate" "ati" "iti" "ity" "ly" "s"])
-
-(def after-it
-  ["ar" "ate" "ati" "ion" "ive" "ivi" "or" "ura" "ure" "uri" "y"])
 
 (def after-memor
   ["abil" "abl" "and" "ial" "isa" "ise" "isi" "iza" "ize" "izi"])
@@ -212,8 +214,7 @@
    {:here "agree" :to "4-2356"}
    {:here "agreed" :to "4-2356-1246"}
    {:here "al" :to "123" :before before-al :word-ends ends-after-al}
-   {:here "alit" :to "46" :at :not-start :word-ends ["ies"]}
-   {:here "alit" :to "46" :at :not-start :after ["y"]}
+   {:here "alit" :to "46" :at :not-start :word-ends (ends "alit 46")}
    {:here "all" :to "456-1" :at :word :joins :next
     :join-except [:lower-prefix]}
    {:here "allow" :to "456-346" :at :word-start}
@@ -236,7 +237,7 @@
    {:here "amongst" :to "5-1-34" :at :word}
    {:here "an" :to "2" :at :word :needs-next-word true :joins :next}
    {:here "anc" :to "1345-14" :before :consonant :after ["ial" "ies" "y"]}
-   {:here "anc" :to "46" :at :not-start :after ["e" "ing"]}
+   {:here "anc" :to "46" :at :not-start :word-ends (ends "anc 46")}
    {:here "and" :to "12346" :at :word :joins :next
     :join-except [:lower-prefix] :tags [:special]}
    {:here "and" :to "12346" :at :not-start :before :consonanty}
@@ -302,21 +303,20 @@
    {:here "as|" :to "1356" :at :word-start :word-ends ["many"]
     :tags [:special]}
    {:here "at" :to "3" :at :word :needs-next-word true :joins :next}
-   {:here "ate" :to "23456" :at :not-start :before :consonant}
-   {:here "ated" :to "6-1246" :at :not-start}
-   {:here "ater" :to "6-12456" :at :not-start}
+   {:here "ate" :to "23456" :at :not-start :word-ends (ends "ate 23456") :before :consonant}
+   {:here "ated" :to "6-1246" :at :not-start :word-ends (ends "ated 6-1246")}
+   {:here "ater" :to "6-12456" :at :not-start :word-ends (ends "ater 6-12456")}
    {:here "ates" :to "6-156" :at :ends}
-   {:here "ating" :to "6-346" :at :not-start}
-   {:here "ation" :to "6-3456" :at :not-start}
-   {:here "ational" :to "6-3456-123" :at :not-start}
-   {:here "ationalit" :to "6-3456-46" :at :not-start :after ["y"]}
-   {:here "ationalit" :to "6-3456-46" :at :not-start :word-ends ["ies"]}
-   {:here "ativ" :to "6-1236" :at :not-start :after ["e" "i"]
+   {:here "ating" :to "6-346" :at :not-start :word-ends (ends "ating 6-346")}
+   {:here "ation" :to "6-3456" :at :not-start :word-ends (ends "ation 6-3456")}
+   {:here "ational" :to "6-3456-123" :at :not-start :word-ends (ends "ational 6-3456-123")}
+   {:here "ationalit" :to "6-3456-46" :at :not-start :word-ends (ends "ationalit 6-3456-46")}
+   {:here "ativ" :to "6-1236" :at :not-start :word-ends (ends "ativ 6-1236")
     :tags [:silent-e]}
-   {:here "ator" :to "6-246" :at :not-start}
+   {:here "ator" :to "6-246" :at :not-start :word-ends (ends "ator 6-246")}
    {:here "attribut" :to "1-23456-1235-12-2345" :after ["a" "e" "i" "o"]
     :tags [:silent-e]}
-   {:here "atur" :to "6-1235" :at :not-start :after ["al" "e" "ing"]
+   {:here "atur" :to "6-1235" :at :not-start :word-ends (ends "atur 6-1235")
     :tags [:silent-e]}
    {:here "au" :to "16" :at :word-start :after ["b" "c" "d" "g" "t"]}
    {:here "aug" :to true :at :word}
@@ -371,10 +371,10 @@
    {:here "better" :to "4-12"}
    {:here "between" :to "23-2345" :at :word :tags [:lower-prefix]}
    {:here "beyond" :to "23-13456" :at :word :tags [:lower-prefix]}
-   {:here "bilit" :to "45-2345" :at :not-start :after ["at"]}
+   {:here "bilit" :to "45-2345" :at :not-start :word-ends (ends "bilit 45-2345")}
    {:here "bilities" :to "45-2345-234" :at :ends}
    {:here "bility" :to "45-2345" :at :ends}
-   {:here "bl" :to "45" :at :not-start :after ["e" "ing"] :tags [:silent-e]}
+   {:here "bl" :to "45" :at :not-start :word-ends (ends "bl 45") :tags [:silent-e]}
    {:here "blasting" :to "12-123-1-34-346"}
    {:here "blind" :to "12-123" :at :word-end}
    {:here "blindfold" :to "12-123-124-4-135" :at :word}
@@ -529,9 +529,9 @@
    {:here "else where" :to "4-15-0-5-156" :at :word}
    {:here "elsewhere" :to "4-15-5-156" :at :word}
    {:here "en" :to "26" :at :part}
-   {:here "enam" :to "15-5-1345" :at :not-start :after ["e" "i"]
+   {:here "enam" :to "15-5-1345" :at :not-start :word-ends (ends "enam 15-5-1345")
     :tags [:silent-e]}
-   {:here "enc" :to "56" :at :not-start :after ["e" "ing"]}
+   {:here "enc" :to "56" :at :not-start :word-ends (ends "enc 56")}
    {:here "enot" :to "15-1345-2345" :after ["ab" "e" "eab" "ing"]
     :tags [:silent-e]}
    {:here "enough" :to "26" :at :word :joins :next :join-only ["the"]}
@@ -547,7 +547,7 @@
    {:here "equit" :to "15-12345-2345" :after ["abil" "abl"]}
    {:here "er" :to "12456" :at :part}
    {:here "es" :to "156" :at :ends}
-   {:here "es" :to "156" :at :not-start :after after-es}
+   {:here "es" :to "156" :at :not-start :word-ends (ends "es 156")}
    {:here "esh" :to "15-146"}
    {:here "ess" :to "2346" :before ["dr" "gr" "tr"]}
    {:here "ess" :to "15-2346"}
@@ -697,9 +697,9 @@
    {:here "i'm" :to "24-3-134" :at :word}
    {:here "ia" :to "6" :at :ends}
    {:here "iag" :to "6-1245" :at :not-start :before :consonant
-    :after ["ed" "er" "es" "ing"]}
+    :word-ends (ends "iag 6-1245")}
    {:here "ial" :to "6-123" :at :not-start :before :consonant}
-   {:here "ialit" :to "24-46" :at :not-start :after ["ies" "y"]}
+   {:here "ialit" :to "24-46" :at :not-start :word-ends (ends "ialit 24-46")}
    {:here "ian" :to "6-1345" :at :not-start :before :consonant}
    {:here "iate" :to "6-23456" :at :ends}
    {:here "ic" :to "14" :before '(* :letter :letter (set "bdfglmptx"))
@@ -757,7 +757,7 @@
     :when not-after-the-or-into?}
    {:here "is" :to "25" :at :word :next-word pronouns :joins :next}
    {:here "is" :to "1356" :at :not-start :before :consonant
-    :after ["abil" "abl" "ation" "e" "ing"] :tags [:silent-e]}
+    :word-ends (ends "is 1356") :tags [:silent-e]}
    {:here "is not" :to "25-1345" :at :word :joins :both :join-only ["the"]}
    {:here "ision" :to "46-3456" :at :not-start}
    {:here "isive" :to "46-1236" :at :not-start}
@@ -772,15 +772,14 @@
     :joins :both :join-only [:special]}
    {:here "it" :to "1346" :at :word :joins :next :join-only [:special]
     :tags [:special]}
-   {:here "it" :to "56" :at :not-start :word-ends ["ies"]}
-   {:here "it" :to "56" :at :not-start :after after-it}
+   {:here "it" :to "56" :at :not-start :word-ends (ends "it 56")}
    {:here "its" :to "1346-234" :at :word :tags [:special]}
    {:here "itself" :to "1346-124" :at :word :tags [:special]}
    {:here "ium" :to "6-134" :at :not-start}
    {:here "iv" :to "1236" :before ["s" "t"] :after ["e" "i"]
     :tags [:silent-e]}
    {:here "iz" :to "1356" :at :not-start :before :consonant
-    :after ["abil" "abl" "ation" "e" "ing"] :tags [:silent-e]}
+    :word-ends (ends "iz 1356") :tags [:silent-e]}
    {:here "join" :to "4-245"}
    {:here "judg" :to "245-1245" :after ["a" "e" "i" "m"] :tags [:silent-e]}
    {:here "just" :to "245" :word-starts ["" "in" "un"] :joins :next
@@ -972,7 +971,7 @@
     :join-except [:lower-prefix]}
    {:here "one" :to "5-135"}
    {:here "onel" :to true :before ["col" "li"]}
-   {:here "onen" :to "135-1345-26" :at :not-start :after ["c" "t"]}
+   {:here "onen" :to "135-1345-26" :at :not-start :word-ends (ends "onen 135-1345-26")}
    {:here "ong" :to "56-1245" :at :not-start}
    {:here "only" :to "456-135" :at :word :joins :next
     :join-except [:lower-prefix]}
@@ -994,8 +993,8 @@
    {:here "otherwise" :to "45-135-2456-1356" :at :word}
    {:here "ou" :to "1256" :at :part}
    {:here "ought" :to "5-1256"}
-   {:here "oun" :to "46" :at :not-start :after ["d" "t"]}
-   {:here "ounc" :to "46-14" :at :not-start :after ["e" "i"]
+   {:here "oun" :to "46" :at :not-start :word-ends (ends "oun 46")}
+   {:here "ounc" :to "46-14" :at :not-start :word-ends (ends "ounc 46-14")
     :tags [:silent-e]}
    {:here "our" :to "456-1256" :at :word :needs-next-word true :joins :next
     :join-except [:lower-prefix]}
@@ -1339,7 +1338,7 @@
    {:here "ty" :to "56" :at :ends}
    {:here "typ" :to "2345-1234" :after after-typ :tags [:silent-e]}
    {:here "ual" :to "56-123" :at :not-start}
-   {:here "ualit" :to "136-46" :at :not-start :after ["ies" "y"]}
+   {:here "ualit" :to "136-46" :at :not-start :word-ends (ends "ualit 136-46")}
    {:here "uate" :to "56-23456" :at :ends}
    {:here "un" :to "346" :at :not-end :forward-only true}
    {:here "under" :to "5-136"}
