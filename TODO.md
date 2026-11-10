@@ -15,4 +15,15 @@
 
 ## G3M
 
+- **Opening single quote read as AT.** ⠄ before a word reads back as AT
+  joined to it ('And -> at And): 28 of 51 failures on prose-held. A
+  capital straight after, with no closing quote later, points to a quote.
+- Shared back-translation bugs: didn't -> did', I've -> I'very, accented
+  letters.
+- **No-sequencing variant** (tables/g3m-flat.janet, experimental): no sign
+  joins another word; is, at, an written out. prose-held 98.2% exact
+  against 96.6%, +13% cells. To do: lower signs only with a space on both
+  sides (in! reads into, were-- reads "—, well-to-do reads well-!-do);
+  then a proper table or a `sequencing` setting.
+
 - Profile back-translation by search; it is slow (deferred).
