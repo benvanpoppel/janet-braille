@@ -104,3 +104,10 @@ Wow ! no	⡺⠕⠺⠀⢖⠀⠈⠝
 initial	⠔⠰⠠⠇
 initialisation	⠔⠰⠠⠇⠵⠠⠼
 interstitial	⠐⠔⠌⠰⠠⠇
+# ITUD/E, a silent-e sign
+attitude	⠁⠾⠊⠞⠙
+attitudes	⠁⠾⠊⠞⠙⠎
+latitudinal	⠇⠁⠞⠊⠞⠙⠔⠇
+# ATER in a compound, in either spelling
+watercolour	⠺⠠⠻⠉⠕⠇⠳⠗
+watercolor	⠺⠠⠻⠉⠕⠇⠪

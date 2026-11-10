@@ -775,6 +775,8 @@
    {:here "it" :to "56" :at :not-start :word-ends (ends "it 56")}
    {:here "its" :to "1346-234" :at :word :tags [:special]}
    {:here "itself" :to "1346-124" :at :word :tags [:special]}
+   {:here "itud" :to "24-2345-145" :at :not-start :word-ends (ends "itud 24-2345-145")
+    :tags [:silent-e]}
    {:here "ium" :to "6-134" :at :not-start}
    {:here "iv" :to "1236" :before ["s" "t"] :after ["e" "i"]
     :tags [:silent-e]}

@@ -19,12 +19,15 @@
 (def t (b/load-table "tables/g3m.janet"))
 (def lex (b/load-lexicon "data/words-en-au.tsv"))
 
-# The suffix and infix signs with a list of what may follow, and the
-# at- series.
+# The targets: the signs that have a list in endings.janet (run on the
+# table as it stands, this refreshes them); the first time, the suffix
+# and infix signs with a list of what may follow, and the at- series.
+(import ./endings)
 (def at-series ["ate" "ated" "ater" "ating" "ation" "ational" "ator"])
 (defn target? [sn]
   (and (string? (sn :to))
-       (or (and (indexed? (sn :after)) (all string? (sn :after))
+       (or (endings/endings (string (sn :here) " " (sn :to)))
+           (and (indexed? (sn :after)) (all string? (sn :after))
                 (index-of (sn :at) [:not-start :ends :inside]))
            (and (index-of (sn :here) at-series) (= (sn :at) :not-start))
            (and (= (sn :here) "it") (= (sn :to) "56")))))
@@ -44,7 +47,7 @@
 
 # The word list is Australian. A regional spelling mustn't stop a suffix
 # contracting, so each -is- form (organisation, organising) brings its
-# -iz- form with it.
+# -iz- form with it, and each -our- word its -or- form.
 (def words (table/clone lex))
 (eachp [w cost] lex
   (when (string? w)
@@ -52,7 +55,25 @@
     (when-let [m (peg/match '(* (<- (* 3 (any (if-not (* "is" (+ "e" "ing" "ation" "ab")) 1))))
                                 "is" (<- (* (+ "e" "ing" "ation" "ab") (any 1))) -1) w)]
       (def z (string (m 0) "iz" (m 1)))
-      (unless (words z) (put words z cost)))))
+      (unless (words z) (put words z cost)))
+    ))
+
+# -our- words: where a sign contracts before the -our- stem (water-
+# colour), its ending with -or- (watercolor) is in the list too. Worked
+# out from the -our- word, since with closed lists the -or- word can't
+# contract until its ending is there.
+(def our-stems
+  ["ardour" "armour" "behaviour" "candour" "clamour" "colour" "demeanour"
+   "endeavour" "favour" "fervour" "flavour" "glamour" "harbour" "honour"
+   "humour" "labour" "neighbour" "odour" "parlour" "rancour" "rigour"
+   "rumour" "saviour" "savour" "splendour" "succour" "tumour" "valour"
+   "vapour" "vigour"])
+(defn or-forms
+  "[position or-word] for each -our- stem in w."
+  [w]
+  (seq [stem :in our-stems :let [i (string/find stem w)] :when i]
+    [i (string (string/slice w 0 i) (string/slice stem 0 -3) "r"
+               (string/slice w (+ i (length stem))))]))
 
 (var n 0)
 (eachp [w cost] words
@@ -66,7 +87,10 @@
       (when-let [sn (get-in seg [:rule :sign])
                  k (target-keys sn)]
         (put used [k (seg :start)] true)
-        (note found k (string (sn :here) (string/slice w (seg :end))) cost)))
+        (note found k (string (sn :here) (string/slice w (seg :end))) cost)
+        (each [i o] (or-forms w)
+          (when (<= (seg :end) i)
+            (note found k (string (sn :here) (string/slice o (seg :end))) cost)))))
     # Where the letters stand after the start but the sign wasn't used
     (each sn targets
       (def k (key-of sn))
