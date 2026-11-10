@@ -100,3 +100,7 @@ Australia's best	⡁⠥⠌⠗⠁⠇⠠⠄⠎⠀⠃⠌
 # the escaped full stop and exclamation mark: the plain sign plus dot 8
 Wow . no	⡺⠕⠺⠀⢲⠀⠈⠝
 Wow ! no	⡺⠕⠺⠀⢖⠀⠈⠝
+# IT before -ial
+initial	⠔⠰⠠⠇
+initialisation	⠔⠰⠠⠇⠵⠠⠼
+interstitial	⠐⠔⠌⠰⠠⠇
