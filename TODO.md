@@ -21,9 +21,10 @@
 - Shared back-translation bugs: didn't -> did', I've -> I'very, accented
   letters.
 - **No-sequencing variant** (tables/g3m-flat.janet, experimental): no sign
-  joins another word; is, at, an written out. prose-held 98.2% exact
-  against 96.6%, +13% cells. To do: lower signs only with a space on both
-  sides (in! reads into, were-- reads "—, well-to-do reads well-!-do);
-  then a proper table or a `sequencing` setting.
+  joins another word; is, at, an written out; lower word signs only with
+  daylight. prose-held 98.8% exact against 96.6%, +13% cells. Next: a
+  proper table or a `sequencing` setting.
+- **Spaced full stop ⡲ (2567) is also a capital ARE** (256 + dot 7), so
+  "Wow . no" reads back "Wow Are no". Needs a decision on the code.
 
 - Profile back-translation by search; it is slow (deferred).

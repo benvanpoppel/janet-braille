@@ -249,8 +249,9 @@ G3M's (see `data/README.md`). A table can help it:
 
 - `:search-space-ok (fn [left right] ...)`: may a space between these
   two pieces leave no blank? Each piece has `:rules`, the rules it reads
-  back. Without it any space may vanish, which is slow for a code that
-  joins words; with it, words joined that way aren't checked one by one.
+  back. Without it no space vanishes: every space in the print is a
+  blank in the braille. The joining module supplies one from the signs'
+  `:joins`; with it, words joined that way aren't checked one by one.
 - `:search-spans [{:open "⠠⠠" :close "⠠⠄" :print string/ascii-upper}]`:
   read what lies between as its own text, then transform it.
   Punctuation touching the span is read with it. `:respell [["⠊⠁⠄"

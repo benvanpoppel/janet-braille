@@ -445,14 +445,24 @@
   Each finished word is checked on its own as soon as it ends: unless it
   touches a sign that joins words, its braille alone must be the cells it
   took. That keeps the search small."
-  [t chunk &named lexicon limit]
+  [t chunk &named lexicon limit space-before space-after]
   (def cs (cells/utf8-decode chunk))
   (def n (length cs))
   (def limit (or limit 20000))
   (def fwd-cache @{})
-  (defn forward [s] (or (fwd-cache s) (let [o ((tr/run t :forward s) :output)] (put fwd-cache s o) o)))
+  # Print translated as it stands in the line: with the spaces the
+  # chunk's blanks stand for around it, since a sign may depend on them
+  # (G3M's spaced ! and .); their blanks are then taken off again.
+  (defn forward [s &opt before after]
+    (def key [s before after])
+    (or (fwd-cache key)
+        (let [o ((tr/run t :forward (string (if before " " "") s (if after " " ""))) :output)
+              o (if (and before (string/has-prefix? "⠀" o)) (string/slice o (length "⠀")) o)
+              o (if (and after (string/has-suffix? "⠀" o)) (string/slice o 0 (- (length o) (length "⠀"))) o)]
+          (put fwd-cache key o) o)))
   (defn word-ok? [word from to]
-    (= (forward word) (cells/utf8-encode (slice cs from to))))
+    (= (forward word (and space-before (= from 0)) (and space-after (= to n)))
+       (cells/utf8-encode (slice cs from to))))
   (def buckets @{})
   (var low 0)
   (defn push [state]
@@ -480,7 +490,7 @@
     (cond
       final
       (do (++ tried)
-        (when (= (forward print) chunk) (set found @{:text print :cost cost})))
+        (when (= (forward print space-before space-after) chunk) (set found @{:text print :cost cost})))
       (= pos n)
       (let [w (string/slice print wpstart)]
         (when (or wjoined (word-ok? w wstart n))
@@ -504,11 +514,12 @@
                                 (or (and prev (= (prev :ends) :boundary) (letter-at? pr false))
                                     (and (= (p :starts) :boundary) (letter-at? print true)))))
           # A space with no blank for it: only where the table says one
-          # can vanish between these two pieces (:search-space-ok).
+          # can vanish between these two pieces (:search-space-ok);
+          # without that, never.
           (def may-space (and (not joined)
                               (not= (p :starts) :word)
                               (not (and prev (= (prev :ends) :word)))
-                              (if-let [ok (t :search-space-ok)] (ok prev p) true)))
+                              (if-let [ok (t :search-space-ok)] (ok prev p) false)))
           (def np (string print pr))
           # Where the current word starts, after this piece.
           (def [ws wps wj]
@@ -550,10 +561,12 @@
   # Chunks at blanks; those that can't be read are left as braille.
   (def out @[])
   (var unread 0)
-  (each ch (string/split "⠀" braille)
+  (def chs (string/split "⠀" braille))
+  (eachp [i ch] chs
     (if (empty? ch)
       (array/push out "")
-      (if-let [r (read-chunk t ch :lexicon lexicon :limit limit)]
+      (if-let [r (read-chunk t ch :lexicon lexicon :limit limit
+                             :space-before (> i 0) :space-after (< i (dec (length chs))))]
         (array/push out (r :text))
         (do (++ unread) (array/push out ch)))))
   [(string/join out " ") unread])

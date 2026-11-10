@@ -427,6 +427,20 @@
 # another word.
 # Signs that only stand between or before words stand alone; those that
 # depend on the word before or after go; is, at and an are written out.
+(defn- lower-cells?
+  "Cells all in the lower part of the cell (dots 2, 3, 5, 6)."
+  [to]
+  (and (string? to)
+       (all |(and (not (empty? $)) (all |(index-of $ (map chr ["2" "3" "5" "6"])) $))
+            (string/split "-" to))))
+
+(defn- daylight?
+  "A space, or the edge of the text, on both sides of the match."
+  [m]
+  (def cps (get-in m [:ctx :cps]))
+  (def gap? |(or (nil? $) (index-of $ [32 9 10 13])))
+  (and (gap? (get cps (dec (m :start)))) (gap? (get cps (m :end)))))
+
 (def- flat-signs
   (seq [sn :in signs/signs
         :unless (or (sn :previous-word) (sn :next-word)
@@ -439,6 +453,13 @@
     (def r (merge sn))
     (each k [:joins :join-only :join-except :between-words :needs-next-word] (put r k nil))
     (when (sn :between-words) (put r :at :word))
+    # A lower word sign needs daylight: a space, or the start or end of
+    # the line, on both sides. Touching punctuation it would read as
+    # punctuation (to !, were ") or as another sign (in! into).
+    (when (and (lower-cells? (sn :to)) (or (r :at) (sn :between-words))
+               (index-of (r :at) [:word :spaced]))
+      (def w (r :when))
+      (put r :when (fn [m] (and (daylight? m) (or (nil? w) (w m))))))
     r))
 
 (def table
