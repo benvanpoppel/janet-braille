@@ -45,48 +45,16 @@
 (def- ascii-shaped ["—" "←" "→" "⇐" "⇒"])
 
 (def- g3m-punctuation
-  "G3M's rules for punctuation in context: dot 8 inside a word or when
-  spaced, the dot-6 escapes, the spaced dash; each reads back as its
-  mark wherever it stands."
+  "G3M's rules for punctuation in context: dot 8 where a mark could be
+  misread (inside a word, spaced, between digits, a straight quote that
+  neither opens nor closes a quote, . starting a word), the dot-6
+  escapes, the spaced dash; each reads back as its mark wherever it
+  stands."
   (seq [sn :in g3m-signs/signs
         :unless (some |(or (<= 97 $ 122) (<= 65 $ 90)) (sn :here))]
     (merge (g3m/sign-rule sn)
            {:back (if (index-of (string/trim (sn :here)) ascii-shaped) false
                     {:here (ubr (sn :to)) :to (sn :here) :tags [:symbol]})})))
-
-(defn- not-after-letter-or-digit? [m]
-  (def c (get-in m [:ctx :cps (dec (m :start))]))
-  (not (and c (or (g/letter-cp? c) (<= 48 c 57)))))
-
-(defn- before-text? [m]
-  (def c (get-in m [:ctx :cps (m :end)]))
-  (and c (not (index-of c [32 9 10 13]))))
-
-(defn- plain-quote?
-  "Is a straight double quote an ordinary opening or closing one: after a
-  space (or the start) with something other than a closing mark next,
-  or before a space (or the end) with something before it?"
-  [m]
-  (def cps (get-in m [:ctx :cps]))
-  (def before (get cps (dec (m :start))))
-  (def after (get cps (m :end)))
-  (def gap? |(or (nil? $) (index-of $ [32 9 10 13])))
-  (or (and (gap? before) (not (gap? after)) (not (index-of after closing)) (not= after 34))
-      (and (gap? after) (not (gap? before)))))
-
-(def- verbatim-marks
-  # §2's dot 8 where a mark could be misread: " anywhere but opening or
-  # closing a quote (" " would read as WERE, \"x as GG); ” standing
-  # alone (WAS); . starting a word (./x, as DIS); punctuation between
-  # digits (5:15 as 5cc15).
-  [{:here "\"" :to "23568" :when (fn [m] (not (plain-quote? m))) :tags [:symbol]
-    :back {:here (ubr "23568") :to "\"" :tags [:symbol]}}
-   ;(seq [[c d] :in [["," "28"] [":" "258"] ["." "2568"] ["!" "2358"]]]
-      {:here c :to d :before '(range "09") :after '(range "09") :tags [:symbol] :back false})
-   {:here "”" :to "3568" :before '(+ :bot :space) :after '(+ :eot :space) :tags [:symbol]
-    :back {:here (ubr "3568") :to "”" :tags [:symbol]}}
-   {:here "." :to "2568" :tags [:symbol] :back false
-    :when (fn [m] (and (not-after-letter-or-digit? m) (before-text? m)))}])
 
 # UEB rules this table writes its own way: its symbols, its quotes, and
 # the grade 1 indicator for : ; . (here they take dot 8 instead).
@@ -103,7 +71,6 @@
     (merge (b/char-map (tabseq [[c d] :pairs symbols :when (index-of c ascii-shaped)] c d) :tags [:symbol])
            {:back false})
     ;g3m-punctuation
-    ;verbatim-marks
     # ’ closes a quote where UEB says it does (after punctuation, or
     # after a letter with no letter following when ‘ opened it); else it
     # is the apostrophe.

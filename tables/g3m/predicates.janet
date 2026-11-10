@@ -35,3 +35,46 @@
   anyway? (\"when am I\": WHEN joins AM already.)"
   [m]
   (not ((joining-words (get-in m [:ctx :table])) (previous-word m))))
+
+# ------------------------------------------------------------------
+# Dot 8 on a mark where it could be misread (§2)
+
+(defn- gap? [c] (or (nil? c) (index-of c [32 9 10 13])))
+(defn- closing-mark? [c]
+  (or (index-of c [41 93 125 34 46 44 59 58 33 63 0x201D 0x2019 0x2026])))
+
+(defn plain-quote?
+  "Is a straight double quote an ordinary opening or closing one? It
+  opens after a space or a dash (or the start), with something other
+  than a closing mark next; it closes after a word (a letter or digit,
+  or a mark that follows one), with a space, a dash or a closing mark
+  next (or the end). Anywhere else it takes dot 8: \" \" would read as
+  WERE, \\\"x as GG."
+  [m]
+  (def cps (get-in m [:ctx :cps]))
+  (def i (m :start))
+  (def before (get cps (dec i)))
+  (def before2 (get cps (- i 2)))
+  (def after (get cps (m :end)))
+  (def dash? |(index-of $ [45 0x2013 0x2014]))
+  (def wordy? |(and $ (or (g/letter-cp? $) (<= 48 $ 57))))
+  (or (and (or (gap? before) (dash? before))
+           (not (gap? after)) (not (closing-mark? after)))
+      (and (or (wordy? before)
+               # past closing marks (and ') to a word: please.'"
+               (do (var k (dec i))
+                 (while (and (>= k 0) (or (closing-mark? (in cps k)) (= (in cps k) 39))
+                             (not= (in cps k) 34))
+                   (-- k))
+                 (and (< k (dec i)) (wordy? (get cps k))))
+               (and (dash? before) (not (gap? before2))))
+           (or (gap? after) (dash? after) (closing-mark? after)))))
+
+(defn starts-text?
+  "Starting a word (after a space, the start or an opening mark) with
+  more than a space after: . there (./x) would read as DIS."
+  [m]
+  (def cps (get-in m [:ctx :cps]))
+  (def before (get cps (dec (m :start))))
+  (and (or (gap? before) (index-of before [40 91 123 34 39 0x201C 0x2018 47]))
+       (not (gap? (get cps (m :end))))))

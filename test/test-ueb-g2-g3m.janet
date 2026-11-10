@@ -18,7 +18,7 @@
    ["at 5:15, 2,000 men" "⠁⠞⠀⢑⢒⢁⢑⠂⠀⢃⢂⢚⢚⢚⠀⠍⠢"]
    ["Enough > less, 3>2" "⡢⠀⠠⡢⠀⠇⠑⠎⠎⠂⠀⢉⡢⢃"]
    # quotes: " is ⠶, with dot 8 unless it opens or closes a quote
-   ["He said \"Hello.\" and \"yes\"!" "⡓⠑⠀⠎⠙⠀⠶⡓⠑⠇⠇⠕⠲⠶⠀⠯⠀⠶⠽⠑⠎⢶⠖"]
+   ["He said \"Hello.\" and \"yes\"!" "⡓⠑⠀⠎⠙⠀⠶⡓⠑⠇⠇⠕⠲⠶⠀⠯⠀⠶⠽⠑⠎⠶⠖"]
    ["(var p \"\") (f \" \")" "⢆⠧⠜⠀⠰⠏⠀⢶⢶⡰⠀⢆⠰⠋⠀⢶⠀⢶⡰"]
    ["(import ./settings) (ed :display)" "⢆⠊⠍⠏⠕⠗⠞⠀⢲⣌⠎⠑⠞⠞⠬⠎⡰⠀⢆⠫⠀⢒⠲⠏⠇⠁⠽⡰"]
    ["It’s ‘quoted’ here" "⡭⠄⠎⠀⣄⠟⠥⠕⠞⠫⣠⠀⠐⠓"]])

@@ -170,15 +170,24 @@
   [{:here " – " :to "6-36" :at :inside}
    {:here "!" :to "2358" :at :not-end}
    {:here "!" :to "2358" :before :space :after :space}
+   {:here "!" :to "2358" :before '(range "09") :after '(range "09")}
+   # a straight quote that neither opens nor closes a quote takes dot 8
+   {:here "\"" :to "23568" :when (fn [m] (not (plain-quote? m)))}
+   # ” standing alone would read as WAS
+   {:here "”" :to "3568" :before '(+ :bot :space) :after '(+ :eot :space)}
    {:here "'re" :to "3-1235" :at :ends}
    {:here "'s" :to "3-234" :at :ends}
    {:here "'ve" :to "3-1236" :at :ends}
    {:here "," :to "28" :at :not-end}
+   {:here "," :to "28" :before '(range "09") :after '(range "09")}
    {:here "-" :to "36"}
    {:here "." :to "2568" :at :not-end}
    {:here "." :to "2568" :before :space :after :space}
+   {:here "." :to "2568" :before '(range "09") :after '(range "09")}
+   {:here "." :to "2568" :when starts-text?}
    {:here "/" :to "5-2" :at :inside}
    {:here ":" :to "258" :at :not-end}
+   {:here ":" :to "258" :before '(range "09") :after '(range "09")}
    {:here ";" :to "6-23" :at :not-end}
    {:here ";" :to "6-23" :before :space}
    # > not after a letter or digit takes the dot-6 escape: ⡢ there is a

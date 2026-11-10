@@ -17,7 +17,8 @@ def tr(s):
     return louis.translate(T, s, mode=louis.dotsIO | louis.ucBrl)[0]
 
 def q(s):
-    return "'" + s.replace("'", "''") + "'"
+    # lou_checkyaml reads backslash escapes in strings, so \ is doubled
+    return "'" + s.replace("\\", "\\\\").replace("'", "''") + "'"
 
 def cases(path):
     """(comment, [(print, braille)]) sections of a test data file; a
@@ -66,6 +67,8 @@ data = 'test/data/'
 for title, pairs in cases(data + 'g3m-examples.txt'):
     section('Reference worked examples' + (f': {title}' if title else ''), pairs)
 for title, pairs in cases(data + 'g3m-corrections.txt'):
+    if title.startswith('Janet only'):
+        continue
     section(title.replace(' (both tables agree on these)', ''), pairs)
 
 words = [x for x in open(data + 'words-20k.txt', encoding='utf8').read().split('\n') if x][:400]
