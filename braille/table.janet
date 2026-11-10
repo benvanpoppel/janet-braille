@@ -40,6 +40,10 @@
 #   :fold                   :lower, or (fn [cp] cp): what forward rules
 #                           match against, e.g. lower case so that "The"
 #                           matches "the" and a hook adds the capital
+#   :back-fold              (fn [cp i cps] cp): what back rules match
+#                           against, e.g. cells without dot 7 where a
+#                           capital is a dot on its first cell, a hook
+#                           adding it back; i and cps say where it is
 #   :undefined / :back-undefined  (fn [m] ...) output for a character
 #                           no rule matches
 #   :passes                 lists of rules run over the forward output
@@ -386,7 +390,7 @@
      :tags tags
      # Longest output first, so multi-cell signs back-translate whole.
      :reverse {:here ~(<- (+ ,;(sort (keys back) |(> (length $0) (length $1)))))
-               :to (fn [m] (back (m :match)))
+               :to (fn [m] (back (m :match-folded)))
                :pairs back                  # braille -> character, for :to true
                :tags tags}}
     o))

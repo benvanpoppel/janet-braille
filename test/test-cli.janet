@@ -24,6 +24,6 @@
 (check "files" (run nil "-i" in-file "-o" out-file) [0 "" ""])
 (check "file written" (slurp out-file) @"⠠⠮⠀⠉⠁⠞⠲\n")
 (check "bad table" (first (run "" "-t" "nope")) 1)
-(check "list" (run nil "--list") [0 "g3m\ng3m-flat\ng3m-verbatim\nueb-g2\n" ""])
+(check "list" (run nil "--list") [0 "g3m\ng3m-flat\ng3m-verbatim\nueb-g2\nueb-g2-g3m\n" ""])
 (os/rm in-file) (os/rm out-file)
 (if (zero? failures) (print "cli: all passed") (do (eprint failures " failed") (os/exit 1)))

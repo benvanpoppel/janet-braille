@@ -153,7 +153,7 @@
     # Written out through the character maps
     (= v true)
     (let [t (get-in m [:ctx :table])
-          text (if (= dir :back) (m :match) (m :match-folded))
+          text (m :match-folded)
           p (tb/plain (t :rules) text dir)]
       (when p (put m :out (cells/utf8-decode p)) m))
     (and (dictionary? v) (v :segments)) (do (put m :segments (v :segments)) m)
@@ -257,8 +257,14 @@
   [t dir text &opt cursor modes]
   (def d (t dir))
   (def orig (if (bytes? text) (cells/utf8-decode text) text))
-  (def fold (and (= dir :forward) (t :fold)))
-  (def cps (if fold (map fold orig) orig))
+  # Rules match folded text: print with :fold (lower case), braille with
+  # :back-fold (dot 7 off, for codes whose capitals are a dot); hooks
+  # see the original in :orig-cps.
+  (def fold (if (= dir :forward) (t :fold) (t :back-fold)))
+  # A back fold sees where it is: (fn [cp i cps]).
+  (def cps (cond (nil? fold) orig
+                 (= dir :forward) (map fold orig)
+                 (seq [[i c] :pairs orig] (fold c i orig))))
   (def matched (cells/utf8-encode cps))
   (def word? (or (t (if (= dir :forward) :word-cp? :back-word-cp?))
                  (if (= dir :forward) g/letter-cp?

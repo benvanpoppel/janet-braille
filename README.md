@@ -448,6 +448,24 @@ Back-translation is by search: 96% of held-out lines come back exactly,
 at about 80 ms a line.
 `tables/g3m/NOTES.md` has the details and the corrections made to v0.90.
 
+### G3M variants and UEB with G3M's characters
+
+- `tables/g3m-verbatim.janet`: G3M's verbatim layer, for source code,
+  web addresses and anything else best read character by character.
+  One cell per character, from G3M's own letters (dot-7 capitals),
+  digits (dot 8) and §2 symbols; no contractions or indicators. ? is
+  plain ⠦ only after a letter or digit and ⢦ elsewhere, so ⠦ starting a
+  word is “. Back-translation is one-to-one and ASCII reads back
+  exactly. `tables/g3m/make-verbatim-ctb.janet` writes its liblouis
+  twin, `en-g3m-verbatim.ctb`, from the same definitions.
+- `tables/ueb-g2-g3m.janet`: UEB grade 2's contractions with G3M's
+  8-dot characters: dot-7 capitals, capital words spelt out and capital
+  phrases (§1.2), dot-8 digits with no numeric indicator, G3M's
+  punctuation and symbols, and dot 8 on a mark wherever it could be
+  misread (google⢲com, 5⢒15, a straight quote that doesn't open or
+  close a quote ⢶, ./ ⢲⣌). Read back rule by rule.
+- `tables/g3m-flat.janet`: G3M without sequencing (experimental).
+
 ### Others
 
 - `examples/computer.janet`: US computer braille as one char-map rule.
@@ -456,6 +474,11 @@ at about 80 ms a line.
 
 - `braille/modules/capitals`: capital letter, word and passage
   indicators and the terminator, both ways. Defaults are UEB's.
+- `braille/modules/dot-capitals`: capitals as a dot on a sign's first
+  cell (G3M §1.2): capital words spelt out letter by letter, capital
+  phrases between indicators, and back, cells matched with the dot off
+  (the table option `:back-fold`, the braille counterpart of `:fold`)
+  and the capitals put back by a hook. Defaults are G3M's.
 - `braille/modules/joining`: signs written joined to the word before
   or after them (G3M's sequencing): rule keys `:joins`, `:join-only`,
   `:join-except`, with `:needs-next-word` and `:between-words` for where
