@@ -174,7 +174,7 @@
    {:here "," :to "28" :at :not-end}
    {:here "-" :to "36"}
    {:here "." :to "2568" :at :not-end}
-   {:here "." :to "2567" :before :space :after :space}
+   {:here "." :to "2568" :before :space :after :space}
    {:here "/" :to "5-2" :at :inside}
    {:here ":" :to "258" :at :not-end}
    {:here ";" :to "6-23" :at :not-end}

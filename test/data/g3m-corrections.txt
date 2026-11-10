@@ -97,3 +97,6 @@ I HAVE tasted	⡊⠀⡓⡁⡧⡑⠀⠞⠁⠌⠫
 AUSTRALIA'S FAVOURITE!	⠠⠠⠁⠥⠌⠗⠁⠇⠊⠁⠄⠎⠀⠋⠧⠗⠞⠠⠄⠖
 OK MARIA	⠠⠠⠕⠅⠀⠍⠜⠊⠁⠠⠄
 Australia's best	⡁⠥⠌⠗⠁⠇⠠⠄⠎⠀⠃⠌
+# the escaped full stop and exclamation mark: the plain sign plus dot 8
+Wow . no	⡺⠕⠺⠀⢲⠀⠈⠝
+Wow ! no	⡺⠕⠺⠀⢖⠀⠈⠝

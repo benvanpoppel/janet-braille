@@ -24,7 +24,4 @@
   joins another word; is, at, an written out; lower word signs only with
   daylight. prose-held 98.8% exact against 96.6%, +13% cells. Next: a
   proper table or a `sequencing` setting.
-- **Spaced full stop ⡲ (2567) is also a capital ARE** (256 + dot 7), so
-  "Wow . no" reads back "Wow Are no". Needs a decision on the code.
-
 - Profile back-translation by search; it is slow (deferred).
