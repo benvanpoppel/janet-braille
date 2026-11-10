@@ -897,6 +897,7 @@
    {:here "much" :to "134-16" :at :word}
    {:here "muchly" :to "134-16-456" :at :word}
    {:here "multi" :to "134-123-2345"}
+   {:here "multitud" :to "134-123-2345-2345-145" :after ["e" "i"] :tags [:silent-e]}
    {:here "must" :to "134-34" :at :word}
    {:here "mustn't" :to "134-34-3" :at :word}
    {:here "my" :to "456-345" :at :word :joins :next

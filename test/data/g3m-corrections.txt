@@ -111,3 +111,5 @@ latitudinal	⠇⠁⠞⠊⠞⠙⠔⠇
 # ATER in a compound, in either spelling
 watercolour	⠺⠠⠻⠉⠕⠇⠳⠗
 watercolor	⠺⠠⠻⠉⠕⠇⠪
+multitude	⠍⠇⠞⠞⠙
+multitudinous	⠍⠇⠞⠞⠙⠔⠳⠎
