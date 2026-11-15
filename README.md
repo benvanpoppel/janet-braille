@@ -334,8 +334,9 @@ built table also works as a module of another:
 A table module's public `var`s are its settings, for choices a code
 leaves to the writer. `(b/table-settings path)` lists them with their
 docs, and `(b/set-table-setting path name value)` changes one for the
-loaded table. G3M has one, `short-signs-alone` (see
-`tables/g3m/NOTES.md`).
+loaded table. G3M has three: `short-signs-alone` (see
+`tables/g3m/NOTES.md`), `ear-as-ea` and `accented-letters`;
+`bin/braille -t g3m -S` lists them with what they do.
 
 ## Editors
 
@@ -483,6 +484,10 @@ at about 80 ms a line.
   or after them (G3M's sequencing): rule keys `:joins`, `:join-only`,
   `:join-except`, with `:needs-next-word` and `:between-words` for where
   they apply, and the matching option for back-search.
+- `braille/modules/accents`: accented and other modified Latin letters
+  as UEB writes them (§4.2–4.6): the modifier, then the plain letter
+  (é ⠘⠌⠑, ø ⠈⠡⠕, æ ⠁⠘⠖⠑, ß ⠨⠮), for any table's letters. UEB uses it;
+  G3M does with its `accented-letters` setting.
 - `braille/modules/indicators`: numbers (numeric indicator, digits,
   separators) and the grade 1 indicator.
 - `braille/compat`: Dot's `louis-*` functions. A table name ending in

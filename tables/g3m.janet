@@ -18,6 +18,7 @@
 (import ../braille/modules/joining)
 (import ../braille/modules/dot-capitals)
 (import ../braille/modules/emphasis)
+(import ../braille/modules/accents)
 (import ../braille/words)
 (import ./g3m/signs :as signs)
 
@@ -97,6 +98,17 @@
   command's -s ear-as-ea=false.``
   true)
 
+(var accented-letters
+  ``How to write accented and other modified Latin letters (é, ø, æ,
+  ß ...), which G3M leaves to the writer. "escape" (the default):
+  liblouis's '\xhhhh', as en-g3m.ctb writes them; "ueb": UEB's
+  modifier before the plain letter (é ⠘⠌⠑, ø ⠈⠡⠕, æ ⠁⠘⠖⠑, ß ⠨⠮),
+  capitals with dot 7 on the first cell (É ⡘⠌⠑). UEB has no double
+  acute (ő): its first transcriber-defined modifier ⠘⠸⠂ stands in.
+  Set it with (b/set-table-setting path "accented-letters" "ueb"), or
+  the command's -s accented-letters=ueb.``
+  "escape")
+
 (defn- prefix-cell? [d] (index-of d ["4" "45" "5" "456"]))
 
 (defn- sequencing-two-cell?
@@ -169,14 +181,22 @@
   (and (> (length w) 1)
        (all |(index-of $ (string/bytes "bcdfghjklmnpqrstvwxz")) w)))
 
+(defn- plain-letters?
+  "Every character of s one of the plain letters a-z: the letter sign
+  is for those, which could read as signs; a modified letter (é) can't."
+  [s]
+  (all |(letters (string/from-bytes $)) s))
+
 (def letsign-rules
   [{:here :letter
-    :when (fn [m] (and (letsign-ok? m) (not (index-of (m :match-folded) ["a" "i" "o"]))))
+    :when (fn [m] (and (plain-letters? (m :match-folded)) (letsign-ok? m)
+                       (not (index-of (m :match-folded) ["a" "i" "o"]))))
     # q keeps its dot-6 escape (§6.1) after the letter sign
     :to (fn [m] (string "56-" (if (= (m :match-folded) "q") "6-12345" (letters (m :match-folded)))))
     :tags [:letter :letsign]}
    {:here ~(some :letter)
-    :when (fn [m] (and (or (contraction-set (m :match-folded))
+    :when (fn [m] (and (plain-letters? (m :match-folded))
+                       (or (contraction-set (m :match-folded))
                            (consonant-cluster? (m :match-folded)))
                        (letsign-ok? m (> (length (m :match-folded)) 1))))
     :to (fn [m] (string "56-" (plain-dots (m :match-folded))))
@@ -330,13 +350,15 @@
     # A character with no definition: liblouis's escape, '\xhhhh'.
     :undefined (fn [m]
                  (def hex (string/format "'\\x%04x'" (first (b/cells/utf8-decode (m :match)))))
-                 (string/join (map |(let [c (string/from-bytes $)] (or (letters c) (symbols c) "0")) hex) "-"))
+                 (string/join (map |(let [c (string/from-bytes $)] (or (letters c) (digits c) (symbols c) "0")) hex) "-"))
     :rules [;(map sign-rule signs/signs)
             # EAR always ⠑⠜ when ear-as-ea is false
             {:here "ear" :to "15-345" :when (fn [_] (not ear-as-ea))}
             ;letsign-rules
             ;quote-rules
             (b/char-map letters :tags [:letter])
+            (b/char-map (accents/chars letters) :tags [:letter :accent]
+                        :when (fn [_] (= accented-letters "ueb")))
             (b/char-map digits :tags [:digit])
             (b/char-map symbols :tags [:symbol])]))
 

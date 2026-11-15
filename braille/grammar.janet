@@ -23,10 +23,32 @@
       (and (<= 0xC0 c 0x24F) (not= c 0xD7) (not= c 0xF7))
       (<= 0x386 c 0x3FF) (<= 0x400 c 0x4FF)))
 
+# Latin Extended-A pairs its cases unevenly: capital then small from
+# U+0100 to U+0137 and U+014A to U+0177, small then capital from U+0139
+# to U+0148 and U+0179 to U+017E; Ÿ (U+0178) is the capital of ÿ
+# (U+00FF), and İ and ı pair with i and I.
+(defn- ext-a-upper? [c]
+  (cond
+    (<= 0x100 c 0x12F) (even? c)
+    (<= 0x132 c 0x137) (even? c)
+    (<= 0x139 c 0x148) (odd? c)
+    (<= 0x14A c 0x177) (even? c)
+    (<= 0x179 c 0x17E) (odd? c)
+    false))
+
+(defn- ext-a-lower? [c]
+  (cond
+    (<= 0x101 c 0x12F) (odd? c)
+    (<= 0x133 c 0x137) (odd? c)
+    (<= 0x13A c 0x148) (even? c)
+    (<= 0x14B c 0x177) (odd? c)
+    (<= 0x17A c 0x17E) (even? c)
+    false))
+
 (defn upper-cp? [c]
   (or (<= 65 c 90)
       (and (<= 0xC0 c 0xDE) (not= c 0xD7))
-      (and (<= 0x100 c 0x17F) (even? c))
+      (ext-a-upper? c) (= c 0x130) (= c 0x178)
       (<= 0x391 c 0x3AB) (<= 0x400 c 0x42F)))
 
 (defn lower-cp
@@ -35,7 +57,9 @@
   (cond
     (<= 65 c 90) (+ c 32)
     (and (<= 0xC0 c 0xDE) (not= c 0xD7)) (+ c 32)
-    (and (<= 0x100 c 0x17F) (even? c)) (inc c)
+    (ext-a-upper? c) (inc c)
+    (= c 0x130) 0x69
+    (= c 0x178) 0xFF
     (<= 0x391 c 0x3AB) (+ c 32)
     (<= 0x410 c 0x42F) (+ c 32)
     (<= 0x400 c 0x40F) (+ c 80)
@@ -47,7 +71,9 @@
   (cond
     (<= 97 c 122) (- c 32)
     (and (<= 0xE0 c 0xFE) (not= c 0xF7)) (- c 32)
-    (and (<= 0x101 c 0x17F) (odd? c)) (dec c)
+    (= c 0xFF) 0x178
+    (ext-a-lower? c) (dec c)
+    (= c 0x131) 0x49
     (<= 0x3B1 c 0x3CB) (- c 32)
     (<= 0x430 c 0x44F) (- c 32)
     (<= 0x450 c 0x45F) (- c 80)

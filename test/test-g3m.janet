@@ -53,6 +53,16 @@
   (def got ((b/translate (b/load-table tpath) text) :braille))
   (unless (= got want) (++ failures) (eprintf "ear-as-ea %j, %s: want %s got %s" setting text want got)))
 (b/set-table-setting tpath "ear-as-ea" true)
+# The accented-letters setting, and escapes, which keep their hex digits
+(each [setting text want] [["escape" "é" "⠄⣡⠭⢚⢚⠑⢊⠄"] ["escape" "Ł" "⡄⣡⠭⢚⢁⢙⢁⠄"]
+                           ["ueb" "café" "⠉⠁⠋⠘⠌⠑"] ["ueb" "Étude" "⡘⠌⠑⠞⠥⠙⠑"]
+                           ["ueb" "Łodz" "⡈⠡⠇⠕⠙⠠⠵"] ["ueb" "Ægir" "⡁⠘⠖⠑⠛⠊⠗"]
+                           ["ueb" "Straße" "⡌⠗⠁⠨⠮⠑"] ["ueb" "naïve" "⠝⠁⠘⠒⠊⠧⠑"]
+                           ["ueb" "☣" "⠄⣡⠭⢃⢋⢃⢉⠄"]]
+  (b/set-table-setting tpath "accented-letters" setting)
+  (def got ((b/translate (b/load-table tpath) text) :braille))
+  (unless (= got want) (++ failures) (eprintf "accented-letters %j, %s: want %s got %s" setting text want got)))
+(b/set-table-setting tpath "accented-letters" "escape")
 
 (if (zero? failures)
   (printf "g3m: %d cases pass (reference examples and corrections), %d back by search" (length all-cases) (length back-cases))

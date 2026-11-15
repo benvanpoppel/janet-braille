@@ -15,6 +15,7 @@
 (import ../braille/segments :as sg)
 (import ../braille/modules/capitals)
 (import ../braille/modules/indicators)
+(import ../braille/modules/accents)
 (import ./ueb-g2/signs)
 (use ./ueb-g2/predicates)
 
@@ -55,17 +56,9 @@
    "×" "5-236" "÷" "5-34" "…" "256-256-256" "•" "456-256"
    "“" "236" "”" "356"})
 
-# §4.2 modifiers, for accented letters: modifier then the plain letter.
-(def accents
-  {"á" ["34" "a"] "é" ["34" "e"] "í" ["34" "i"] "ó" ["34" "o"] "ú" ["34" "u"] "ý" ["34" "y"]
-   "à" ["16" "a"] "è" ["16" "e"] "ì" ["16" "i"] "ò" ["16" "o"] "ù" ["16" "u"]
-   "â" ["146" "a"] "ê" ["146" "e"] "î" ["146" "i"] "ô" ["146" "o"] "û" ["146" "u"]
-   "ä" ["25" "a"] "ë" ["25" "e"] "ï" ["25" "i"] "ö" ["25" "o"] "ü" ["25" "u"] "ÿ" ["25" "y"]
-   "ã" ["12456" "a"] "ñ" ["12456" "n"] "õ" ["12456" "o"]
-   "ç" ["12346" "c"] "å" ["1246" "a"]})
-
-(def accent-chars
-  (tabseq [[k [mod base]] :pairs accents] k (string (ubr "45") (ubr mod) (ubr (letters base)))))
+# §4.2-4.6: accented and other modified letters, from the accents module
+# (a modifier, then the plain letter).
+(def accent-chars (accents/chars letters))
 
 # ------------------------------------------------------------------
 # Shortforms (§10.9), from the signs

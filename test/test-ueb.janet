@@ -4,7 +4,10 @@
 (def t (b/load-table "tables/ueb-g2.janet"))
 
 (def cases
-  [# be- as a syllable before a consonant pair; bed- compounds are not
+  [# accented and modified letters (§4.2, §4.3, §4.6)
+   ["café" "⠉⠁⠋⠘⠌⠑"] ["Øresund" "⠠⠈⠡⠕⠗⠑⠎⠥⠝⠙"] ["Straße" "⠠⠌⠗⠁⠨⠮⠑"]
+   ["Łodz" "⠠⠈⠡⠇⠕⠙⠵"] ["ædile" "⠁⠘⠖⠑⠙⠊⠇⠑"]
+   # be- as a syllable before a consonant pair; bed- compounds are not
    ["befriending" "⠆⠋⠗⠊⠢⠙⠬"] ["begrudge" "⠆⠛⠗⠥⠙⠛⠑"] ["bedroom" "⠃⠫⠗⠕⠕⠍"]
    ["bedraggled" "⠆⠙⠗⠁⠶⠇⠫"] ["bethel" "⠃⠑⠮⠇"]
    # wordsigns standing alone, and not

@@ -173,14 +173,22 @@
   (and (> (length w) 1)
        (all |(index-of $ (string/bytes "bcdfghjklmnpqrstvwxz")) w)))
 
+(defn- plain-letters?
+  "Every character of s one of the plain letters a-z: the letter sign
+  is for those, which could read as signs; a modified letter (é) can't."
+  [s]
+  (all |(letters (string/from-bytes $)) s))
+
 (def letsign-rules
   [{:here :letter
-    :when (fn [m] (and (letsign-ok? m) (not (index-of (m :match-folded) ["a" "i" "o"]))))
+    :when (fn [m] (and (plain-letters? (m :match-folded)) (letsign-ok? m)
+                       (not (index-of (m :match-folded) ["a" "i" "o"]))))
     # q keeps its dot-6 escape (§6.1) after the letter sign
     :to (fn [m] (string "56-" (if (= (m :match-folded) "q") "6-12345" (letters (m :match-folded)))))
     :tags [:letter :letsign]}
    {:here ~(some :letter)
-    :when (fn [m] (and (or (contraction-set (m :match-folded))
+    :when (fn [m] (and (plain-letters? (m :match-folded))
+                       (or (contraction-set (m :match-folded))
                            (consonant-cluster? (m :match-folded)))
                        (letsign-ok? m (> (length (m :match-folded)) 1))))
     :to (fn [m] (string "56-" (plain-dots (m :match-folded))))
@@ -372,7 +380,7 @@
     # A character with no definition: liblouis's escape, '\xhhhh'.
     :undefined (fn [m]
                  (def hex (string/format "'\\x%04x'" (first (b/cells/utf8-decode (m :match)))))
-                 (string/join (map |(let [c (string/from-bytes $)] (or (letters c) (symbols c) "0")) hex) "-"))
+                 (string/join (map |(let [c (string/from-bytes $)] (or (letters c) (digits c) (symbols c) "0")) hex) "-"))
     :rules [;(map sign-rule flat-signs)
             # EAR always ⠑⠜ when ear-as-ea is false
             {:here "ear" :to "15-345" :when (fn [_] (not ear-as-ea))}

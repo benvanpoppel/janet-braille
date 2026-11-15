@@ -228,4 +228,13 @@
 (check (tr t26 "and") "⠯")
 (check (tr t26 "she is a") "⠎⠓⠑⠒⠁")
 
+# Case pairs, including Latin Extended-A, whose capitals are at odd code
+# points in places (Ł U+0141, ł U+0142), and Ÿ with ÿ.
+(import ../braille/grammar :as g)
+(import ../braille/cells)
+(each [u l] [["É" "é"] ["Ā" "ā"] ["Ł" "ł"] ["Ň" "ň"] ["Ŋ" "ŋ"] ["Ž" "ž"] ["Ÿ" "ÿ"] ["Œ" "œ"]]
+  (def U (first (cells/utf8-decode u)))
+  (def L (first (cells/utf8-decode l)))
+  (check [(g/lower-cp U) (g/upper-cp L) (g/upper-cp? U) (g/upper-cp? L)] [L U true false]))
+
 (if (zero? failures) (print "rules: all passed") (do (eprint failures " failed") (os/exit 1)))
