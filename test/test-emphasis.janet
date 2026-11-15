@@ -15,7 +15,14 @@
    ["very good indeed" ["very" "indeed"] "⢸⠧⠀⠛⠙⠀⢸⠔⠙"]
    # emphasis stopping inside a word
    ["outstanding work" ["out"] "⢸⠳⢸⠌⠯⠬⠀⠐⠺"]
-   ["The Big Cat" ["Big"] "⡮⠀⢸⡃⠊⠛⠀⡉⠁⠞"]])
+   ["The Big Cat" ["Big"] "⡮⠀⢸⡃⠊⠛⠀⡉⠁⠞"]
+   # words G3M joins take one indicator between them
+   ["will insert the contents of" ["the contents"] "⠺⠀⠔⠎⠻⠞⠀⢸⠮⠒⠞⠢⠞⠎⠀⠷"]
+   # a sign that only stands joined isn't used across a change
+   ["is the cat" ["the cat"] "⠊⠎⠀⢸⠮⠉⠁⠞"]
+   # inside a capital phrase, and across one
+   ["THE BIG CAT sat" ["BIG"] "⠠⠠⠮⠀⢸⠃⠊⠛⠀⠉⠁⠞⠠⠄⠀⠎⠁⠞"]
+   ["THE BIG CAT sat" ["THE BIG CAT"] "⢸⠠⠠⠮⠃⠊⠛⠀⢸⠉⠁⠞⠠⠄⠀⠎⠁⠞"]])
 
 (var failures 0)
 (defn check [what got want]

@@ -6,7 +6,8 @@
 #   (emphasis/module {:passage-words 3})
 #
 # - An emphasised word takes :word before it (before its first
-#   emphasised character).
+#   emphasised character). Words braille joins (G3M's sequencing) count
+#   as one word.
 # - A run of :passage-words or more emphasised words in a row (only
 #   spaces between) takes :passage before the first and :passage-end
 #   after the last emphasised character: after punctuation that is
@@ -44,9 +45,9 @@
 
 (defn- guard
   "A sign is all emphasised or all not; and a sign that stands only
-  where it joins a word (:between-words, :needs-next-word) isn't used
-  where that word's emphasis differs, since words don't join across a
-  change of emphasis."
+  where it joins a word (:between-words, :needs-next-word, :next-word,
+  :previous-word) isn't used where that word's emphasis differs, since
+  words don't join across a change of emphasis."
   [m]
   (def em (get-in m [:ctx :emphasis]))
   (or (nil? em)
@@ -57,7 +58,8 @@
         (and (all |(= (get em $ false) first-em) (range (m :start) (m :end)))
              (or (not (r :between-words)) (and (same? (neighbour cps (dec (m :start)) -1))
                                                (same? (neighbour cps (m :end) 1))))
-             (or (not (r :needs-next-word)) (same? (neighbour cps (m :end) 1)))))))
+             (or (not (or (r :needs-next-word) (r :next-word))) (same? (neighbour cps (m :end) 1)))
+             (or (not (r :previous-word)) (same? (neighbour cps (dec (m :start)) -1)))))))
 
 (defn- hook [opts]
   (fn [segs ctx]
@@ -67,9 +69,22 @@
       (def ind (fn [at dots tag] (sg/indicator at dots [:indicator tag])))
       # Emphasised tokens, each with its first and last emphasised
       # character, grouped into runs of consecutive tokens.
+      # Print words that braille has joined (sequencing: no blank left
+      # between them) are one word: one indicator for the group.
+      (def blank-at @{})
+      (each seg segs
+        (when (and (not (empty? (get seg :out []))) (< (seg :start) (length cps))
+                   (space? (in cps (seg :start))))
+          (put blank-at (seg :start) true)))
+      (def words @[])
+      (each [s e] (tokens cps)
+        (def prev (last words))
+        (if (and prev (not (some blank-at (range (prev 1) s))))
+          (put words (dec (length words)) [(prev 0) e])
+          (array/push words [s e])))
       (def runs @[])
       (var run nil)
-      (each [s e] (tokens cps)
+      (each [s e] words
         (def first-em (find-index |(get em $) (range s e)))
         (if first-em
           (let [a (+ s first-em)

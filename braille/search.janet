@@ -733,8 +733,9 @@
   read are left as braille. Options: :lexicon, a table of known words
   (lower case) to prefer; :limit, search steps per chunk; :index, a
   word index (build-word-index) to read known words by lookup; :memo, a
-  table the caller keeps, where chunk readings are remembered."
-  [t braille &named lexicon limit index memo]
+  table the caller keeps, where chunk readings are remembered;
+  :loose-blanks, check readings of spans ignoring blank cells."
+  [t braille &named lexicon limit index memo loose-blanks]
   (def parts (spans t braille))
   (defn plain []
     (let [[text unread] (read-plain t braille lexicon limit index memo)]
@@ -746,8 +747,13 @@
                                                 lexicon limit index memo))
                          (+= unread u)
                          (if d ((d :print) x) x))))
-    # Trust the spans only if the whole reading gives the braille back.
-    (when (= ((tr/run t :forward text) :output) braille)
+    # Trust the spans only if the whole reading gives the braille back
+    # (but for blanks, with :loose-blanks: emphasis taken out of the
+    # braille may have kept words from joining).
+    (def no-blanks |(string/replace-all "⠀" "" $))
+    (when (if loose-blanks
+            (= (no-blanks ((tr/run t :forward text) :output)) (no-blanks braille))
+            (= ((tr/run t :forward text) :output) braille))
       @{:text text :unread unread}))
   (if (and (= 1 (length parts)) (nil? (get-in parts [0 1])))
     (plain)

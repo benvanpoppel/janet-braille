@@ -272,32 +272,63 @@
 
 (defn- emphasis-spans
   "[start end] spans of text that the flagged cells of braille (text's
-  translation, emphasis left out) stand for. The cells are lined up
-  with text's own forward translation, blanks aside (emphasis keeps
-  words from joining, so there may be more blanks)."
+  translation, emphasis indicators taken out) stand for. Each braille
+  word (between blanks) is one or more words of text (more where G3M
+  sequences them): found by translating the next words of text until
+  they give it. Inside it, cells are lined up with that translation's
+  signs."
   [t text braille flags]
-  (def r (tr/run t :forward text))
-  (def em (array/new-filled (length (cells/utf8-decode text)) false))
-  # Flags of the non-blank cells, in order
-  (def bcps (cells/utf8-decode braille))
-  (def nb-flags (seq [[i c] :pairs bcps :when (not= c 0x2800)] (in flags i)))
-  (var k 0)
-  (each seg (r :segments)
-    (def out (filter |(not= (cells/unit->cell $) 0) (or (seg :out) [])))
-    (def cells-here (length out))
-    (when (some |(get nb-flags $) (range k (+ k cells-here)))
-      (for j (seg :start) (seg :end) (put em j true)))
-    (+= k cells-here))
-  # Spans, joining words of a passage across the spaces between them
   (def tcps (cells/utf8-decode text))
-  (def spans @[])
+  (def n (length tcps))
+  # Words of text: [start end], split at spaces
+  (def words @[])
   (var s nil)
-  (for i 0 (inc (length em))
-    (def on (and (< i (length em)) (in em i)))
+  (for i 0 (inc n)
+    (def w (and (< i n) (not= (in tcps i) 32)))
+    (cond (and w (nil? s)) (set s i)
+          (and (not w) s) (do (array/push words [s i]) (set s nil))))
+  (def em (array/new-filled n false))
+  (def bcps (cells/utf8-decode braille))
+  (var wi 0) (var ci 0)
+  (while (and (< ci (length bcps)) (< wi (length words)))
+    (if (= (in bcps ci) 0x2800)
+      (++ ci)
+      (let [ce (or (find-index |(= $ 0x2800) (slice bcps ci)) (- (length bcps) ci))
+            chunk (cells/utf8-encode (slice bcps ci (+ ci ce)))
+            fl (slice flags ci (+ ci ce))
+            # how many words of text this braille word is (compared in
+            # lower case, without capital phrase indicators or dot 7)
+            plain-br (fn [b] (cells/utf8-encode
+                               (seq [c :in (cells/utf8-decode (string/replace-all "⠠⠄" "" (string/replace-all "⠠⠠" "" b)))]
+                                 (if (<= 0x2800 c 0x28FF) (band c (bnot 0x40)) c))))
+            k (or (find |(let [[a _] (in words wi) [_ z] (in words (min (dec (length words)) (+ wi $ -1)))]
+                           (= (plain-br ((tr/run t :forward (string/ascii-lower (cells/utf8-encode (slice tcps a z)))) :output))
+                              (plain-br chunk)))
+                        (range 1 (inc (min 4 (- (length words) wi)))))
+                  1)
+            [a _] (in words wi)
+            [_ z] (in words (+ wi k -1))]
+        (cond
+          (all identity fl) (for j a z (put em j true))
+          (some identity fl)
+          # part of it: line the cells up with the signs
+          (let [r (tr/run t :forward (cells/utf8-encode (slice tcps a z)))]
+            (var k2 0)
+            (each seg (r :segments)
+              (def cells-here (length (filter |(not= (cells/unit->cell $) 0) (or (seg :out) []))))
+              (when (some |(get fl $) (range k2 (+ k2 cells-here)))
+                (for j (+ a (seg :start)) (+ a (seg :end)) (put em j true)))
+              (+= k2 cells-here))))
+        (+= wi k) (+= ci ce))))
+  # Spans, joining words of a passage across the spaces between them
+  (def spans @[])
+  (set s nil)
+  (for i 0 (inc n)
+    (def on (and (< i n) (in em i)))
     (cond
       (and on (nil? s)) (set s i)
       (and (not on) s
-           (not (and (< i (length em)) (= (in tcps i) 32)
+           (not (and (< i n) (= (in tcps i) 32)
                      (let [j (find-index |(not= $ 32) (slice tcps i))]
                        (and j (get em (+ i j)))))))
       (do (array/push spans [s i]) (set s nil))))
@@ -320,13 +351,14 @@
   # words, which the search weighs against a word that looks the same
   # (in a for ina).
   (def ix (if (or (= index false) (t :search-space-ok)) nil (or index (word-index-for t lex))))
-  (def read |(search/back-translate t $ :lexicon lex :limit limit :index ix
-                                    :memo (chunk-memo t lex ix)))
+  (def read (fn [br &opt loose]
+               (search/back-translate t br :lexicon lex :limit limit :index ix
+                                      :memo (chunk-memo t lex ix) :loose-blanks loose)))
   (if-let [opts (t :emphasis)
            marks (emphasis-marks opts braille)]
     # Read the braille without the emphasis indicators, then find which
     # characters the emphasised cells stand for.
-    (let [r (read (marks :braille))]
+    (let [r (read (marks :braille) true)]
       (put r :emphasis (emphasis-spans t (r :text) (marks :braille) (marks :flags)))
       r)
     (read braille)))
