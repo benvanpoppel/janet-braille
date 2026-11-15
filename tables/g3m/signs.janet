@@ -1542,7 +1542,7 @@
    [:punctuation "{" "123478"]
    [:punctuation "}" "145678"]
    [:sign "\\" "1678"]
-   [:sign "|" "4568"]
+   [:sign "|" "45678"]
    [:punctuation "_" "3678"]
    [:sign "_" "3678"]
    [:sign "^" "38"]

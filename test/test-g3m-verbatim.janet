@@ -12,7 +12,7 @@
    # ? is plain only after a letter or digit, and not before one; ⠦
    # starting a word is “
    ["“Hi?” a?b x ? y (q?) x?1" "⠦⡓⠊⠦⠴⠀⠁⢦⠃⠀⠭⠀⢦⠀⠽⠀⢆⠟⠦⡰⠀⠭⢦⢁"]
-   ["regex (?:a|b)?" "⠗⠑⠛⠑⠭⠀⢆⢦⠒⠁⢸⠃⡰⢦"]
+   ["regex (?:a|b)?" "⠗⠑⠛⠑⠭⠀⢆⢦⠒⠁⣸⠃⡰⢦"]
    ["--“there” “_You_”" "⠤⠤⠦⠞⠓⠑⠗⠑⠴⠀⠦⣤⡽⠕⠥⣤⠴"]])
 
 (var failures 0)
