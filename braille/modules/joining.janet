@@ -63,7 +63,11 @@
       (def R (get segs j))
       (when (and R (> j (inc i)))
         (def word-after (g/letter-cp? (get (ctx :cps) (R :start) 32)))
+        # A change of emphasis between them stops them joining.
+        (def em (ctx :emphasis))
         (when (and (not (excepted? L R ctx))
+                   (not (and em (not= (get em (max 0 (dec (L :end))) false)
+                                      (get em (R :start) false))))
                    (or (and (joins? L :next) word-after (may-join-next? L R ctx))
                        (joins? R :previous)))
           (for k (inc i) j (put drop (in segs k) true))))))

@@ -237,6 +237,72 @@
   (put word-indexes t @{:lex lex :generation settings-generation :index idx})
   @{:words (length (filter string? (keys words))) :entries (length idx) :path p})
 
+# ------------------------------------------------------------------
+# Emphasis read back (braille/modules/emphasis): the indicators come
+# out of the braille, and the cells they covered say which characters
+# of the reading were emphasised.
+
+(defn- emphasis-marks
+  "The braille without a table's emphasis indicators, and for each of its
+  cells whether it was emphasised; nil if there are none. An indicator
+  starting a word turns emphasis on for the word (:word) or until the
+  closing indicator (:passage); one inside a word turns it off (or, if
+  off, on)."
+  [opts braille]
+  (def word (cells/utf8-decode (cells/utf8-encode (tb/units (opts :word) :forward))))
+  (def passage (cells/utf8-decode (cells/utf8-encode (tb/units (opts :passage) :forward))))
+  (def end (cells/utf8-decode (cells/utf8-encode (tb/units (opts :passage-end) :forward))))
+  (def cps (cells/utf8-decode braille))
+  (when (some |(index-of $ word) cps)
+    (def out @[]) (def flags @[])
+    (var in-passage false) (var in-word false)
+    (var i 0) (def n (length cps))
+    (defn at? [mark] (deep= (tuple/slice cps i (min n (+ i (length mark)))) (tuple ;mark)))
+    (while (< i n)
+      (def c (in cps i))
+      (def word-start (or (= i 0) (= (in cps (dec i)) 0x2800)))
+      (cond
+        (= c 0x2800) (do (set in-word false) (array/push out c) (array/push flags false) (++ i))
+        (and word-start (at? passage)) (do (set in-passage true) (+= i (length passage)))
+        (and word-start (at? word)) (do (set in-word true) (+= i (length word)))
+        (at? end) (do (if in-passage (set in-passage false) (set in-word (not in-word)))
+                    (+= i (length end)))
+        (do (array/push out c) (array/push flags (or in-passage in-word)) (++ i))))
+    {:braille (cells/utf8-encode out) :flags flags}))
+
+(defn- emphasis-spans
+  "[start end] spans of text that the flagged cells of braille (text's
+  translation, emphasis left out) stand for. The cells are lined up
+  with text's own forward translation, blanks aside (emphasis keeps
+  words from joining, so there may be more blanks)."
+  [t text braille flags]
+  (def r (tr/run t :forward text))
+  (def em (array/new-filled (length (cells/utf8-decode text)) false))
+  # Flags of the non-blank cells, in order
+  (def bcps (cells/utf8-decode braille))
+  (def nb-flags (seq [[i c] :pairs bcps :when (not= c 0x2800)] (in flags i)))
+  (var k 0)
+  (each seg (r :segments)
+    (def out (filter |(not= (cells/unit->cell $) 0) (or (seg :out) [])))
+    (def cells-here (length out))
+    (when (some |(get nb-flags $) (range k (+ k cells-here)))
+      (for j (seg :start) (seg :end) (put em j true)))
+    (+= k cells-here))
+  # Spans, joining words of a passage across the spaces between them
+  (def tcps (cells/utf8-decode text))
+  (def spans @[])
+  (var s nil)
+  (for i 0 (inc (length em))
+    (def on (and (< i (length em)) (in em i)))
+    (cond
+      (and on (nil? s)) (set s i)
+      (and (not on) s
+           (not (and (< i (length em)) (= (in tcps i) 32)
+                     (let [j (find-index |(not= $ 32) (slice tcps i))]
+                       (and j (get em (+ i j)))))))
+      (do (array/push spans [s i]) (set s nil))))
+  spans)
+
 (defn back-search
   "Back-translate by search, verified by forward translation (see
   braille/search): for codes whose braille can't be read rule by rule.
@@ -254,16 +320,26 @@
   # words, which the search weighs against a word that looks the same
   # (in a for ina).
   (def ix (if (or (= index false) (t :search-space-ok)) nil (or index (word-index-for t lex))))
-  (search/back-translate t braille :lexicon lex :limit limit :index ix
-                         :memo (chunk-memo t lex ix)))
+  (def read |(search/back-translate t $ :lexicon lex :limit limit :index ix
+                                    :memo (chunk-memo t lex ix)))
+  (if-let [opts (t :emphasis)
+           marks (emphasis-marks opts braille)]
+    # Read the braille without the emphasis indicators, then find which
+    # characters the emphasised cells stand for.
+    (let [r (read (marks :braille))]
+      (put r :emphasis (emphasis-spans t (r :text) (marks :braille) (marks :flags)))
+      r)
+    (read braille)))
 
 (defn translate
   "Print to braille: @{:braille :cells :dots :input-pos :output-pos
   :cursor :segments}. :input-pos gives each cell's source code point,
   :output-pos each code point's first cell. modes: :no-contractions,
-  :compbrl-at-cursor, or anything your guards look for."
-  [t text &opt cursor modes]
-  (def r (tr/run t :forward text cursor modes))
+  :compbrl-at-cursor, or anything your guards look for. emphasis:
+  [start end] code-point spans of emphasised text (bold, italic or
+  underline alike), for a table with the emphasis module."
+  [t text &opt cursor modes emphasis]
+  (def r (tr/run t :forward text cursor modes emphasis))
   (def cs (map |(or (cells/cp->cell $) 0) (r :units)))
   (put r :braille (r :output))
   (put r :cells cs)
@@ -279,17 +355,17 @@
   (put r :text (r :output))
   r)
 
-(defn- translate-line [t line dir cursor modes]
+(defn- translate-line [t line dir cursor modes &opt emphasis]
   # One line: @{:output :input-pos :output-pos :in-length :out-length};
   # positions are nil when back-translation by search gives none.
-  (def [o ip op]
+  (def [o ip op em]
     (cond
       (= dir :forward)
-      (let [r (translate t line cursor modes)] [(r :braille) (r :input-pos) (r :output-pos)])
+      (let [r (translate t line cursor modes emphasis)] [(r :braille) (r :input-pos) (r :output-pos)])
       (t :back-by-search)
-      [((back-search t line) :text) nil nil]
+      (let [r (back-search t line)] [(r :text) nil nil (r :emphasis)])
       (let [r (back-translate t line cursor modes)] [(r :text) (r :input-pos) (r :output-pos)])))
-  @{:output o :input-pos ip :output-pos op
+  @{:output o :input-pos ip :output-pos op :emphasis em
     :in-length (length (cells/utf8-decode line)) :out-length (length (cells/utf8-decode o))})
 
 (defn translate-text
@@ -303,14 +379,16 @@
   table and direction, and changing a table setting empties it. :back
   true reads braille back. :cursor (a code point index in text) and
   :modes work as for translate, on the line the cursor is in (not
-  cached when there are modes).
+  cached when there are modes). :emphasis is [start end] code-point
+  spans in text, as for translate.
 
-  Returns @{:output :lines :cursor}. Each of :lines is @{:start
+  Returns @{:output :lines :cursor :emphasis}: reading back, :emphasis
+  is the [start end] spans of emphasised output. Each of :lines is @{:start
   :out-start :output :input-pos :output-pos ...}: where the line starts
   in the text and in the output (code points), and its own position
   maps. output-pos-of and input-pos-of map whole positions. Lines read
   back by search (G3M) map within themselves to their start.``
-  [t text &named cache back cursor modes]
+  [t text &named cache back cursor modes emphasis]
   (def dir (if back :back :forward))
   (def cache (or cache @{}))
   (unless (and (= (cache :table) t) (= (cache :generation) settings-generation)
@@ -330,12 +408,18 @@
     # A carriage return before the newline is kept, untranslated.
     (def cr (string/has-suffix? "\r" l))
     (def line (if cr (string/slice l 0 -2) l))
-    (def here? (and cursor (<= start cursor (+ start (length (cells/utf8-decode line))))))
+    (def len (length (cells/utf8-decode line)))
+    (def here? (and cursor (<= start cursor (+ start len))))
+    # The emphasis spans in this line, from its start
+    (def em (when (and emphasis (= dir :forward))
+              (seq [[s e] :in emphasis :when (and (< s (+ start len)) (> e start))]
+                [(- (max s start) start) (- (min e (+ start len)) start)])))
+    (def key (if (and em (not (empty? em))) (string line "\0" (string/format "%j" em)) line))
     (def r (if (and here? modes)
-             (translate-line t line dir (- cursor start) modes)
-             (do (put used line true)
-               (or (lines-cache line)
-                   (let [r (translate-line t line dir nil nil)] (put lines-cache line r) r)))))
+             (translate-line t line dir (- cursor start) modes em)
+             (do (put used key true)
+               (or (lines-cache key)
+                   (let [r (translate-line t line dir nil nil em)] (put lines-cache key r) r)))))
     (when here?
       (set cursor-out (+ out-start (if (r :output-pos) (get (r :output-pos) (- cursor start) (r :out-length)) 0))))
     (array/push lines (merge r {:start start :out-start out-start}))
@@ -346,7 +430,10 @@
     (+= start (+ (r :in-length) ends))
     (+= out-start (+ (r :out-length) ends)))
   (each k (keys lines-cache) (unless (used k) (put lines-cache k nil)))
-  @{:output (string out) :lines lines :cursor cursor-out})
+  @{:output (string out) :lines lines :cursor cursor-out
+    :emphasis (when back
+                (seq [l :in lines [s e] :in (get l :emphasis [])]
+                  [(+ (l :out-start) s) (+ (l :out-start) e)]))})
 
 (defn- line-at [lines key i]
   # The last line whose key is <= i (binary search).

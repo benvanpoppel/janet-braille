@@ -17,6 +17,7 @@
 (import ../braille/segments :as sg)
 (import ../braille/modules/joining)
 (import ../braille/modules/dot-capitals)
+(import ../braille/modules/emphasis)
 (import ../braille/words)
 (import ./g3m/signs :as signs)
 
@@ -192,6 +193,7 @@
 # G3M adds two exceptions of its own (caps-guard).
 
 (def- caps (dot-capitals/module))
+(def- emph (emphasis/module))
 
 (defn- upper? [c] (and c (g/letter-cp? c) (g/upper-cp? c)))
 
@@ -320,8 +322,10 @@
     # Match lower case, and read ’ as ' (liblouis writes both as ⠄).
     :fold (fn [c] (if (= c 0x2019) 39 (g/lower-cp c)))
     :grammar grammar
-    :guards [caps-guard ;(caps :guards)]
-    :hooks [joining/hook short-sign-hook ;(caps :hooks) silent-e-hook]
+    :guards [caps-guard ;(caps :guards) ;(emph :guards)]
+    # Emphasis (§1.4) last: its indicators go between the finished signs.
+    :hooks [joining/hook short-sign-hook ;(caps :hooks) silent-e-hook ;(emph :hooks)]
+    :emphasis (emph :emphasis)
     # Signs first: on a tie they win over the plain characters.
     # A character with no definition: liblouis's escape, '\xhhhh'.
     :undefined (fn [m]

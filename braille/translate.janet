@@ -254,7 +254,7 @@
 (defn run
   "Translate text with table t in direction dir (:forward or :back).
   Returns @{:output :units :input-pos :output-pos :segments :cursor}."
-  [t dir text &opt cursor modes]
+  [t dir text &opt cursor modes emphasis]
   (def d (t dir))
   (def orig (if (bytes? text) (cells/utf8-decode text) text))
   # Rules match folded text: print with :fold (lower case), braille with
@@ -280,7 +280,13 @@
                              (let [o (cells/utf8-encode (map (fn [a c] (if (= (g/lower-cp a) c) a c)) orig cps))]
                                (if (= (length o) (length matched)) o matched))
                              matched)
-             :modes (or modes []) :cursor cursor :word-cp? word?})
+             :modes (or modes []) :cursor cursor :word-cp? word?
+             # emphasis: [start end] code-point spans the caller marks
+             # (see braille/modules/emphasis); per code point, emphasised?
+             :emphasis (when (and emphasis (not (empty? emphasis)))
+                         (let [a (array/new-filled n false)]
+                           (each [s e] emphasis (for i (max 0 s) (min n e) (put a i true)))
+                           a))})
   (when (and cursor (index-of :compbrl-at-cursor (ctx :modes)) (> n 0))
     (put ctx :cursor-word (word-around cps (min cursor (dec n)) word?)))
   (unless (d :check) (put d :check (make-check d)))
