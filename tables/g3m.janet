@@ -316,6 +316,26 @@
             (put seg :out (array ;(b/cells/utf8-decode plain))))))
       segs)))
 
+(defn- dash-are-hook
+  "ARE written as its sign, ⠲ (also the full stop), straight after a
+  dash is spaced from it: x – are ⠰⠭⠠⠤⠀⠲, —are you ⠤⠤⠀⠲⠽, not ⠠⠤⠲.
+  Where ARE isn't contracted (x–are ⠜⠑) the dash stays joined."
+  [segs ctx]
+  (def cps (ctx :cps))
+  (var i 1)
+  (while (< i (length segs))
+    (def seg (in segs i))
+    (def L (in segs (dec i)))
+    (def last-print (last (filter |(not (index-of $ [32 9 0xA0]))
+                                  (array/slice cps (L :start) (L :end)))))
+    (when (and (= "are" (get-in seg [:rule :sign :here]))
+               (= 0x2824 (last (L :out)))
+               (index-of last-print [0x2013 0x2014]))
+      (array/insert segs i (sg/indicator (seg :start) "0" [:space]))
+      (++ i))
+    (++ i))
+  segs)
+
 (def table
   (b/table
     # Braille reads back by search (b/back-search), not rule by rule.
@@ -344,7 +364,8 @@
     :grammar grammar
     :guards [caps-guard ;(caps :guards) ;(emph :guards)]
     # Emphasis (§1.4) last: its indicators go between the finished signs.
-    :hooks [joining/hook short-sign-hook ;(caps :hooks) silent-e-hook ;(emph :hooks)]
+    :hooks [joining/hook short-sign-hook ;(caps :hooks) silent-e-hook dash-are-hook
+            ;(emph :hooks)]
     :emphasis (emph :emphasis)
     # Signs first: on a tie they win over the plain characters.
     # A character with no definition: liblouis's escape, '\xhhhh'.
