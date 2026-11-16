@@ -174,6 +174,9 @@
    # a straight quote that neither opens nor closes a quote takes dot 8
    {:here "\"" :to "23568" :when (fn [m] (not (plain-quote? m)))}
    # ” standing alone would read as WAS
+   # E then NESS after a word's E (completeness ⠉⠍⠏⠇⠑⠞⠑⠰⠎), where EN
+   # took the E N (⠢⠑⠮)
+   {:here "eness" :to "15-56-234" :at :not-start :word-ends ["" "es"]}
    {:here "”" :to "3568" :before '(+ :bot :space) :after '(+ :eot :space)}
    {:here "'ll" :to "3-123456" :at :ends}
    {:here "'re" :to "3-1235" :at :ends}
@@ -612,6 +615,8 @@
    {:here "for" :to "123456" :at :word :joins :next
     :join-except [:lower-prefix] :tags [:special]}
    {:here "forc" :to "4-123456" :after ["e" "i"] :tags [:silent-e]}
+   # FORE alone or starting a word (forecast ⠘⠿⠉⠁⠌)
+   {:here "fore" :to "45-123456" :at :word-start}
    {:here "fortun" :to "5-123456" :after ["ate" "e"] :tags [:silent-e]}
    {:here "forward" :to "124-2456-145"}
    {:here "found" :to "456-235"}
@@ -625,9 +630,8 @@
    {:here "fulness" :to "124-123-56-234" :at :not-start}
    {:here "fuls" :to "124-123-234" :at :ends}
    {:here "function" :to "124-1345"}
-   {:here "further" :to "45-123456"}
-   {:here "furthest" :to "456-123456" :at :word :joins :next
-    :join-except [:lower-prefix]}
+   # FURTHER took FURTHEST's sign (⠘⠿ is FORE now); FURTHEST has none
+   {:here "further" :to "456-123456"}
    {:here "gam" :to "1245-134" :after ["a" "e" "i"] :tags [:silent-e]}
    {:here "gave" :to "456-2356" :at :word :needs-next-word true
     :joins :next :join-except [:lower-prefix]}
@@ -1423,7 +1427,15 @@
    {:here "when" :to "4-1246" :at :word :joins :next
     :join-except [:lower-prefix]}
    {:here "where" :to "5-156" :at :word-start :joins :next
-    :join-except ["about" "after" "in" "under" "upon" :lower-prefix]}
+    :join-except ["about" "after" "as" "in" "under" "upon" :lower-prefix]}
+   # WHEREAS sequences as AS does, keeping its space before AN and a
+   # consonant (whereas an hotel); where as is two words, spaced
+   {:here "whereas" :to "5-156-1356" :at :word
+    :after '(* (some :space) (+ "an" "An" "AN") (some :space)
+               (! (* (set "hH") (+ "our" "onest" "onor" "onour" "eir" "erb")))
+               (set "bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ"))}
+   {:here "whereas" :to "5-156-1356" :at :word :joins :next
+    :join-only [:special "a" "an"] :tags [:special]}
    {:here "whether" :to "45-1246" :at :word :joins :next
     :join-except [:lower-prefix]}
    {:here "which" :to "156" :at :word :joins :next :join-only ["the"]

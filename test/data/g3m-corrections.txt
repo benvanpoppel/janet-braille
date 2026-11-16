@@ -144,3 +144,7 @@ So long as it lasts, and so long as the sun shines.	⡎⠇⠛⠵⠭⠀⠇⠌⠎�
 Each sub-heading has a sub-section.	⡡⠀⠎⠃⠤⠓⠂⠙⠬⠦⠁⠀⠎⠃⠤⠎⠉⠞⠼⠲
 # HASN'T is 236-3, a word sign that doesn't sequence, like WASN'T
 He hasn't, and it hasn't been; hasn't it?	⡈⠦⠦⠄⠂⠀⠯⠭⠀⠦⠄⠀⠸⠆⠆⠀⠦⠄⠀⠭⠦
+# WHEREAS is 5-156-1356, sequencing as AS does; where as is spaced
+Whereas it rained, where as it was dry.	⡐⠱⠵⠭⠀⠗⠁⠔⠫⠂⠀⠐⠱⠀⠵⠭⠴⠙⠗⠽⠲
+# -eness is 15-56-234; FORE is 45-123456 alone or starting a word, FURTHER 456-123456, FURTHEST spelt out
+Its completeness and closeness, forecast further, and the furthest forest.	⡭⠎⠀⠉⠍⠏⠇⠑⠞⠑⠰⠎⠀⠯⠸⠩⠰⠎⠂⠀⠘⠿⠉⠁⠌⠀⠸⠿⠂⠀⠯⠮⠋⠿⠹⠑⠌⠀⠘⠿⠌⠲
