@@ -100,10 +100,10 @@ Australia's best	⡁⠥⠌⠗⠁⠇⠠⠄⠎⠀⠃⠌
 # the escaped full stop and exclamation mark: the plain sign plus dot 8
 Wow . no	⡺⠕⠺⠀⢲⠀⠈⠝
 Wow ! no	⡺⠕⠺⠀⢖⠀⠈⠝
-# IT before -ial
-initial	⠔⠰⠠⠇
-initialisation	⠔⠰⠠⠇⠵⠠⠼
-interstitial	⠐⠔⠌⠰⠠⠇
+# IT not before -ial (v0.93; v0.92 had ⠔⠰⠠⠇, confusing to read)
+initial	⠔⠊⠞⠠⠇
+initialisation	⠔⠊⠞⠠⠇⠵⠠⠼
+interstitial	⠐⠔⠌⠊⠞⠠⠇
 # ITUD/E, a silent-e sign
 attitude	⠁⠾⠊⠞⠙
 attitudes	⠁⠾⠊⠞⠙⠎
@@ -148,3 +148,7 @@ He hasn't, and it hasn't been; hasn't it?	⡈⠦⠦⠄⠂⠀⠯⠭⠀⠦⠄⠀�
 Whereas it rained, where as it was dry.	⡐⠱⠵⠭⠀⠗⠁⠔⠫⠂⠀⠐⠱⠀⠵⠭⠴⠙⠗⠽⠲
 # -eness is 15-56-234; FORE is 45-123456 alone or starting a word, FURTHER 456-123456, FURTHEST spelt out
 Its completeness and closeness, forecast further, and the furthest forest.	⡭⠎⠀⠉⠍⠏⠇⠑⠞⠑⠰⠎⠀⠯⠸⠩⠰⠎⠂⠀⠘⠿⠉⠁⠌⠀⠸⠿⠂⠀⠯⠮⠋⠿⠹⠑⠌⠀⠘⠿⠌⠲
+# IT no longer before -ial; STH before -ete/-etic is S TH; OLIV- keeps its I; OF after a quantity word joins the next word; IATE before -ly
+The initial aesthetic, an olive tree, and one of them immediately.	⡮⠔⠊⠞⠠⠇⠀⠁⠑⠎⠹⠑⠞⠉⠂⠀⠂⠕⠇⠊⠧⠑⠀⠞⠗⠑⠑⠂⠀⠯⠐⠕⠷⠣⠀⠊⠷⠫⠠⠾⠸⠲
+# AVOID 1-1236-145; RESTROOM without RE; -MATIC 134-2345-14; VARIATION 4-1236-6-3456
+Avoid the restroom; automatically a variation.	⡁⠧⠙⠀⠮⠗⠑⠌⠗⠍⠆⠀⠡⠞⠕⠍⠞⠉⠇⠸⠀⠁⠀⠈⠧⠠⠼⠲

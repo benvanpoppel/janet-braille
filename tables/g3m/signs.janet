@@ -176,7 +176,18 @@
    # ” standing alone would read as WAS
    # E then NESS after a word's E (completeness ⠉⠍⠏⠇⠑⠞⠑⠰⠎), where EN
    # took the E N (⠢⠑⠮)
+   {:here "avoid" :to "1-1236-145"}
    {:here "eness" :to "15-56-234" :at :not-start :word-ends ["" "es"]}
+   # STH not starting a word before -ete, -etic is S then TH
+   # (aesthetic ⠁⠑⠎⠹⠑⠞⠉), not ST then H
+   # OLIV- keeps its I (olive ⠕⠇⠊⠧⠑): no IV/E sign
+   # -MATIC not starting a word (automatically ⠡⠞⠕⠍⠞⠉⠇⠸)
+   {:here "matic" :to "134-2345-14" :at :not-start}
+   {:here "oliv" :to true :at :word-start}
+   # REST then ROOM, not the RE prefix
+   {:here "restroom" :to "1235-15-34-1235-134" :at :word-start}
+   {:here "sth" :to "234-1456" :at :not-start :after ["ete" "etic"]}
+   {:here "variation" :to "4-1236-6-3456"}
    {:here "”" :to "3568" :before '(+ :bot :space) :after '(+ :eot :space)}
    {:here "'ll" :to "3-123456" :at :ends}
    {:here "'re" :to "3-1235" :at :ends}
@@ -719,6 +730,7 @@
    {:here "ialit" :to "24-46" :at :not-start :word-ends (ends "ialit 24-46")}
    {:here "ian" :to "6-1345" :at :not-start :before :consonant}
    {:here "iate" :to "6-23456" :at :ends}
+   {:here "iate" :to "6-23456" :at :not-start :word-ends ["ly"]}
    {:here "ic" :to "14" :before '(* :letter :letter (set "bdfglmptx"))
     :after after-ic}
    {:here "ic" :to "14" :at :word-end
@@ -972,7 +984,7 @@
    {:here "occur" :to "456-12356"}
    {:here "occurr" :to "456-12356" :at :not-end}
    {:here "of" :to "12356" :at :word :previous-word words-before-of
-    :joins :both :join-only [:special]}
+    :joins :both :join-except [:lower-prefix]}
    {:here "of" :to "12356" :at :word :joins :next
     :join-except [:lower-prefix] :tags [:special]}
    {:here "of" :to "12356" :at :not-start :before :consonanty}
