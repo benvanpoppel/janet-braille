@@ -168,9 +168,8 @@
 
 (def signs
   [{:here " – " :to "6-36" :at :inside}
-   {:here "!" :to "2358" :at :not-end}
-   {:here "!" :to "2358" :before :space :after :space}
-   {:here "!" :to "2358" :before '(range "09") :after '(range "09")}
+   # ! and ? are plain only ending a word (word! word)!); elsewhere dot 8
+   {:here "!" :to "2358" :when (complement word-final-mark?)}
    # a straight quote that neither opens nor closes a quote takes dot 8
    {:here "\"" :to "23568" :when (fn [m] (not (plain-quote? m)))}
    # ” standing alone would read as WAS
@@ -185,6 +184,8 @@
    {:here "." :to "2568" :before :space :after :space}
    {:here "." :to "2568" :before '(range "09") :after '(range "09")}
    {:here "." :to "2568" :when starts-text?}
+   # three full stops, or the ellipsis character, are an ellipsis
+   {:here "..." :to "3-3-3"}
    {:here "/" :to "5-2" :at :inside}
    {:here ":" :to "258" :at :not-end}
    {:here ":" :to "258" :before '(range "09") :after '(range "09")}
@@ -193,8 +194,7 @@
    # > not after a letter or digit takes the dot-6 escape: ⡢ there is a
    # capital EN or ENOUGH
    {:here ">" :to "6-267" :before '(+ :bot (* (! (+ :letter (range "09"))) :char))}
-   {:here "?" :to "2368" :at :not-end}
-   {:here "?" :to "2368" :before :space}
+   {:here "?" :to "2368" :when (complement word-final-mark?)}
    {:here "a" :to "1" :at :word :joins :next :join-only ["the"]}
    {:here "a" :to "1"}
    {:here "abilities" :to "45-2345-234"}
@@ -1481,7 +1481,8 @@
    {:here "zz" :to true :at :ends}
    {:here "—" :to "36-36" :before '(some :space)
     :after '(some :space)}
-   {:here "’s" :to "3-234" :at :ends}])
+   {:here "’s" :to "3-234" :at :ends}
+   {:here "…" :to "3-3-3"}])
 
 # ------------------------------------------------------------------
 # Characters: [kind character dots]. The first for a character wins.

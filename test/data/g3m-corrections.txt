@@ -123,3 +123,9 @@ x ” y	⠰⠭⠀⢴⠀⠰⠽
 He said "Hello." and "yes"!	⡈⠦⠎⠙⠀⠶⡓⠑⠿⠕⠲⠶⠀⠯⠀⠶⠽⠱⠶⠖
 # Janet only: a quote after a symbol takes dot 8 (liblouis can't see the symbol)
 a \"b\" c	⠁⠀⣡⢶⠰⠃⣡⢶⠀⠰⠉
+# ! and ? are plain only ending a word, or after closing brackets or quotes that follow one; elsewhere dot 8
+Stop! Who goes there?	⡌⠏⠖⠀⡈⠱⠛⠎⠀⠐⠮⠦
+It was (really!) a ? and a ! alone.	⡭⠀⠴⠀⢆⠗⠇⠸⠖⡰⠀⠁⠀⢦⠀⠯⠁⠀⢖⠀⠁⠕⠲
+The sign (!) and 3!4, then a!b.	⡮⠎⠛⠀⢆⢖⡰⠀⠯⠀⢉⢖⢙⠂⠀⠈⠮⠁⢖⠰⠃⠲
+# Three full stops, or the ellipsis character, are 3-3-3
+Really?! Wait... then … end.	⡗⠇⠸⠦⢖⠀⡺⠞⠄⠄⠄⠀⠈⠮⠀⠄⠄⠄⠀⠢⠙⠲

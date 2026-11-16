@@ -43,6 +43,19 @@
 (defn- closing-mark? [c]
   (or (index-of c [41 93 125 34 46 44 59 58 33 63 0x201D 0x2019 0x2026])))
 
+(defn word-final-mark?
+  "Does a ? or ! end a word: straight after a letter or digit, or after
+  closing brackets, braces, parentheses or quotation marks that follow
+  one (word)! \"yes\"!), with no letter or digit next? Anywhere else it
+  takes dot 8 (a!b, ?word, word )?, a ? b, (?), 3!4)."
+  [m]
+  (def cps (get-in m [:ctx :cps]))
+  (defn word-cp? [c] (and c (or (g/letter-cp? c) (<= 48 c 57))))
+  (var i (dec (m :start)))
+  (while (and (>= i 0) (index-of (get cps i) [41 93 125 34 39 0x201D 0x2019])) (-- i))
+  (and (>= i 0) (word-cp? (get cps i))
+       (not (word-cp? (get cps (m :end))))))
+
 (defn plain-quote?
   "Is a straight double quote an ordinary opening or closing one? It
   opens after a space or a dash (or the start), with something other
