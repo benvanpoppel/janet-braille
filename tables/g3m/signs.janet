@@ -263,6 +263,16 @@
    {:here "." :to "2568" :when starts-text?}
    # three full stops, or the ellipsis character, are an ellipsis
    {:here "..." :to "3-3-3"}
+   # exactly three full stops spaced apart, as some print writes it: not
+   # in a longer run (. . . .)
+   {:here ". . ." :to "3-3-3"
+    :when (fn [m]
+            (def cps ((m :ctx) :cps))
+            (def a (m :start)) (def z (m :end))
+            (not (or (= 46 (get cps (dec a)))
+                     (and (= 32 (get cps (dec a))) (= 46 (get cps (- a 2))))
+                     (= 46 (get cps z))
+                     (and (= 32 (get cps z)) (= 46 (get cps (inc z)))))))}
    {:here "/" :to "5-2" :at :inside}
    {:here ":" :to "258" :at :not-end}
    {:here ":" :to "258" :before '(range "09") :after '(range "09")}
