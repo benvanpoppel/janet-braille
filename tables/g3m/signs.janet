@@ -672,6 +672,8 @@
    {:here "happen" :to "4-26"}
    {:here "has" :to "236" :between-words true :joins :both}
    {:here "has" :to "236" :at :spaced}
+   # like WASN'T: a word sign of its own, not sequencing
+   {:here "hasn't" :to "236-3" :at :word}
    {:here "have" :to "125" :at :word :joins :next :join-only ["the"]}
    {:here "having" :to "4-125" :at :word :joins :next
     :join-except [:lower-prefix]}
@@ -1261,6 +1263,8 @@
    {:here "struct" :to "34-1235-14-2345"}
    {:here "stuff" :to "34-124"}
    {:here "sub" :to "234-12" :at :not-end}
+   # and before a hyphen (sub-heading), though that ends a word
+   {:here "sub" :to "234-12" :at :word-start :after '(* "-" :letter)}
    {:here "subject" :to "126-245"}
    {:here "such" :to "234-16" :at :word}
    {:here "such as" :to "234-16-1356" :at :word :joins :next
