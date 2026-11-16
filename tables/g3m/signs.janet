@@ -189,7 +189,7 @@
    "expect" "fac" "fact" "failure" "family" "father" "favor" "fear"
    "feel" "felt" "few" "figur" "find" "firm" "first" "five" "follow"
    "forc" "fore" "fortun" "forward" "found" "frequent" "friend" "fuck"
-   "function" "further" "gam" "general" "get" "giv" "goes" "good"
+   "function" "further" "gam" "general" "get" "gett" "giv" "goes" "good"
    "gotten" "govern" "gram" "great" "group" "half" "happen" "hear" "help"
    "herself" "himself" "hold" "hom" "hop" "hour" "human" "idea"
    "identity" "importanc" "important" "indeed" "individual" "inquir"
@@ -688,7 +688,9 @@
     :join-except [:lower-prefix] :tags [:special]}
    {:here "forc" :to "4-123456" :after ["e" "i"] :tags [:silent-e]}
    # FORE alone or starting a word (forecast ⠘⠿⠉⠁⠌)
-   {:here "fore" :to "45-123456" :at :word-start}
+   # not in forest, foreign, forensic, forever (forestall, forestay are FORE)
+   {:here "fore" :to "45-123456" :at :word-start :not-after ["st" "ign" "nsic" "ver"]}
+   {:here "fore" :to "45-123456" :at :word-start :after ["stall" "stay" "stag"]}
    {:here "fortun" :to "5-123456" :after ["ate" "e"] :tags [:silent-e]}
    {:here "forward" :to "124-2456-145"}
    {:here "found" :to "456-235"}
@@ -749,7 +751,7 @@
    {:here "has" :to "236" :between-words true :joins :both}
    {:here "has" :to "236" :at :spaced}
    # like WASN'T: a word sign of its own, not sequencing
-   {:here "hasn't" :to "236-3" :at :word}
+   {:here "hasn't" :to "236-3" :at :word :no-join-before true}
    {:here "have" :to "125" :at :word :joins :next :join-only ["the"]}
    {:here "having" :to "4-125" :at :word :joins :next
     :join-except [:lower-prefix]}
@@ -1483,7 +1485,7 @@
    {:here "was" :to "356" :at :spaced :joins :next :join-only ["the"]}
    {:here "was not" :to "356-1345" :at :word :joins :both
     :join-only ["the"]}
-   {:here "wasn't" :to "356-3" :at :word}
+   {:here "wasn't" :to "356-3" :at :word :no-join-before true}
    {:here "watch" :to "2456-16"}
    {:here "we" :to "12456" :at :word :joins :next :join-only ["the"]}
    {:here "weak" :to "45-12456"}

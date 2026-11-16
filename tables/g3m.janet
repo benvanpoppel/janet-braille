@@ -109,6 +109,16 @@
   the command's -s accented-letters=ueb.``
   "escape")
 
+(var dash-are
+  ``How ARE is written straight after a dash (– or —). "joined" (the
+  default): joined to the dash, as its sign where it sequences with the
+  next word (—are you ⠤⠤⠲⠽), otherwise written out, ⠜⠑ (x – are.
+  ⠰⠭⠠⠤⠜⠑⠲), since ⠲ alone after a dash reads as a full stop. "spaced":
+  its sign, spaced from the dash (x – are you ⠰⠭⠠⠤⠀⠲⠽). Set it with
+  (b/set-table-setting path "dash-are" "spaced"), or the command's
+  -s dash-are=spaced.``
+  "joined")
+
 (defn- prefix-cell? [d] (index-of d ["4" "45" "5" "456"]))
 
 (defn- sequencing-two-cell?
@@ -164,14 +174,22 @@
 
 (def quote-rules
   "’ between letters is the apostrophe (the fold reads it as '); anywhere
-  else it is the closing single quote ⣠ (§2)."
+  else it is the closing single quote ⣠ (§2). A free-standing “ is ⠠⠦."
   [{:here "'" :to "678" :tags [:symbol] :priority 1
     :when (fn [m]
             (def ctx (m :ctx))
             (def cps (ctx :cps))
             (and (= (get-in ctx [:orig-cps (m :start)]) 0x2019)
                  (not (and (g/letter-cp? (get cps (dec (m :start)) 32))
-                           (g/letter-cp? (get cps (m :end) 32))))))}])
+                           (g/letter-cp? (get cps (m :end) 32))))))}
+   # “ standing free, with blanks (or a line's start or end) on both
+   # sides, is ⠠⠦: ⠦ alone would read as a word.
+   {:here "“" :to "6-236" :tags [:punctuation] :priority 1
+    :when (fn [m]
+            (def cps ((m :ctx) :cps))
+            (defn blank? [c] (or (nil? c) (index-of c [32 9 10 13 0xA0])))
+            (and (blank? (get cps (dec (m :start))))
+                 (blank? (get cps (m :end)))))}])
 
 (defn- consonant-cluster?
   "Two or more letters and no vowel (y counts as one): Mr, gh, bg, hmm.
@@ -343,17 +361,16 @@
                    (or (nil? (sn :at)) (able-position (sn :at)))
                    # not a sign that writes the stem out (an exception)
                    (not= (sn :to) (plain-dots (sn :here)))
-                   # nor one placed after particular letters (nuclear,
-                   # deactivate, hereafter, forget): special cases
-                   (all |(nil? (sn $)) [:before :not-after :word-ends :next-word]))
+                   # nor one with conditions after it of its own
+                   (all |(nil? (sn $)) [:not-after :word-ends :next-word]))
         v :in ["a" "i"]]
     (def where
       (cond
         (sn :at) {:at (able-position (sn :at))}
-        (sn :word-starts) {}
+        (or (sn :word-starts) (sn :before)) {}
         {:word-starts able-prefixes}))
     (def r (sign-rule (merge (table/to-struct
-                        (tabseq [k :in [:not-before :word-starts :previous-word :when]
+                        (tabseq [k :in [:before :not-before :word-starts :previous-word :when]
                                  :when (sn k)] k (sn k)))
                       {:here (string (sn :here) v) :to (sn :to)
                        :after '(* "b" (+ "le" "ly" "ilit"))
@@ -364,22 +381,29 @@
     (put r :print (string (sn :here) "a"))))
 
 (defn- dash-are-hook
-  "ARE written as its sign, ⠲ (also the full stop), straight after a
-  dash is spaced from it: x – are ⠰⠭⠠⠤⠀⠲, —are you ⠤⠤⠀⠲⠽, not ⠠⠤⠲.
-  Where ARE isn't contracted (x–are ⠜⠑) the dash stays joined."
+  "ARE written as its sign, ⠲ (also the full stop), straight after a dash:
+  see the setting dash-are. Where ARE isn't contracted (x–are ⠜⠑) the
+  dash stays joined either way."
   [segs ctx]
   (def cps (ctx :cps))
   (var i 1)
   (while (< i (length segs))
     (def seg (in segs i))
     (def L (in segs (dec i)))
+    (def R (get segs (inc i)))
     (def last-print (last (filter |(not (index-of $ [32 9 0xA0]))
                                   (array/slice cps (L :start) (L :end)))))
     (when (and (= "are" (get-in seg [:rule :sign :here]))
                (= 0x2824 (last (L :out)))
                (index-of last-print [0x2013 0x2014]))
-      (array/insert segs i (sg/indicator (seg :start) "0" [:space]))
-      (++ i))
+      (if (= dash-are "spaced")
+        (do (array/insert segs i (sg/indicator (seg :start) "0" [:space]))
+            (++ i))
+        # Joined: the sign where the next word follows with no blank
+        # (they sequence), otherwise ⠜⠑.
+        (unless (and R (not= [0x2800] (tuple ;(R :out)))
+                     (g/letter-cp? (get cps (R :start) 32)))
+          (put segs i (merge seg {:out @[0x281C 0x2811]})))))
     (++ i))
   segs)
 

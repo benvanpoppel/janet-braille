@@ -8,6 +8,8 @@
 #          :both          both
 #   :join-only [...]      it joins only these next words (strings) or
 #                         signs with these tags (keywords)
+#   :no-join-before true  nothing joins it to the word before, though
+#                         that word joins whatever follows (HASN'T)
 #   :join-except [...]    it never joins these next words or tagged
 #                         signs, even when the next sign joins backwards
 #
@@ -39,7 +41,8 @@
            (not (g/letter-cp? (get cps (+ i (length ws)) 32)))))))
 
 (defn- excepted? [L R ctx]
-  (some |(names? $ R ctx) (get-in L [:rule :join-except] [])))
+  (or (get-in R [:rule :no-join-before])
+   (some |(names? $ R ctx) (get-in L [:rule :join-except] []))))
 
 (defn- may-join-next? [L R ctx]
   (def only (get-in L [:rule :join-only]))

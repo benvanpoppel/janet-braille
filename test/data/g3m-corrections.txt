@@ -133,7 +133,7 @@ Really?! Wait... then … end.	⡗⠇⠸⠦⠖⠀⡺⠞⠄⠄⠄⠀⠈⠮⠀⠄�
 Really?! You did?	⡗⠇⠸⠦⠖⠀⡽⠀⠙⠙⠦
 What (again!)? Yes!.. No.	⡫⠀⢆⠁⠛⠖⡰⠦⠀⡽⠱⠖⠲⠲⠀⡈⠝⠲
 # ARE written as its sign (⠲, also the full stop) straight after a dash is spaced from it
-They – are they? —are you sure? x–are and x – area	⡈⠣⠠⠤⠀⠲⠈⠣⠦⠀⠤⠤⠀⠲⠽⠀⠎⠗⠦⠀⠰⠭⠠⠤⠜⠑⠀⠯⠰⠭⠠⠤⠜⠑⠁
+They – are they? —are you sure? x–are and x – area	⡈⠣⠠⠤⠲⠈⠣⠦⠀⠤⠤⠲⠽⠀⠎⠗⠦⠀⠰⠭⠠⠤⠜⠑⠀⠯⠰⠭⠠⠤⠜⠑⠁
 # 'll is 3-123456 (LL), as 've is 3-1236
 We'll see what they'll say, and you've seen it.	⡻⠄⠿⠀⠎⠑⠑⠀⠫⠀⠈⠣⠄⠿⠀⠎⠁⠽⠂⠀⠯⠽⠄⠧⠀⠎⠑⠢⠀⠭⠲
 # AL after ATUR/E, as after URE: natural ⠝⠠⠗⠇
@@ -143,11 +143,11 @@ So long as it lasts, and so long as the sun shines.	⡎⠇⠛⠵⠭⠀⠇⠌⠎�
 # SUB contracts before a hyphen and a word
 Each sub-heading has a sub-section.	⡡⠀⠎⠃⠤⠓⠂⠙⠬⠦⠁⠀⠎⠃⠤⠎⠉⠞⠼⠲
 # HASN'T is 236-3, a word sign that doesn't sequence, like WASN'T
-He hasn't, and it hasn't been; hasn't it?	⡈⠦⠦⠄⠂⠀⠯⠭⠀⠦⠄⠀⠸⠆⠆⠀⠦⠄⠀⠭⠦
+He hasn't, and it hasn't been; hasn't it?	⡈⠦⠀⠦⠄⠂⠀⠯⠭⠀⠦⠄⠀⠸⠆⠆⠀⠦⠄⠀⠭⠦
 # WHEREAS is 5-156-1356, sequencing as AS does; where as is spaced
 Whereas it rained, where as it was dry.	⡐⠱⠵⠭⠀⠗⠁⠔⠫⠂⠀⠐⠱⠀⠵⠭⠴⠙⠗⠽⠲
 # -eness is 15-56-234; FORE is 45-123456 alone or starting a word, FURTHER 456-123456, FURTHEST spelt out
-Its completeness and closeness, forecast further, and the furthest forest.	⡭⠎⠀⠉⠍⠏⠇⠑⠞⠑⠰⠎⠀⠯⠸⠩⠰⠎⠂⠀⠘⠿⠉⠁⠌⠀⠸⠿⠂⠀⠯⠮⠋⠿⠹⠑⠌⠀⠘⠿⠌⠲
+Its completeness and closeness, forecast further, and the furthest forest.	⡭⠎⠀⠉⠍⠏⠇⠑⠞⠑⠰⠎⠀⠯⠸⠩⠰⠎⠂⠀⠘⠿⠉⠁⠌⠀⠸⠿⠂⠀⠯⠮⠋⠿⠹⠑⠌⠀⠋⠪⠑⠌⠲
 # IT no longer before -ial; STH before -ete/-etic is S TH; OLIV- keeps its I; OF after a quantity word joins the next word; IATE before -ly
 The initial aesthetic, an olive tree, and one of them immediately.	⡮⠔⠊⠞⠠⠇⠀⠁⠑⠎⠹⠑⠞⠉⠂⠀⠂⠕⠇⠊⠧⠑⠀⠞⠗⠑⠑⠂⠀⠯⠐⠕⠷⠣⠀⠊⠷⠫⠠⠾⠸⠲
 # AVOID 1-1236-145; RESTROOM without RE; -MATIC 134-2345-14; VARIATION 4-1236-6-3456
@@ -156,3 +156,11 @@ Avoid the restroom; automatically a variation.	⡁⠧⠙⠀⠮⠗⠑⠌⠗⠍⠆
 It was unavoidable, entirely consistent; what is to be is to be.	⡭⠴⠬⠁⠧⠙⠘⠂⠀⠐⠢⠸⠀⠒⠎⠌⠢⠞⠆⠀⠫⠒⠖⠆⠒⠖⠃⠑⠲
 # A short form drops the a or i of -able, -ably, -ability, -abilities (or -ible ...)
 Definable, dependably, achievability; an unavoidable, readable, considerable task.	⡙⠋⠘⠂⠀⠙⠏⠃⠸⠂⠀⠁⠡⠧⠘⠞⠆⠀⠂⠬⠁⠧⠙⠘⠂⠀⠗⠙⠘⠂⠀⠘⠒⠘⠀⠞⠁⠎⠅⠲
+# HE and the rest keep their space before HASN'T and WASN'T
+He hasn't; she wasn't.	⡈⠦⠀⠦⠄⠆⠀⠈⠩⠀⠴⠄⠲
+# FORE isn't in forest, foreign, forensic, forever; it is in forestall
+The forest, foreign, forensic, forever; forestall, forehead.	⡮⠋⠪⠑⠌⠂⠀⠋⠪⠑⠊⠛⠝⠂⠀⠋⠪⠢⠎⠊⠉⠂⠀⠋⠪⠐⠑⠆⠀⠘⠿⠌⠁⠿⠂⠀⠘⠿⠓⠂⠙⠲
+# A free-standing “ is 6-236
+He said “ and left.	⡈⠦⠎⠙⠀⠠⠦⠀⠯⠸⠧⠲
+# GET(T) after FOR drops -able's a too
+Gettable, forgettable, unforgettable.	⡛⠞⠘⠂⠀⠋⠪⠛⠞⠘⠂⠀⠬⠋⠪⠛⠞⠘⠲

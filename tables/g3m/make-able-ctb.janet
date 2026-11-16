@@ -28,6 +28,7 @@
 
 (defn- pre-pattern [sn]
   (cond
+    (sn :before) (string/join (map either-case (sn :before)) "|")
     (sn :word-starts) (prefixes (sn :word-starts))
     (= (sn :at) :word-start) "^|!%a"
     (= (sn :at) :not-start) "%a"
