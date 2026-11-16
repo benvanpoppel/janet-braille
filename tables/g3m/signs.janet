@@ -1221,7 +1221,9 @@
    {:here "slept" :to "234-123-1234-2345"}
    {:here "slov" :to true :after ["ak" "en"]}
    {:here "so" :to "234" :at :word :joins :next :join-only ["the"]}
-   {:here "so long as" :to "234-123-1245-1356" :at :word}
+   # sequences as the other phrases ending in AS do (such as, as long as)
+   {:here "so long as" :to "234-123-1245-1356" :at :word :joins :next
+    :join-only [:special]}
    {:here "social" :to "234-14"}
    {:here "some" :to "5-234" :at :word :joins :next
     :join-except [:lower-prefix]}
