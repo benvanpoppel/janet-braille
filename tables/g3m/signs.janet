@@ -103,7 +103,8 @@
   ["isa" "ise" "isi" "ism" "ist" "iza" "ize" "izi" "ly"])
 
 (def before-al
-  ["b" "c" "d" "g" "m" "n" "p" "t" "v" "x"])
+  # and after ATUR/E (natural ⠝⠠⠗⠇), as after URE (cultural ⠉⠥⠇⠞⠗⠇)
+  ["b" "c" "d" "g" "m" "n" "p" "t" "v" "x" "atur"])
 
 (def before-ifi
   # the letter before -ify; clar for clarify, the one r that takes it
@@ -174,6 +175,7 @@
    {:here "\"" :to "23568" :when (fn [m] (not (plain-quote? m)))}
    # ” standing alone would read as WAS
    {:here "”" :to "3568" :before '(+ :bot :space) :after '(+ :eot :space)}
+   {:here "'ll" :to "3-123456" :at :ends}
    {:here "'re" :to "3-1235" :at :ends}
    {:here "'s" :to "3-234" :at :ends}
    {:here "'ve" :to "3-1236" :at :ends}

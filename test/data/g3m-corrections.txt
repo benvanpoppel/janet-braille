@@ -42,7 +42,7 @@ the bg is	⠮⠰⠃⠛⠀⠊⠎
 nth	⠰⠝⠞⠓
 Mr's hat	⠰⡍⠗⠄⠎⠀⠓⠁⠞
 bb's	⠰⠃⠃⠄⠎
-they'll	⠈⠣⠄⠇⠇
+they'll	⠈⠣⠄⠿
 q	⠰⠠⠟
 AG	⡁⡛
 # Typos in two signs
@@ -134,3 +134,7 @@ Really?! You did?	⡗⠇⠸⠦⠖⠀⡽⠀⠙⠙⠦
 What (again!)? Yes!.. No.	⡫⠀⢆⠁⠛⠖⡰⠦⠀⡽⠱⠖⠲⠲⠀⡈⠝⠲
 # ARE written as its sign (⠲, also the full stop) straight after a dash is spaced from it
 They – are they? —are you sure? x–are and x – area	⡈⠣⠠⠤⠀⠲⠈⠣⠦⠀⠤⠤⠀⠲⠽⠀⠎⠗⠦⠀⠰⠭⠠⠤⠜⠑⠀⠯⠰⠭⠠⠤⠜⠑⠁
+# 'll is 3-123456 (LL), as 've is 3-1236
+We'll see what they'll say, and you've seen it.	⡻⠄⠿⠀⠎⠑⠑⠀⠫⠀⠈⠣⠄⠿⠀⠎⠁⠽⠂⠀⠯⠽⠄⠧⠀⠎⠑⠢⠀⠭⠲
+# AL after ATUR/E, as after URE: natural ⠝⠠⠗⠇
+It is natural, naturally, and unnatural; a supernatural nature.	⡭⠒⠝⠠⠗⠇⠂⠀⠝⠠⠗⠇⠸⠂⠀⠯⠬⠝⠠⠗⠇⠆⠀⠁⠀⠎⠥⠏⠻⠝⠠⠗⠇⠀⠝⠠⠗⠲
