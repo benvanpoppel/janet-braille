@@ -316,6 +316,53 @@
             (put seg :out (array ;(b/cells/utf8-decode plain))))))
       segs)))
 
+(def- able-position
+  "Where a short form's -able rule may start, from where the short form
+  may: nil where it can't be followed by more of the word."
+  {:word :word-start :word-start :word-start :begins :word-start
+   :not-start :not-start :inside :not-start})
+
+(def- able-prefixes
+  "What may come before a short form that may start anywhere, for its
+  -able rule: nothing, or a common prefix."
+  ["" "dis" "il" "im" "in" "ir" "mis" "non" "over" "pre" "re" "un" "under"])
+
+(def able-rules
+  ``A short form before -able, -ably, -ability, -abilities, or the same
+  with i, drops that a or i (dependable ⠙⠏⠘, dependably ⠙⠏⠃⠸,
+  definable ⠙⠋⠘): for each short form's sign (signs/able-stems), the
+  stem with its a or i, written as the sign, before b and le, ly or
+  ilit. A short form's signs count, with what may come before them, but
+  not one that writes the stem out letter by letter (an exception, as
+  READ before d, j, m ...); a sign that may start anywhere must start the
+  word or follow one of able-prefixes (unavoidable), so that a stem
+  inside another word (rang in frangible) isn't taken for it.``
+  (seq [sn :in signs/signs
+        :when (and (string? (sn :to)) (string/find "-" (sn :to))
+                   (index-of (sn :here) signs/able-stems)
+                   (or (nil? (sn :at)) (able-position (sn :at)))
+                   # not a sign that writes the stem out (an exception)
+                   (not= (sn :to) (plain-dots (sn :here)))
+                   # nor one placed after particular letters (nuclear,
+                   # deactivate, hereafter, forget): special cases
+                   (all |(nil? (sn $)) [:before :not-after :word-ends :next-word]))
+        v :in ["a" "i"]]
+    (def where
+      (cond
+        (sn :at) {:at (able-position (sn :at))}
+        (sn :word-starts) {}
+        {:word-starts able-prefixes}))
+    (def r (sign-rule (merge (table/to-struct
+                        (tabseq [k :in [:not-before :word-starts :previous-word :when]
+                                 :when (sn k)] k (sn k)))
+                      {:here (string (sn :here) v) :to (sn :to)
+                       :after '(* "b" (+ "le" "ly" "ilit"))
+                       :tags [:able-stem]}
+                      where)))
+    # Back-translation by search reads both as -able, the commoner after
+    # these, as it did before: the -ible form offers it nothing new.
+    (put r :print (string (sn :here) "a"))))
+
 (defn- dash-are-hook
   "ARE written as its sign, ⠲ (also the full stop), straight after a
   dash is spaced from it: x – are ⠰⠭⠠⠤⠀⠲, —are you ⠤⠤⠀⠲⠽, not ⠠⠤⠲.
@@ -373,6 +420,7 @@
                  (def hex (string/format "'\\x%04x'" (first (b/cells/utf8-decode (m :match)))))
                  (string/join (map |(let [c (string/from-bytes $)] (or (letters c) (digits c) (symbols c) "0")) hex) "-"))
     :rules [;(map sign-rule signs/signs)
+            ;able-rules
             # EAR always ⠑⠜ when ear-as-ea is false
             {:here "ear" :to "15-345" :when (fn [_] (not ear-as-ea))}
             ;letsign-rules

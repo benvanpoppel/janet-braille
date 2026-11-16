@@ -15,7 +15,9 @@
 (check "back" (run "⠠⠮⠀⠉⠁⠞⠲\n" "-b") [0 "The cat.\n" ""])
 (check "g3m" (run "she is a dog\n" "-t" "g3m") [0 "⠈⠩⠒⠁⠀⠙⠕⠛\n" ""])
 (check "g3m back" (run "⠈⠩⠒⠁⠀⠙⠕⠛\n" "--table" "g3m" "--back") [0 "she is a dog\n" ""])
-(check "g3m back, own words" (run "⠸⠇⠘\n" "-t" "g3m" "-b" "-w" "test/data/words-20k.txt") [0 "lovable\n" ""])
+# A word in the list given: a short form drops -able's a or -ible's i
+# alike, so a word not in it (lovable, lovible: ⠸⠇⠘) could read either way.
+(check "g3m back, own words" (run "⠙⠏⠘\n" "-t" "g3m" "-b" "-w" "test/data/words-20k.txt") [0 "dependable\n" ""])
 (check "g3m back, no words" (run "⠸⠇⠘\n" "-t" "g3m" "-b" "-w" "none") [0 "loveble\n" ""])
 (def dir (or (os/getenv "TMPDIR") "/tmp"))
 (def in-file (string dir "/braille-cli-in.txt"))

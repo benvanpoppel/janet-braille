@@ -466,6 +466,9 @@ at about 80 ms a line.
   misread (google⢲com, 5⢒15, a straight quote that doesn't open or
   close a quote ⢶, ./ ⢲⣌). Read back rule by rule.
 - `tables/g3m-flat.janet`: G3M without sequencing (experimental).
+- `tables/g3m/make-able-ctb.janet`: writes en-g3m.ctb's rules for short
+  forms before -able/-ible (they drop that a or i) from the G3M table's
+  own `able-rules`, so the two tables agree.
 
 ### Others
 

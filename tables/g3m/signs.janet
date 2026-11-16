@@ -164,6 +164,66 @@
 (def words-before-of
   ["couple" "each" "enough" "few" "much" "one" "out"])
 
+
+# Short forms: the words of the manual's compoundable two-cell word
+# signs and multi-cell abbreviations. Before -able, -ably, -ability,
+# -abilities, or the same with i, a short form drops that a or i
+# (dependable ⠙⠏⠘, definable ⠙⠋⠘, achievability ⠁⠡⠧⠘⠞): see
+# able-rules in g3m.janet.
+(def able-stems
+  ["ability" "above" "absolut" "accord" "achiev" "acquir" "acquisition"
+   "across" "act" "after" "again" "agree" "allow" "almost" "alone"
+   "already" "although" "altogether" "always" "answer" "appear" "appoint"
+   "approach" "approv" "ask" "attribut" "avoid" "away" "back" "bear"
+   "became" "because" "becom" "before" "begin" "behav" "behind" "belief"
+   "believ" "belong" "below" "beneath" "beside" "best" "better" "between"
+   "beyond" "blind" "body" "book" "both" "braill" "break" "brief" "bring"
+   "broken" "cannot" "caus" "certain" "chang" "character" "charg" "check"
+   "chief" "child" "choice" "choos" "chose" "chosen" "circumstanc" "clar"
+   "clear" "clos" "comes" "coming" "conceiv" "concern" "consider"
+   "consist" "continu" "control" "copy" "could" "coupl" "cours" "day"
+   "deceipt" "deceiv" "decept" "decid" "defin" "depend" "design" "detail"
+   "determin" "develop" "did" "differenc" "different" "difficult"
+   "direct" "does" "down" "either" "enquir" "enter" "environment" "equal"
+   "ever" "everyone" "everywhere" "exact" "example" "except" "exist"
+   "expect" "fac" "fact" "failure" "family" "father" "favor" "fear"
+   "feel" "felt" "few" "figur" "find" "firm" "first" "five" "follow"
+   "forc" "fore" "fortun" "forward" "found" "frequent" "friend" "fuck"
+   "function" "further" "gam" "general" "get" "giv" "goes" "good"
+   "gotten" "govern" "gram" "great" "group" "half" "happen" "hear" "help"
+   "herself" "himself" "hold" "hom" "hop" "hour" "human" "idea"
+   "identity" "importanc" "important" "indeed" "individual" "inquir"
+   "inquisition" "inquisitiv" "interest" "into" "issu" "its" "itself"
+   "join" "judg" "justic" "keep" "kind" "knowledg" "known" "language"
+   "larg" "last" "learn" "leav" "left" "length" "less" "let" "letter"
+   "level" "likewise" "littl" "liv" "long" "look" "lov" "made" "mak"
+   "manag" "material" "maybe" "mean" "meet" "member" "memory" "messag"
+   "method" "middl" "mind" "month" "moreover" "mother" "mov" "much"
+   "multitud" "must" "myself" "nam" "near" "necessary" "necessit" "need"
+   "new" "next" "nic" "nobody" "non" "norm" "not" "nowhere" "object"
+   "occur" "off" "offer" "offic" "one" "order" "ordinari" "ordinary"
+   "organ" "origin" "ought" "ourselves" "over" "paid" "part" "particular"
+   "past" "peopl" "perceiv" "perhaps" "person" "piec" "plac" "point"
+   "practica" "practice" "practis" "present" "press" "prevent" "prior"
+   "procedur" "proceed" "prov" "provid" "purpos" "quality" "query"
+   "quest" "question" "quick" "rang" "reach" "read" "ready" "real"
+   "reason" "receipt" "receiv" "recent" "recept" "record" "refer"
+   "regard" "report" "requir" "requisite" "requisition" "respond"
+   "revision" "right" "room" "rul" "said" "satisfy" "search" "second"
+   "seem" "sequel" "sequenc" "servic" "sex" "shalt" "shar" "short"
+   "should" "sight" "sign" "singl" "singularit" "siz" "sleep" "slept"
+   "social" "somebody" "somehow" "someone" "sometimes" "somewhat"
+   "somewhere" "soon" "sourc" "speak" "spec" "special" "spoke" "stood"
+   "stop" "straight" "strang" "strength" "strong" "stuff" "subject"
+   "such" "sudden" "suggest" "system" "tak" "taken" "talk" "tell" "text"
+   "themselves" "therefore" "think" "third" "thus" "thyself" "tim"
+   "today" "together" "told" "tomorrow" "tonight" "took" "toward" "true"
+   "typ" "under" "usual" "valu" "vary" "view" "vocal" "voic" "wait"
+   "walk" "want" "watch" "weak" "wear" "week" "well" "whatever"
+   "whatsoever" "whil" "whom" "woman" "women" "word" "work" "world"
+   "worse" "worst" "worth" "would" "writ" "written" "wrong" "year"
+   "yesterday" "young" "yourself"])
+
 # ------------------------------------------------------------------
 # The signs, alphabetically by print
 
@@ -177,8 +237,6 @@
    # E then NESS after a word's E (completeness ⠉⠍⠏⠇⠑⠞⠑⠰⠎), where EN
    # took the E N (⠢⠑⠮)
    {:here "avoid" :to "1-1236-145"}
-   # the A of -able dropped, as after REASON (avoidable ⠁⠧⠙⠘)
-   {:here "avoida" :to "1-1236-145" :after '(* "b" (? "i") "l" :letter)}
    {:here "consist" :to "25-234-34"}
    {:here "eness" :to "15-56-234" :at :not-start :word-ends ["" "es"]}
    # STH not starting a word before -ete, -etic is S then TH
