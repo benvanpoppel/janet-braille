@@ -177,6 +177,9 @@
    # E then NESS after a word's E (completeness ⠉⠍⠏⠇⠑⠞⠑⠰⠎), where EN
    # took the E N (⠢⠑⠮)
    {:here "avoid" :to "1-1236-145"}
+   # the A of -able dropped, as after REASON (avoidable ⠁⠧⠙⠘)
+   {:here "avoida" :to "1-1236-145" :after '(* "b" (? "i") "l" :letter)}
+   {:here "consist" :to "25-234-34"}
    {:here "eness" :to "15-56-234" :at :not-start :word-ends ["" "es"]}
    # STH not starting a word before -ete, -etic is S then TH
    # (aesthetic ⠁⠑⠎⠹⠑⠞⠉), not ST then H
@@ -564,7 +567,7 @@
    {:here "enter" :to "45-26" :word-starts ["" "re" "un"]}
    {:here "entire" :to "5-26" :at :word :joins :next
     :join-except [:lower-prefix]}
-   {:here "entire" :to "5-26" :after ["ness" "ties" "ty"]}
+   {:here "entire" :to "5-26" :after ["ly" "ness" "ties" "ty"]}
    {:here "environment" :to "26-1236-2345"}
    {:here "environmental" :to "26-1236-2345-123"}
    {:here "equal" :to "15-12345-123" :after ["i" "ly" "s"]}
@@ -785,6 +788,8 @@
    {:here "is" :to "25" :between-words true :joins :both
     :when not-after-the-or-into?}
    {:here "is" :to "25" :at :word :next-word pronouns :joins :next}
+   # and before TO, joining it even where IS doesn't join the word before
+   {:here "is" :to "25" :at :word :next-word ["to"] :joins :next}
    {:here "is" :to "1356" :at :not-start :before :consonant
     :word-ends (ends "is 1356") :tags [:silent-e]}
    {:here "is not" :to "25-1345" :at :word :joins :both :join-only ["the"]}
