@@ -162,7 +162,7 @@
    "will" "would"])
 
 (def words-before-of
-  ["couple" "each" "enough" "few" "much" "one" "out"])
+  ["couple" "each" "enough" "few" "less" "more" "much" "one" "out"])
 
 
 # Short forms: the words of the manual's compoundable two-cell word
@@ -1148,6 +1148,7 @@
     :after '(+ "l" (* "b" (? "i") "l" :letter))}
    {:here "practicalit" :to "4-3456-14-46" :after ["ies" "y"]}
    {:here "practice" :to "4-3456-14"}
+   {:here "practitioner" :to "4-3456-56-3456-12456"}
    {:here "practis" :to "4-3456" :after ["a" "e" "i"] :tags [:silent-e]}
    {:here "pre" :to "3456" :word-starts starts-before-pre
     :after '(* :letter :letter :letter)}
