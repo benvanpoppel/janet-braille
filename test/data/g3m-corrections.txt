@@ -180,3 +180,5 @@ Applicable, inexplicably, applicability, applicabilities; an application.	⡁⠯
 A practitioner and two practitioners.	⡁⠀⠈⠼⠰⠼⠻⠀⠯⠞⠺⠕⠀⠈⠼⠰⠼⠻⠎⠲
 # MORE and LESS sequence with a following OF, as the quantity words do
 More of them, less of it, and no more of this.	⡍⠷⠣⠂⠀⠐⠇⠷⠭⠂⠀⠯⠈⠝⠍⠷⠹⠲
+# A straight double quote pair around one mark or symbol is plain on both sides; the mark takes its own form
+Type "[" or "," or "!" then """ and "&".	⡞⠏⠀⠶⣦⠶⠀⠪⠀⠶⠂⠶⠀⠪⠀⠶⢖⠶⠀⠈⠮⠀⠶⢶⠶⠀⠯⠀⠶⣯⠶⠲

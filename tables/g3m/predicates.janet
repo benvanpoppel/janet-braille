@@ -74,7 +74,14 @@
   (def after (get cps (m :end)))
   (def dash? |(index-of $ [45 0x2013 0x2014]))
   (def wordy? |(and $ (or (g/letter-cp? $) (<= 48 $ 57))))
-  (or (and (or (gap? before) (dash? before))
+  (def mark? |(and $ (not (gap? $)) (not (wordy? $))))
+  (or # one of a pair around a single mark or symbol ("[" ","): plain on
+      # both sides, whatever the mark inside takes
+      (and (mark? after) (= 34 (get cps (inc (m :end)))) (not (wordy? before))
+           (not (wordy? (get cps (+ 2 (m :end))))))
+      (and (mark? before) (= 34 before2) (not (wordy? (get cps (- i 3))))
+           (not (wordy? after)))
+      (and (or (gap? before) (dash? before))
            (not (gap? after)) (not (closing-mark? after)))
       (and (or (wordy? before)
                # past closing marks (and ') to a word: please.'"
