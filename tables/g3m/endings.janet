@@ -207,7 +207,7 @@
     "eswipe" "eswiped" "eswipes" "eswiping" "eswoman" "eswomen" "eswood" 
     "eswoods" ]
    "iag 6-1245"
-   ["iaged" "iages" "iaging" ]
+   ["iaged" "iaging" ]
    "ialit 24-46"
    ["ialities" "iality" ]
    "is 1356"

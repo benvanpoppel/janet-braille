@@ -669,6 +669,8 @@
    {:here "fac" :to "4-124" :after ["e" "ial" "ing"] :tags [:silent-e]}
    {:here "fact" :to "4-235" :at :word-start}
    {:here "fact" :to "4-235" :at :inside}
+   # FACTO (de facto, ipso facto) is written out
+   {:here "facto" :to true :at :word}
    {:here "failure" :to "124-1-24-123-1235"}
    {:here "familiar" :to "124-134-456-345"}
    {:here "families" :to "124-134-123-123456" :at :word}
@@ -920,6 +922,9 @@
    {:here "letter" :to "123-1235"}
    {:here "letting" :to "123-2345-346" :at :word-end}
    {:here "level" :to "123-1236-123"}
+   # -plicable, -plicably, -plicability, -plicabilities drop the I, and
+   # the A before B as short forms do (applicable ⠁⠯⠇⠉⠘)
+   {:here "lica" :to "123-14" :before ["p"] :after '(* "b" (+ "le" "ly" "ilit"))}
    {:here "lied" :to "456-1246" :at :ends}
    {:here "life" :to "123-124"}
    {:here "lihood" :to "456-125-145" :at :not-start}
@@ -1170,7 +1175,7 @@
     :tags [:silent-e]}
    {:here "provid" :to "1234-1236-145" :after ["abi" "abl" "e" "ing"]
     :tags [:silent-e]}
-   {:here "provision" :to "1234-1235-135-1236-46-3456"}
+   {:here "provision" :to "12345-1236-46-3456"}
    {:here "purpos" :to "456-1234" :after ["ab" "e" "eab" "i"]
     :tags [:silent-e]}
    {:here "put" :to "1234" :at :word :joins :next :join-only ["the"]}

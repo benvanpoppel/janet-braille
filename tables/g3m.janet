@@ -407,6 +407,45 @@
     (++ i))
   segs)
 
+(def- is-after-marks
+  "Punctuation that IS is unspaced from: , ; : . ! ? … ) ] } ” ’ \" '
+  (’ reads as ' here)."
+  [44 59 58 46 33 63 0x2026 41 93 125 0x201D 34 39])
+
+(defn- is-after-punct-hook
+  "IS, contracted or not, is unspaced from punctuation before it: it, is
+  ⠭⠂⠊⠎, this, is it ⠹⠂⠒⠭. The blanks between go."
+  [segs ctx]
+  (def cps (ctx :cps))
+  (defn blank? [seg] (= [0x2800] (tuple ;(seg :out))))
+  (def drop @{})
+  (for i 1 (length segs)
+    (def seg (in segs i))
+    (def s (seg :start))
+    (when (and (= (g/lower-cp (get cps s 32)) (chr "i"))
+               (= (g/lower-cp (get cps (inc s) 32)) (chr "s"))
+               (not (g/letter-cp? (get cps (+ s 2) 32)))
+               (blank? (in segs (dec i))))
+      (var j (dec i))
+      (while (and (>= j 0) (blank? (in segs j))) (-- j))
+      (when (>= j 0)
+        (def L (in segs j))
+        (when (and (= (L :end) (get-in segs [(inc j) :start]))
+                   (index-of (get cps (dec (L :end))) is-after-marks))
+          (for k (inc j) i (put drop (in segs k) true))))))
+  (filter |(not (drop $)) segs))
+
+(defn- is-after-punct-piece?
+  "For back-translation by search: the space a punctuation mark loses
+  before IS (is-after-punct-hook). R is IS's sign, or the i it is spelt
+  with."
+  [L R]
+  (def lp (get L :print ""))
+  (def rp (string/ascii-lower (get R :print "")))
+  (and (not (empty? lp))
+       (index-of (last (b/cells/utf8-decode lp)) is-after-marks)
+       (or (= rp "i") (string/has-prefix? "is" rp))))
+
 (def table
   (b/table
     # Braille reads back by search (b/back-search), not rule by rule.
@@ -423,7 +462,10 @@
     :back-pieces [["⠰" ""]]
     # A capital's dot 7 may follow the letter sign or an escape (⠰⠠⡟ Q).
     :search-caps-skip [0x2830 0x2820]
-    :search-space-ok joining/space-ok?
+    # and IS after punctuation (is-after-punct-hook)
+    :search-space-ok (fn [L R]
+                       (or (joining/space-ok? L R)
+                           (is-after-punct-piece? L R)))
     # A capital phrase is read as lower case, then put in capitals.
     # A capital phrase reads as lower case, then goes into capitals; IA
     # is spelt out before its close (see caps-guard).
@@ -435,7 +477,8 @@
     :grammar grammar
     :guards [caps-guard ;(caps :guards) ;(emph :guards)]
     # Emphasis (§1.4) last: its indicators go between the finished signs.
-    :hooks [joining/hook short-sign-hook ;(caps :hooks) silent-e-hook dash-are-hook
+    :hooks [joining/hook short-sign-hook is-after-punct-hook ;(caps :hooks) silent-e-hook
+            dash-are-hook
             ;(emph :hooks)]
     :emphasis (emph :emphasis)
     # Signs first: on a tie they win over the plain characters.

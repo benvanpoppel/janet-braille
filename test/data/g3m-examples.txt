@@ -12,7 +12,7 @@ to be set	⠖⠆⠎⠑⠞
 to beset	⠖⠆⠎⠑⠞
 is happy	⠊⠎⠀⠓⠁⠯⠽
 is a dog	⠒⠁⠀⠙⠕⠛
-yes, is tent	⠽⠱⠂⠀⠊⠎⠀⠞⠢⠞
+yes, is tent	⠽⠱⠂⠊⠎⠀⠞⠢⠞
 are happy	⠲⠀⠓⠁⠯⠽
 be happy	⠆⠀⠓⠁⠯⠽
 was happy	⠴⠀⠓⠁⠯⠽

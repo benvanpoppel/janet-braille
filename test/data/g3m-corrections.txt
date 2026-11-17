@@ -166,3 +166,13 @@ He said “ and left.	⡈⠦⠎⠙⠀⠠⠦⠀⠯⠸⠧⠲
 Gettable, forgettable, unforgettable.	⡛⠞⠘⠂⠀⠋⠪⠛⠞⠘⠂⠀⠬⠋⠪⠛⠞⠘⠲
 # Exactly three spaced full stops are an ellipsis; a longer run is not
 Wait . . . then go. One. . . two . . . . three	⡺⠞⠀⠄⠄⠄⠀⠈⠮⠛⠲⠀⡐⠕⠄⠄⠄⠀⠞⠺⠕⠀⢲⠀⢲⠀⢲⠀⢲⠀⠹⠗⠑⠑
+# PROVISION is 12345-1236-46-3456
+Provision, provisions, provisional.	⡟⠧⠨⠼⠂⠀⠟⠧⠨⠼⠎⠂⠀⠟⠧⠨⠼⠇⠲
+# IAG not before -es (6-1245-156 is no sign): marriages as marriage, then es
+Marriages, carriages; marriaged.	⡍⠜⠗⠊⠁⠛⠱⠂⠀⠉⠜⠗⠊⠁⠛⠱⠆⠀⠍⠜⠗⠠⠛⠫⠲
+# FACTO (de facto, ipso facto) is written out
+De facto and ipso facto, a factor.	⡙⠑⠀⠋⠁⠉⠞⠕⠀⠯⠊⠏⠎⠕⠀⠋⠁⠉⠞⠕⠂⠀⠁⠀⠈⠖⠪⠲
+# IS, contracted or not, is unspaced from punctuation before it
+It, is; this, is it. “Yes” is. (No) is it? Yes. Is it?	⡭⠂⠊⠎⠆⠀⠹⠂⠒⠭⠲⠀⠦⡽⠱⠴⠊⠎⠲⠀⢆⡈⠝⡰⠒⠭⠦⠀⡽⠱⠲⡒⠭⠦
+# -plicable, -plicably, -plicability, -plicabilities drop the I, and the A before B; -plication drops the first I
+Applicable, inexplicably, applicability, applicabilities; an application.	⡁⠯⠇⠉⠘⠂⠀⠔⠭⠏⠇⠉⠃⠸⠂⠀⠁⠯⠇⠉⠘⠞⠂⠀⠁⠯⠇⠉⠘⠞⠎⠆⠀⠂⠁⠯⠇⠉⠠⠼⠲
