@@ -803,7 +803,8 @@
     :word-ends (ends "iag 6-1245")}
    {:here "ial" :to "6-123" :at :not-start :before :consonant}
    {:here "ialit" :to "24-46" :at :not-start :word-ends (ends "ialit 24-46")}
-   {:here "ian" :to "6-1345" :at :not-start :before :consonant}
+   # -iance is I then ANC/E, not IAN (alliance ⠁⠿⠊⠨⠑)
+   {:here "ian" :to "6-1345" :at :not-start :before :consonant :not-after ["ce"]}
    {:here "iate" :to "6-23456" :at :ends}
    {:here "iate" :to "6-23456" :at :not-start :word-ends ["ly"]}
    {:here "ic" :to "14" :before '(* :letter :letter (set "bdfglmptx"))
@@ -1477,7 +1478,10 @@
    {:here "us" :to "136" :at :word :joins :next :join-only ["the"]}
    {:here "usual" :to "456-136"}
    {:here "valu" :to "1236-123" :after ["a" "e" "i"] :tags [:silent-e]}
-   {:here "varia" :to "4-1236" :after ["b" "d" "n"]}
+   {:here "varia" :to "4-1236" :after ["b" "d"]}
+   {:here "varia" :to "4-1236" :after '(* "n" (! "c"))}
+   # -iance: VARI then ANC/E (variance ⠈⠧⠨⠑)
+   {:here "vari" :to "4-1236" :after ["ance"]}
    {:here "varie" :to "4-1236" :after ["t"]}
    {:here "varied" :to "4-1236-1246" :at :word-end}
    {:here "varies" :to "4-1236-234" :at :word}

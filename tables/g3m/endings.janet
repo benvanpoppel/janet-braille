@@ -8,7 +8,7 @@
    "alit 46"
    ["alities" "ality" ]
    "anc 46"
-   ["ance" "anceable" "anced" "ancel" "anceled" "ancelet" "ancelets" 
+   ["ance" "anceable" "ancee" "ancees" "anced" "ancel" "anceled" "ancelet" "ancelets" 
     "anceling" "ancellable" "ancellate" "ancellation" "ancellations" 
     "ancelled" "anceller" "ancelleries" "ancellers" "ancellery" "ancelling" 
     "ancellor" "ancellories" "ancellors" "ancellorship" "ancellorsville" 
