@@ -951,7 +951,9 @@
    # the A before B as short forms do (applicable ⠁⠯⠇⠉⠘)
    {:here "lica" :to "123-14" :before ["p"] :after '(* "b" (+ "le" "ly" "ilit"))}
    {:here "lied" :to "456-1246" :at :ends}
-   {:here "life" :to "123-124"}
+   # not before R inside a word (proliferate, fossiliferous): L I F ER
+   {:here "life" :to "123-124" :at :word-start}
+   {:here "life" :to "123-124" :at :not-start :not-after ["r"]}
    {:here "lihood" :to "456-125-145" :at :not-start}
    {:here "like" :to "123" :at :word-end :word-starts ["" "dis" "un"]
     :joins :next :join-only ["the"]}
