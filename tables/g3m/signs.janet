@@ -1150,6 +1150,12 @@
     :join-only ["the"]}
    {:here "outsider" :to "4-1256-12456"}
    {:here "over" :to "5-1236"}
+   # not in overt, covert, or -vert/-vers- after intro, extro, contro
+   # (introvert, controversy): there O, V, then ER
+   {:here "ov" :to "135-1236" :priority 1 :word-starts ["" "c"]
+    :after '(* "ert" (? (+ "ly" (* "ness" (? "es")) "s")) (! :letter))}
+   {:here "ov" :to "135-1236" :priority 1 :before ["intr" "extr" "contr"]
+    :after '(* "er" (set "st"))}
    {:here "o’" :to "135-3" :at :begins}
    {:here "pact" :to "1234-14-2345" :before ["com" "im"]}
    {:here "paid" :to "1234-145" :at :word-end}
