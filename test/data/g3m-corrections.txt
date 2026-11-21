@@ -172,8 +172,8 @@ Provision, provisions, provisional.	⡟⠧⠨⠼⠂⠀⠟⠧⠨⠼⠎⠂⠀⠟�
 Marriages, carriages; marriaged.	⡍⠜⠗⠊⠁⠛⠱⠂⠀⠉⠜⠗⠊⠁⠛⠱⠆⠀⠍⠜⠗⠠⠛⠫⠲
 # FACTO (de facto, ipso facto) is written out
 De facto and ipso facto, a factor.	⡙⠑⠀⠋⠁⠉⠞⠕⠀⠯⠊⠏⠎⠕⠀⠋⠁⠉⠞⠕⠂⠀⠁⠀⠈⠖⠪⠲
-# IS, contracted or not, is unspaced from punctuation before it
-It, is; this, is it. “Yes” is. (No) is it? Yes. Is it?	⡭⠂⠊⠎⠆⠀⠹⠂⠒⠭⠲⠀⠦⡽⠱⠴⠊⠎⠲⠀⢆⡈⠝⡰⠒⠭⠦⠀⡽⠱⠲⡒⠭⠦
+# IS, contracted or not, keeps its space after punctuation, IS NOT included
+Tom, my cat, is yellow; it, is not. “Yes” is not.	⡞⠕⠍⠂⠀⠸⠜⠉⠁⠞⠂⠀⠊⠎⠀⠽⠑⠿⠕⠺⠆⠀⠭⠂⠀⠒⠝⠲⠀⠦⡽⠱⠴⠀⠒⠝⠲
 # -plicable, -plicably, -plicability, -plicabilities drop the I, and the A before B; -plication drops the first I
 Applicable, inexplicably, applicability, applicabilities; an application.	⡁⠯⠇⠉⠘⠂⠀⠔⠭⠏⠇⠉⠃⠸⠂⠀⠁⠯⠇⠉⠘⠞⠂⠀⠁⠯⠇⠉⠘⠞⠎⠆⠀⠂⠁⠯⠇⠉⠠⠼⠲
 # PRACTITIONER is 4-3456-56-3456-12456
@@ -192,3 +192,5 @@ Knowledgeably, noticeably and receivably.	⡐⠅⠃⠸⠂⠀⠝⠞⠉⠃⠸⠀�
 They despise it and despised him.	⡈⠣⠙⠱⠏⠊⠵⠀⠭⠯⠙⠱⠏⠊⠎⠫⠀⠘⠦⠲
 # PREMISE is spelled: its I is written out before -ise (§4.1b)
 On the premise that the premises were sold.	⡕⠮⠼⠍⠊⠵⠀⠞⠮⠼⠍⠊⠎⠱⠶⠎⠕⠇⠙⠲
+# Phrases ending in AS sequence with A and AN as AS does, spaced before AN and a consonant
+As well as a cat, such as an owl, as much as the rest.	⡵⠺⠇⠵⠁⠀⠉⠁⠞⠂⠀⠎⠡⠵⠂⠕⠺⠇⠂⠀⠵⠍⠡⠵⠮⠗⠑⠌⠲
