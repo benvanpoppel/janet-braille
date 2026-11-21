@@ -134,7 +134,7 @@
   ["" "de" "dis" "in" "mis" "non" "re" "un"])
 
 (def starts-before-con
-  ["" "de" "dis" "in" "mis" "re" "un"])
+  ["" "de" "dis" "in" "irre" "mis" "re" "un" "unre"])
 
 (def starts-before-pre
   ["" "com" "de" "im" "mis" "re" "un"])
@@ -1232,7 +1232,7 @@
    {:here "rang" :to "4-1235" :after ["ab" "e" "ing"] :tags [:silent-e]}
    {:here "rather" :to "1235" :at :word :joins :next :join-only ["the"]}
    {:here "rd" :to true :before :digit}
-   {:here "re" :to "246" :word-starts ["" "dis" "in" "mis" "un"]
+   {:here "re" :to "246" :word-starts ["" "dis" "in" "ir" "mis" "un"]
     :after '(* :letter :letter :letter)}
    {:here "reach" :to "1235-16"}
    {:here "read" :to "1235-15-1-145" :after ["d" "j" "m" "opt" "v"]}
