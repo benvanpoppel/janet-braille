@@ -419,7 +419,7 @@
 (def- able-prefixes
   "What may come before a short form that may start anywhere, for its
   -able rule: nothing, or a common prefix."
-  ["" "dis" "il" "im" "in" "ir" "mis" "non" "over" "pre" "re" "un" "under"])
+  ["" "dis" "il" "im" "in" "ir" "mis" "non" "over" "pre" "pro" "re" "repro" "un" "under" "unpro"])
 
 (def able-rules
   ``A short form before -able, -ably, -ability, -abilities, or the same
