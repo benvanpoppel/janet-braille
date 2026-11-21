@@ -971,7 +971,7 @@
    {:here "messag" :to "134-234-1245" :after ["a" "e" "i"]
     :tags [:silent-e]}
    {:here "method" :to "134-1456-145"}
-   {:here "mi" :to true :before ["compro" "de" "pro" "sur"]
+   {:here "mi" :to true :before ["compro" "de" "pre" "pro" "sur"]
     :after ["sa" "se" "si"]}
    {:here "micro" :to "134-14-1235"}
    {:here "middl" :to "134-145-123" :after ["e" "i"] :tags [:silent-e]}

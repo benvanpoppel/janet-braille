@@ -149,11 +149,6 @@
   first."
   ["abilities" "ability" "ables" "ably" "able" "ments" "ment"])
 
-(def- fixed-ise
-  "Words the forward table gives the -ise sign though their -ise is part
-  of the word: never respelt -ize."
-  ["premis"])
-
 (defn- respell-dropped-e
   "The word with or without the e its stem drops (see dropped-e): the
   spelling dropped-e prefers where it is an accepted one (after dg, or
@@ -172,7 +167,9 @@
 
 (defn- respell-ise [w same?]
   (def [from to] (if (= ise-ize "ize") ["is" "iz"] ["iz" "is"]))
-  (unless (some |(string/find $ w) fixed-ise)
+  # Words whose -ise is part of the word have their I written out
+  # (§4.1b), so the braille tells them apart.
+  (do
     # the last FROM before a, e or i that gives the same braille
     (var found nil)
     (each i (reverse (string/find-all from w))
