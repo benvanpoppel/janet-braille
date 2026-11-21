@@ -1266,6 +1266,8 @@
    {:here "referral" :to "1235-124-123"}
    {:here "regard" :to "1235-1245"}
    {:here "rehears" :to "1235-125-2-1235-234" :at :begins}
+   # REIGN is written out, no RE (reignite is RE + ignite)
+   {:here "reign" :to true :at :word-start :word-ends ["" "s" "ed" "ing"]}
    {:here "rein" :to "1235-15-35" :at :word-start :word-ends ["" "s"]}
    {:here "rein" :to "1235-15-35" :after after-rein}
    {:here "remb" :to true}
