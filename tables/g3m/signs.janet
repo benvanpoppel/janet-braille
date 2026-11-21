@@ -904,7 +904,8 @@
     :join-except [:lower-prefix]}
    {:here "knowing" :to "4-13" :at :not-start}
    {:here "knowingly" :to "4-13-456" :at :word}
-   {:here "knowledg" :to "5-13" :after ["a" "e" "i"] :tags [:silent-e]}
+   # contracts everywhere (acknowledgment)
+   {:here "knowledg" :to "5-13" :tags [:silent-e]}
    {:here "known" :to "13-1345" :at :word-end}
    {:here "knows" :to "13-234" :at :word}
    {:here "language" :to "123-1345-245"}
