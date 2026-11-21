@@ -334,9 +334,16 @@ built table also works as a module of another:
 A table module's public `var`s are its settings, for choices a code
 leaves to the writer. `(b/table-settings path)` lists them with their
 docs, and `(b/set-table-setting path name value)` changes one for the
-loaded table. G3M has three: `short-signs-alone` (see
-`tables/g3m/NOTES.md`), `ear-as-ea` and `accented-letters`;
-`bin/braille -t g3m -S` lists them with what they do.
+loaded table. G3M's are `short-signs-alone` (see
+`tables/g3m/NOTES.md`), `ear-as-ea`, `accented-letters` and `dash-are`
+for writing, and `dropped-e` and `ise-ize` for back-translation's
+spelling where the braille allows either (knowledgeably or
+knowledgably, realise or realize); `bin/braille -t g3m -S` lists them
+with what they do.
+
+A table's `:back-respell` (fn [word helpers]) gives back-search a word's
+preferred spelling; a change is kept only where the braille stays the
+same.
 
 ## Editors
 

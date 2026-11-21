@@ -119,6 +119,79 @@
   -s dash-are=spaced.``
   "joined")
 
+(var dropped-e
+  ``Back-translation: how to spell a stem's e where the braille doesn't
+  say, before -ably, -able(s), -ability, -abilities and -ment(s): a stem
+  sign drops it (knowledgeably and knowledgably are both ⠐⠅⠃⠸,
+  acknowledgement and acknowledgment both ⠁⠉⠐⠅⠰⠞). "keep" (the default):
+  with the e, after dg (knowledgeably, acknowledgement, judgement) and
+  wherever the word list knows that spelling (manageably, noticeably).
+  "drop": without it, after dg (knowledgably, acknowledgment, judgment)
+  and wherever the word list knows that spelling (lovable). "word-list":
+  as the search reads it, from the word list alone. Set it with
+  (b/set-table-setting path "dropped-e" "drop"), or the command's
+  -s dropped-e=drop.``
+  "keep")
+
+(var ise-ize
+  ``Back-translation: -ise or -ize, where the braille is the same (⠵:
+  realise, realize ⠗⠇⠵; organisation ⠸⠪⠵⠠⠼). "word-list" (the
+  default): as the search reads it, from the word list (Australian
+  English: -ise). "ise" or "ize": always that spelling, wherever the
+  braille allows it; words whose -ise is part of the word (wise,
+  surprise, revise) are written out in braille and keep it. Set it with
+  (b/set-table-setting path "ise-ize" "ize"), or the command's
+  -s ise-ize=ize.``
+  "word-list")
+
+(def- e-suffixes
+  "Endings before which a stem sign drops its e (see dropped-e), longest
+  first."
+  ["abilities" "ability" "ables" "ably" "able" "ments" "ment"])
+
+(def- fixed-ise
+  "Words the forward table gives the -ise sign though their -ise is part
+  of the word: never respelt -ize."
+  ["despis" "premis"])
+
+(defn- respell-dropped-e
+  "The word with or without the e its stem drops (see dropped-e): the
+  spelling dropped-e prefers where it is an accepted one (after dg, or
+  known to the word list), else the other where that is."
+  [w known?]
+  (defn vowel? [c] (index-of c (map chr ["a" "e" "i" "o" "u"])))
+  (when-let [sfx (find |(string/has-suffix? $ w) e-suffixes)]
+    (def stem0 (string/slice w 0 (- (length w) (length sfx))))
+    (def bare (if (string/has-suffix? "e" stem0) (string/slice stem0 0 -2) stem0))
+    (when (and (> (length bare) 2) (not (vowel? (last bare))))
+      (def with-e (string bare "e" sfx))
+      (def without (string bare sfx))
+      (defn ok? [x] (or (string/has-suffix? "dg" bare) (known? x)))
+      (def [want other] (if (= dropped-e "drop") [without with-e] [with-e without]))
+      (cond (ok? want) want (ok? other) other))))
+
+(defn- respell-ise [w same?]
+  (def [from to] (if (= ise-ize "ize") ["is" "iz"] ["iz" "is"]))
+  (unless (some |(string/find $ w) fixed-ise)
+    # the last FROM before a, e or i that gives the same braille
+    (var found nil)
+    (each i (reverse (string/find-all from w))
+      (when (and (not found)
+                 (index-of (get w (+ i 2)) (map chr ["a" "e" "i"])))
+        (def c (string (string/slice w 0 i) to (string/slice w (+ i 2))))
+        (when (same? w c) (set found c))))
+    found))
+
+(defn- back-respell
+  "Back-translation's spelling choices (dropped-e, ise-ize), word by word."
+  [w {:known? known? :same? same?}]
+  (var x w)
+  (unless (= dropped-e "word-list")
+    (when-let [y (respell-dropped-e x known?)] (set x y)))
+  (unless (= ise-ize "word-list")
+    (when-let [y (respell-ise x same?)] (set x y)))
+  (when (not= x w) x))
+
 (defn- prefix-cell? [d] (index-of d ["4" "45" "5" "456"]))
 
 (defn- sequencing-two-cell?
@@ -291,20 +364,26 @@
       # The cell after R's first, which may be in the segment after it.
       (def next2 (or (exact-cell R 1) (when-let [R2 (get live (+ i 2))] (exact-cell R2 0))))
       (def c (exact-cell R 0))
+      # and the one after that: EA before -bly (knowledgeably ⠐⠅⠃⠸)
+      (def next3 (let [cells (mapcat |(map b/cells/unit->cell ($ :out))
+                                     (array/slice live (inc i) (min (length live) (+ i 4))))]
+                   (get cells 2)))
       (cond
         (dots? c "15") (put R :out (array/slice (R :out) 1))
         (dots? c "156") (put R :out (put (array/slice (R :out)) 0 (b/cells/unit (b/cells/dots "234"))))
-        (and (dots? c "1" "2") (dots? next2 "45")) (put R :out (array/slice (R :out) 1)))))
+        (and (dots? c "1" "2") (dots? next2 "45")) (put R :out (array/slice (R :out) 1))
+        (and (dots? c "2") (dots? next2 "12") (dots? next3 "456")) (put R :out (array/slice (R :out) 1)))))
   segs)
 
 # ------------------------------------------------------------------
 
 (defn- e-flag-variants
   "A stem with the silent-e flag (§6.3) may stand for the stem with its
-  e, or before a, e, i (lov: lov, love, lova...)."
+  e, or before a, e, i (lov: lov, love, lova...), or with the ea it
+  drops before -bly (knowledgeably ⠐⠅⠃⠸)."
   [piece]
   (if (index-of :silent-e (get-in piece [:rule :sign :tags] []))
-    (map |(string (piece :print) $) ["" "e" "a" "i"])
+    (map |(string (piece :print) $) ["" "e" "a" "i" "ea"])
     [(piece :print)]))
 
 # ------------------------------------------------------------------
@@ -457,6 +536,8 @@
                                 i (last (string/find-all "/" f))]
                             (if i (string/slice f 0 i) "."))
                           "/../data/words-en-au.tsv")
+    # Spelling the braille can't settle (settings dropped-e, ise-ize)
+    :back-respell back-respell
     :search-caps-dot 0x40
     :back-variants e-flag-variants
     :back-pieces [["⠰" ""]]

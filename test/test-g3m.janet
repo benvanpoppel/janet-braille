@@ -63,6 +63,21 @@
   (def got ((b/translate (b/load-table tpath) text) :braille))
   (unless (= got want) (++ failures) (eprintf "accented-letters %j, %s: want %s got %s" setting text want got)))
 (b/set-table-setting tpath "accented-letters" "escape")
+# Back-translation's spelling settings: dropped-e and ise-ize
+(each [setting value text want]
+      [["dropped-e" "keep" "knowledgably, acknowledgments" "knowledgeably, acknowledgements"]
+       ["dropped-e" "keep" "manageably, receivably" "manageably, receivably"]
+       ["dropped-e" "drop" "knowledgeably, Judgement" "knowledgably, Judgment"]
+       ["dropped-e" "drop" "manageably, noticeably" "manageably, noticeably"]
+       ["ise-ize" "ize" "Realise the organisations" "Realize the organizations"]
+       ["ise-ize" "ize" "wise surprise, revise" "wise surprise, revise"]
+       ["ise-ize" "ise" "realized" "realised"]]
+  (b/set-table-setting tpath setting value)
+  (def t2 (b/load-table tpath))
+  (def got ((b/back-search t2 ((b/translate t2 text) :braille)) :text))
+  (unless (= got want) (++ failures) (eprintf "%s %s, %s: want %s got %s" setting value text want got)))
+(b/set-table-setting tpath "dropped-e" "keep")
+(b/set-table-setting tpath "ise-ize" "word-list")
 
 (if (zero? failures)
   (printf "g3m: %d cases pass (reference examples and corrections), %d back by search" (length all-cases) (length back-cases))

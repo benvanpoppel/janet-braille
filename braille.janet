@@ -334,6 +334,61 @@
       (do (array/push spans [s i]) (set s nil))))
   spans)
 
+(defn- case-like
+  "w (lower case) in the case of model: all capitals, a first capital, or
+  lower case."
+  [w model]
+  (cond
+    (and (> (length model) 1) (= model (string/ascii-upper model))) (string/ascii-upper w)
+    (= (string/slice model 0 1) (string/ascii-upper (string/slice model 0 1)))
+    (string (string/ascii-upper (string/slice w 0 1)) (string/slice w 1))
+    w))
+
+(defn- respell
+  "The table's :back-respell, word by word: (respell word helpers) gives
+  a word's preferred spelling (lower case in, lower case out), or nil.
+  helpers: :known? (the lexicon knows a word) and :same? (two words give
+  the same braille). A change is kept only where the word gives the same
+  braille, and the whole text too; emphasis spans move with the text."
+  [t lex r]
+  (def f (t :back-respell))
+  (def text (r :text))
+  (if (or (nil? f) (nil? text)) r
+    (do
+      (defn braille-of [s] ((tr/run t :forward s) :output))
+      (def helpers {:known? |(search/lexicon-has? lex $)
+                    :same? (fn [a b] (= (braille-of a) (braille-of b)))})
+      (def cps (cells/utf8-decode text))
+      (def out @[])
+      # shift[i]: how far code point i of the old text moves
+      (def shifts @[])
+      (var moved 0)
+      (var i 0)
+      (def n (length cps))
+      (while (< i n)
+        (if (grammar/letter-cp? (in cps i))
+          (do
+            (var j i)
+            (while (and (< j n) (grammar/letter-cp? (in cps j))) (++ j))
+            (def w (cells/utf8-encode (array/slice cps i j)))
+            (def lw (string/ascii-lower w))
+            (def new (f lw helpers))
+            (def chosen (if (and new (not= new lw) ((helpers :same?) lw new)) (case-like new w) w))
+            (for k i j (array/push shifts moved))
+            (array/push out chosen)
+            (+= moved (- (length (cells/utf8-decode chosen)) (- j i)))
+            (set i j))
+          (do (array/push shifts moved)
+              (array/push out (cells/utf8-encode [(in cps i)]))
+              (++ i))))
+      (array/push shifts moved)
+      (def new-text (string ;out))
+      (if (or (= new-text text) (not= (braille-of new-text) (braille-of text))) r
+        (let [r2 (merge r {:text new-text})]
+          (when-let [em (r :emphasis)]
+            (put r2 :emphasis (map (fn [[s e]] [(+ s (in shifts s)) (+ e (in shifts e))]) em)))
+          r2)))))
+
 (defn back-search
   "Back-translate by search, verified by forward translation (see
   braille/search): for codes whose braille can't be read rule by rule.
@@ -360,8 +415,8 @@
     # characters the emphasised cells stand for.
     (let [r (read (marks :braille) true)]
       (put r :emphasis (emphasis-spans t (r :text) (marks :braille) (marks :flags)))
-      r)
-    (read braille)))
+      (respell t lex r))
+    (respell t lex (read braille))))
 
 (defn translate
   "Print to braille: @{:braille :cells :dots :input-pos :output-pos

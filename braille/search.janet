@@ -181,6 +181,11 @@
   [lexicon]
   (if (lexicon :word-source) (lexicon :base) lexicon))
 
+(defn lexicon-has?
+  "Does the lexicon know the word w (lower case) itself?"
+  [lexicon w]
+  (truthy? (and lexicon (has lexicon w))))
+
 (defn- known? [lexicon w depth]
   (or (has lexicon w)
       (and (> depth 0)
