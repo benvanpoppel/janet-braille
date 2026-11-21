@@ -1160,6 +1160,8 @@
    {:here "presto" :to "1234-1235-15-34-135" :at :begins}
    {:here "prett" :to "1234-1235-15-23456"}
    {:here "prevent" :to "5-3456"}
+   # despise: its -ise is part of the word (§4.1b)
+   {:here "pi" :to true :before ["des"] :after ["sa" "se" "si"]}
    {:here "pri" :to "1234-1235-24" :after ["sa" "se" "si"]}
    {:here "prior" :to "1234-1235-1235"}
    {:here "priz" :to true :at :word-start :after ["e" "i"]}

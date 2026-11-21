@@ -152,7 +152,7 @@
 (def- fixed-ise
   "Words the forward table gives the -ise sign though their -ise is part
   of the word: never respelt -ize."
-  ["despis" "premis"])
+  ["premis"])
 
 (defn- respell-dropped-e
   "The word with or without the e its stem drops (see dropped-e): the
