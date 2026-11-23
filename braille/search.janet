@@ -223,6 +223,10 @@
 (def- closing (map |(first (cells/utf8-decode $)) ["”" ")" "]"]))
 (def- inner-ok (map |(first (cells/utf8-decode $)) ["'" "’" "-" "/" "&"]))
 
+(def- elisions
+  "Words that really do start with an apostrophe."
+  ["tis" "twas" "twere" "twill" "em"])
+
 (defn- punctuation-cost
   "How unnatural the punctuation in a word is: an opening quote after a
   letter or at the end, a closing one before a letter, other punctuation
@@ -265,7 +269,10 @@
       (+= cost 3)))
   # An apostrophe starting a word ('tis) is rare; one standing for a word
   # sign much more likely.
-  (when (and (> n 1) (index-of (first cps) [39 0x2019]) (g/letter-cp? (in cps 1)))
+  (when (and (> n 1) (index-of (first cps) [39 0x2019]) (g/letter-cp? (in cps 1))
+             (not (index-of (string/ascii-lower
+                              (cells/utf8-encode (take-while g/letter-cp? (slice cps 1))))
+                            elisions)))
     (+= cost 10))
   # A word of nothing but marks (. ” ") is no word, except dashes.
   (when (and (> n 0)

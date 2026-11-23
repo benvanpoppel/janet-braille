@@ -27,7 +27,9 @@
    "Couldn't" "I couldn't go." "He didn't, but she won't." "the dogs' bowls"
    # Letters after a digit are written out, so each reads as itself
    "g3m" "g3more" "3m" "3more" "3b" "3but" "x3y" "mp3s" "4x4" "4chan" "2nd" "3rd" "1st" "5th"
-   "b2b" "10km" "h2o" "fish2" "fish2more" "3 more" "the 3 of us"])
+   "b2b" "10km" "h2o" "fish2" "fish2more" "3 more" "the 3 of us"
+   # Words that start with an apostrophe, not AT joined to the next
+   "'tis" "'twas" "'em" "at this" "at the"])
 (each p back-cases
   (def braille ((b/translate t p) :braille))
   (def got ((b/back-search t braille) :text))

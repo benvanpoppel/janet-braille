@@ -154,16 +154,54 @@
        (not (and (= before 39) (g/letter-cp? (get cps (- (m :start) 2) 32))))
        (not (and before (<= 48 before 57)))))
 
+(defn- closing-quote?
+  "Does the ’ at `at` close a quote? Print uses ’ for the apostrophe too.
+  Before a letter or digit, or after a space, it is an apostrophe (it’s,
+  ’tis, ’90s). At a word's end it closes, even with no ‘ on this line (a
+  quote can span lines), unless it follows s or in (dogs’, goin’): those
+  close only a ‘ that is open with no other ’ left to close it (‘the
+  dogs’ bones’)."
+  [cps at]
+  (defn elided? [j]
+    (or (index-of (get cps (dec j)) [115 83])
+        (and (index-of (get cps (dec j)) [110 78])
+             (index-of (get cps (- j 2)) [105 73]))))
+  (defn can-close? [j]
+    (def before (get cps (dec j)))
+    (def after (get cps (inc j)))
+    (and (= (in cps j) 0x2019) before
+         (not (index-of before [32 9 10 13 0xA0]))
+         (not (and after (or (g/letter-cp? after) (<= 48 after 57))))))
+  (defn close-later? [j]
+    (var k (inc j))
+    (var found false)
+    (while (and (not found) (< k (length cps)) (not= (in cps k) 0x2018))
+      (when (can-close? k) (set found true))
+      (++ k))
+    found)
+  (var depth 0)
+  (var closes false)
+  (for j 0 (inc at)
+    (def c (in cps j))
+    (cond
+      (= c 0x2018) (++ depth)
+      (= c 0x2019)
+      (do
+        (set closes (and (can-close? j)
+                         (if (> depth 0)
+                           (not (and (elided? j) (close-later? j)))
+                           (not (elided? j)))))
+        (when (and closes (> depth 0)) (-- depth)))))
+  closes)
+
 (def quote-rules
-  "’ between letters is the apostrophe (the fold reads it as '); anywhere
-  else it is the closing single quote ⣠ (§2)."
+  "Whatever print uses for an apostrophe is ⠄ (the fold reads ’ as '); a
+  ’ is the closing single quote ⣠ only where it closes a ‘ (§2)."
   [{:here "'" :to "678" :tags [:symbol] :priority 1
     :when (fn [m]
             (def ctx (m :ctx))
-            (def cps (ctx :cps))
             (and (= (get-in ctx [:orig-cps (m :start)]) 0x2019)
-                 (not (and (g/letter-cp? (get cps (dec (m :start)) 32))
-                           (g/letter-cp? (get cps (m :end) 32))))))}])
+                 (closing-quote? (ctx :orig-cps) (m :start))))}])
 
 (defn- consonant-cluster?
   "Two or more letters and no vowel (y counts as one): Mr, gh, bg, hmm.

@@ -7,7 +7,12 @@ process	⠟⠉⠮
 Sure	⡎⠗
 ‘yes’ then	⣄⠽⠱⣠⠀⠈⠮
 it’s	⠭⠄⠎
-dogs’ bones	⠙⠕⠛⠎⣠⠀⠃⠐⠕⠎
+dogs’ bones	⠙⠕⠛⠎⠄⠀⠃⠐⠕⠎
+‘dogs’	⣄⠙⠕⠛⠎⣠
+‘the dogs’ bones’	⣄⠮⠙⠕⠛⠎⠄⠀⠃⠐⠕⠎⣠
+’tis	⠄⠞⠊⠎
+wonder?’	⠺⠕⠝⠙⠻⠦⣠
+the ’90s	⠮⠀⠄⢊⢚⠎
 you’d	⠽⠄⠙
 y'all	⠽⠄⠸⠁
 rock'n'roll	⠗⠕⠉⠅⠄⠝⠄⠗⠕⠿

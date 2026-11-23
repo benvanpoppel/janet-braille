@@ -110,6 +110,12 @@ Made in both en-g3m.ctb and the Janet table (tested in
 
 - **-ure after d** stays (endure, procedure).
 - **IA in a capital phrase**, above.
+- **Whatever print uses as an apostrophe is ⠄**: a ’ is ⣠ only where
+  it closes a quote. Before a letter or digit or after a space it is an
+  apostrophe (it’s, ’tis, ’90s). At a word's end it closes, even with no
+  ‘ on the line, since quotes span lines, unless it follows s or in
+  (dogs’, goin’), which close only an open ‘ with no later ’ to close
+  it. **Janet table only.** `closing-quote?`.
 - **No contractions in letters straight after a digit** (4chan
   ⢙⠉⠓⠁⠝, 15th ⢁⢑⠞⠓, 3more ⢉⠍⠕⠗⠑), so that 3m and 3more differ. Before
   a digit they stay (fish2 ⠋⠊⠩⢃). `after-digit-guard`.
