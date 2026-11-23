@@ -21,7 +21,13 @@
    "You are over-scrupulous, surely." "“Do you not want to know who has taken it?” cried his wife."
    "and some of his servants are to be in the house by the end of next week."
    "A SCANDAL IN BOHEMIA" "AUSTRALIA'S FAVOURITE!" "SEE JULIA." "“THE BIG CAT,” she said."
-   "Mr. Smith and the gh sound"])
+   "Mr. Smith and the gh sound"
+   # Signs that could also be a word and an apostrophe (could')
+   "couldn't" "didn't" "doesn't" "mightn't" "mustn't" "needn't" "shouldn't" "wouldn't"
+   "Couldn't" "I couldn't go." "He didn't, but she won't." "the dogs' bowls"
+   # Letters after a digit, not the word signs they could be
+   "g3m" "3m" "3b" "x3y" "mp3s" "4x4" "2nd" "3rd" "1st" "5th" "b2b" "10km" "h2o"
+   "3 more" "the 3 of us"])
 (each p back-cases
   (def braille ((b/translate t p) :braille))
   (def got ((b/back-search t braille) :text))

@@ -253,6 +253,16 @@
       # , ; : straight before another mark: I,!
       (and (index-of c (string/bytes ",;:")) after (index-of after (string/bytes ",;:!?.")))
       (+= cost 20)))
+  # An apostrophe ending a word is usually after s (dogs'); after anything
+  # else (goin') it's rarer than a word sign that looks the same (must'
+  # for mustn't), but not so rare that it can't be read.
+  (for i 1 n
+    (def after (get cps (inc i)))
+    (when (and (index-of (in cps i) [39 0x2019])
+               (g/letter-cp? (in cps (dec i)))
+               (not (index-of (in cps (dec i)) [115 83]))
+               (not (and after (g/letter-cp? after))))
+      (+= cost 3)))
   # An apostrophe starting a word ('tis) is rare; one standing for a word
   # sign much more likely.
   (when (and (> n 1) (index-of (first cps) [39 0x2019]) (g/letter-cp? (in cps 1)))
@@ -356,17 +366,36 @@
           # The letters of the current word so far: back from the end of
           # before to anything that isn't a letter, an apostrophe or part
           # of a multibyte character.
-          w0 (do (var i (dec (length before)))
-               (while (and (>= i 0)
-                           (let [b (in before i)]
-                             (or (<= 97 (bor b 32) 122) (>= b 128))))
-                 (-- i))
-               (string/ascii-lower (string/from-bytes ;(filter |(<= 97 (bor $ 32) 122)
-                                                                (string/bytes (string/slice before (inc i)))))))
+          # The word so far with any apostrophes: a word the lexicon has
+          # with one (couldn't) is finished, and isn't couldn + t.
+          whole (do (var i (dec (length before)))
+                  (while (and (>= i 0)
+                              (let [b (in before i)]
+                                (or (<= 97 (bor b 32) 122) (= b 39))))
+                    (-- i))
+                  (string/ascii-lower (string/slice before (inc i))))
+          w0 (if (and (string/find "'" whole) (has lexicon whole))
+               ""
+               (do (var i (dec (length before)))
+                 (while (and (>= i 0)
+                             (let [b (in before i)]
+                               (or (<= 97 (bor b 32) 122) (>= b 128))))
+                   (-- i))
+                 (string/ascii-lower (string/from-bytes ;(filter |(<= 97 (bor $ 32) 122)
+                                                                  (string/bytes (string/slice before (inc i))))))))
           # Answers depend on the lexicon (a word source shares its
           # base's model), so they are kept per lexicon.
           memo (or (memo-cache lexicon) (let [m @{}] (put memo-cache lexicon m) m))
-          key (string w0 "|" pr)]
+          key (string w0 "|" pr)
+          # A sign for such a word, starting a word (perhaps after a
+          # space that joining removed), costs no spelling of its own:
+          # only the space before it, which ends the word before.
+          pr-word (string/ascii-lower (string/triml pr " "))
+          spelt (if (and (string/find "'" pr-word)
+                         (or (empty? w0) (not= (length pr-word) (length pr)))
+                         (has lexicon pr-word))
+                  (string/slice pr 0 (- (length pr) (length pr-word)))
+                  pr)]
       (if-let [v (memo key)] v (do
       (var w w0)
       (var bits 0)
@@ -391,7 +420,7 @@
         (set w ""))
       # Letters continue a word; an apostrophe or a byte of a multibyte
       # character is skipped; anything else ends it.
-      (each b (string/ascii-lower pr)
+      (each b (string/ascii-lower spelt)
         (cond
           (<= 97 b 122) (add (string/from-bytes b))
           (>= b 128) nil
@@ -543,7 +572,22 @@
           (def base0 (+ cost 1 (* 2 (length (string/find-all " " (string/trim pr))))
                         (if (string/has-prefix? " " pr) 2 0)
                         (if (and (string/has-suffix? " " pr) (not= pr " ")) 1 0)))
-          (def base (+ base0 (spelling-cost lexicon print pr)))
+          # In letters straight after a digit, a sign standing for more
+          # letters than it has cells is rarely meant: 3m, 2nd and 4x4,
+          # not 3more, 2need and 4it4, which the braille can't tell from
+          # them. The ordinals' st and th are the exception (1st, 5th).
+          (def run-start
+            (do (var i (length print))
+              (while (and (> i 0) (<= 97 (bor (in print (dec i)) 32) 122)) (-- i))
+              i))
+          (def sign-after-digit
+            (and (> run-start 0) (<= 48 (in print (dec run-start)) 57)
+                 (not (string/find " " pr))
+                 (> (count |(<= 97 (bor $ 32) 122) pr) k)
+                 (not (index-of (string/ascii-lower pr) ["st" "th"]))))
+          (def base (+ base0 (spelling-cost lexicon print pr)
+                       # More than letters nobody knows can cost (nd).
+                       (if sign-after-digit 30 0)))
           (def joined (or (empty? print) (string/has-suffix? " " print) (string/has-prefix? " " pr)))
           (def needs-space (and (not joined)
                                 (or (and prev (= (prev :ends) :boundary) (letter-at? pr false))
