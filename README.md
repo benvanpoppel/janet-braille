@@ -238,7 +238,13 @@ reads braille that rules alone can't: it proposes readings from the
 forward rules without their contexts and keeps the cheapest one whose
 forward translation gives the braille back. Where several do, it prefers
 known words (and words made from them), fewer words, ordinary spelling,
-and punctuation only where a mark makes sense. A word list is a file of
+and punctuation only where a mark makes sense. Braille that spells out
+what the code would contract (⠏⠇⠑⠁⠎⠑ for please, ⠹⠔⠅ for think, where
+G3M writes ⠏⠇⠂⠵ and ⠹⠅) is read too, since a writer may decline any
+contraction: where no reading gives the braille back as the code writes
+it, one is accepted if it does with its letters read one by one written
+uncontracted (`translate`'s `{:uncontracted spans}` mode). Only braille
+that still can't be read is left as it is. A word list is a file of
 `word<TAB>cost` lines (0 for the commonest), or of words alone, most
 common first; `data/words-en-au.tsv`, Australian English from SCOWL, is
 G3M's (see `data/README.md`). A table can help it:

@@ -422,7 +422,9 @@
   "Print to braille: @{:braille :cells :dots :input-pos :output-pos
   :cursor :segments}. :input-pos gives each cell's source code point,
   :output-pos each code point's first cell. modes: :no-contractions,
-  :compbrl-at-cursor, or anything your guards look for. emphasis:
+  :compbrl-at-cursor, {:uncontracted [[start end] ...]} (code point
+  spans written without contractions), or anything your guards look
+  for. emphasis:
   [start end] code-point spans of emphasised text (bold, italic or
   underline alike), for a table with the emphasis module."
   [t text &opt cursor modes emphasis]

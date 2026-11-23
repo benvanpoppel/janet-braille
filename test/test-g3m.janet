@@ -37,6 +37,22 @@
   (def got (back-with known? "⠸⠇⠘"))
   (unless (= got want) (++ failures) (eprintf "word-source: want %s got %s" want got)))
 
+# A writer may decline any contraction, in a word or part of one: the
+# characters a caller marks are written without them...
+(each [text spans want] [["please" [[0 6]] "⠏⠇⠑⠁⠎⠑"] ["think" [[4 5]] "⠹⠔⠅"]
+                         ["Please" [[0 6]] "⡏⠇⠑⠁⠎⠑"] ["please make" [[0 6]] "⠏⠇⠑⠁⠎⠑⠀⠍⠅"]]
+  (def got ((b/translate t text nil [{:uncontracted spans}]) :braille))
+  (unless (= got want) (++ failures) (eprintf "uncontracted %j %s: want %s got %s" spans text want got)))
+# ...and search reads such braille, once the code's own reading fails.
+(each [braille want] [["⠏⠇⠑⠁⠎⠑" "please"] ["⠍⠁⠅⠑" "make"] ["⠹⠔⠅" "think"] ["⠇⠂⠌" "least"]
+                      ["⡏⠇⠑⠁⠎⠑⠀⠍⠅⠀⠹⠅" "Please make think"]
+                      ["⠊⠀⠹⠔⠅⠀⠞⠀⠋⠊⠭⠫⠀⠭⠂⠀⠁⠞⠀⠇⠂⠌" "i think that fixed it, at least"]
+                      ["⠿⠛⠗⠑⠏⠂⠀⠍⠁⠅⠑⠀⠯⠚⠁⠝⠑⠞⠲" "for grep, make and janet."]
+                      # A real word spelled out beats a non-word the
+                      # code could write the same way (aneed).
+                      ["⠁⠝⠙" "and"] ["⠏⠇⠑⠁⠎⠑⠀⠁⠝⠙⠀⠍⠁⠅⠑" "please and make"]]
+  (def got ((b/back-search t braille) :text))
+  (unless (= got want) (++ failures) (eprintf "spelled out %s: want %s got %s" braille want got)))
 # The short-signs-alone setting
 (def tpath "tables/g3m.janet")
 (each [setting text want] [[true "if he." "⠈⠊⠈⠦⠲"] [false "if he." "⠈⠊⠓⠑⠲"]

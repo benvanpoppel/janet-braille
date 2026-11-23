@@ -449,8 +449,14 @@
 
   Each finished word is checked on its own as soon as it ends: unless it
   touches a sign that joins words, its braille alone must be the cells it
-  took. That keeps the search small."
-  [t chunk &named lexicon limit space-before space-after]
+  took. That keeps the search small.
+
+  :lenient also takes braille that spells out what the code would
+  contract: a writer may always decline a contraction, in a word or part
+  of one (⠏⠇⠑⠁⠎⠑ please, where G3M writes ⠏⠇⠂⠵). A reading passes if
+  its braille is the cells with the letters read one by one written
+  without contractions."
+  [t chunk &named lexicon limit space-before space-after lenient]
   (def cs (cells/utf8-decode chunk))
   (def n (length cs))
   (def limit (or limit 20000))
@@ -458,16 +464,34 @@
   # Print translated as it stands in the line: with the spaces the
   # chunk's blanks stand for around it, since a sign may depend on them
   # (G3M's spaced ! and .); their blanks are then taken off again.
-  (defn forward [s &opt before after]
-    (def key [s before after])
+  # plain: byte offsets in s of letters written as letters, kept from
+  # contracting.
+  (defn forward [s &opt before after plain]
+    (def plain (if (or (nil? plain) (empty? plain)) nil (tuple ;plain)))
+    (def key [s before after plain])
     (or (fwd-cache key)
-        (let [o ((tr/run t :forward (string (if before " " "") s (if after " " ""))) :output)
+        (let [lead (if before 1 0)
+              # A byte offset's code point index: the bytes before it
+              # that start a character.
+              cp-at (fn [off] (+ lead (count |(not= (band $ 0xC0) 0x80) (string/slice s 0 off))))
+              modes (when plain [{:uncontracted (map |(let [c (cp-at $)] [c (inc c)]) plain)}])
+              o ((tr/run t :forward (string (if before " " "") s (if after " " "")) nil modes) :output)
               o (if (and before (string/has-prefix? "⠀" o)) (string/slice o (length "⠀")) o)
               o (if (and after (string/has-suffix? "⠀" o)) (string/slice o 0 (- (length o) (length "⠀"))) o)]
           (put fwd-cache key o) o)))
-  (defn word-ok? [word from to]
-    (= (forward word (and space-before (= from 0)) (and space-after (= to n)))
-       (cells/utf8-encode (slice cs from to))))
+  (defn word-ok? [word from to &opt plain]
+    (def before (and space-before (= from 0)))
+    (def after (and space-after (= to n)))
+    (def want (cells/utf8-encode (slice cs from to)))
+    (or (= (forward word before after) want)
+        (and plain (not (empty? plain)) (= (forward word before after plain) want))))
+  # Letters read one by one, from wpstart on, as offsets in the word.
+  (defn plain-in [plain wpstart]
+    (seq [o :in plain :when (>= o wpstart)] (- o wpstart)))
+  # A piece that is one letter, written as a letter.
+  (defn letter-piece? [pr]
+    (def ps (cells/utf8-decode pr))
+    (and (= 1 (length ps)) (g/letter-cp? (in ps 0))))
   (def buckets @{})
   (var low 0)
   (defn push [state]
@@ -481,8 +505,10 @@
         (if (empty? b) (do (put buckets low nil) (++ low)) (set r (array/pop b)))
         (++ low)))
     r)
-  # state: [cost pos print prev-piece final word-start word-print-start word-joined]
-  (push [0 0 "" nil false 0 0 false])
+  # state: [cost pos print prev-piece final word-start word-print-start
+  #         word-joined plain], plain (lenient only) the byte offsets in
+  #         print of letters read one by one
+  (push [0 0 "" nil false 0 0 false []])
   (def seen @{})
   (var tried 0)
   (var found nil)
@@ -490,21 +516,25 @@
   (while (and (nil? found) (< expansions limit))
     (def state (pop))
     (unless state (break))
-    (def [cost pos print prev final wstart wpstart wjoined] state)
+    (def [cost pos print prev final wstart wpstart wjoined plain] state)
     (++ expansions)
     (cond
       final
       (do (++ tried)
-        (when (= (forward print space-before space-after) chunk) (set found @{:text print :cost cost})))
+        (when (or (= (forward print space-before space-after) chunk)
+                  (and lenient (not (empty? plain))
+                       (= (forward print space-before space-after plain) chunk)))
+          (set found @{:text print :cost cost})))
       (= pos n)
       (let [w (string/slice print wpstart)]
-        (when (or wjoined (word-ok? w wstart n))
+        (when (or wjoined (word-ok? w wstart n (plain-in plain wpstart)))
           (push [(+ cost (word-cost lexicon w) (spelling-cost lexicon print " "))
-                 n print prev true wstart wpstart wjoined])))
+                 n print prev true wstart wpstart wjoined plain])))
       # The same print at the same place is the same state, unless the
-      # piece before it constrains what may follow differently.
-      (unless (seen [pos print (and prev (prev :ends)) wjoined])
-        (put seen [pos print (and prev (prev :ends)) wjoined] true)
+      # piece before it constrains what may follow differently (or,
+      # lenient, the letters spelled out differ).
+      (unless (seen [pos print (and prev (prev :ends)) wjoined plain])
+        (put seen [pos print (and prev (prev :ends)) wjoined plain] true)
         (each [k pr0 p] (lookup t cs pos)
           (def pr (if (and (string/has-suffix? " " print) (string/has-prefix? " " pr0))
                     (string/slice pr0 1) pr0))
@@ -535,8 +565,10 @@
           (def closed
             (when-let [i (string/find " " pr)]
               (string/slice np wpstart (+ (length print) i))))
+          (def spelled (and lenient (letter-piece? pr)))
           (unless needs-space
-            (push [(+ base (if closed (word-cost lexicon closed) 0)) (+ pos k) np p false ws wps wj]))
+            (push [(+ base (if closed (word-cost lexicon closed) 0)) (+ pos k) np p false ws wps wj
+                   (if spelled [;plain (length print)] plain)]))
           (when may-space
             # A space here ends the word so far: check it alone, unless
             # the table says which spaces vanish: then the space is there
@@ -544,7 +576,7 @@
             # depends on the other.
             (def w (string/slice print wpstart))
             (def joining (truthy? (t :search-space-ok)))
-            (when (or wjoined joining (word-ok? w wstart pos))
+            (when (or wjoined joining (word-ok? w wstart pos (plain-in plain wpstart)))
               (def sp (string print " " pr))
               # The word now open: after the last space in the piece, if
               # it has one (the joins the next word), else the piece.
@@ -558,7 +590,8 @@
               (push [(+ base0 (if joining 1.5 2) (word-cost lexicon w) (if closed2 (word-cost lexicon closed2) 0)
                         (spelling-cost lexicon print (string " " pr)))
                      (+ pos k) sp p false ws2 wps2
-                     (or joining (joiner? pr0) (truthy? (string/find " " pr)))])))))))
+                     (or joining (joiner? pr0) (truthy? (string/find " " pr)))
+                     (if spelled [;plain (inc (length print))] plain)])))))))
   (when found (put found :tried tried) (put found :expansions expansions))
   found)
 
@@ -642,8 +675,32 @@
           (set found text)))))
   found)
 
+(def- spelled-margin
+  "How much cheaper a reading with contractions declined must be to
+  replace the code's own reading."
+  4)
+
+(defn- best-reading
+  "The code's own reading of a chunk, unless it is poor (a word nobody
+  knows) and reading some contractions as declined is clearly better:
+  ⠁⠝⠙ is and spelled out, though G3M could write aneed so. With no
+  reading of its own, the one with contractions declined."
+  [t ch lexicon limit before after]
+  (defn read [lenient]
+    (read-chunk t ch :lexicon lexicon :limit limit :space-before before
+                :space-after after :lenient lenient))
+  (def strict (read false))
+  (cond
+    (nil? strict) (read true)
+    (<= (strict :cost) spelled-margin) strict
+    (let [spelled (read true)]
+      (if (and spelled (< (+ (spelled :cost) spelled-margin) (strict :cost)))
+        spelled
+        strict))))
+
 (defn- read-plain [t braille lexicon limit &opt index memo]
-  # Chunks at blanks; those that can't be read are left as braille.
+  # Chunks at blanks; those that can't be read, even as spelling out
+  # what the code contracts, are left as braille.
   (def out @[])
   (var unread 0)
   (def chs (string/split "⠀" braille))
@@ -659,8 +716,7 @@
         (def r (if-let [m (and memo (memo key))]
                  (m :reading)
                  (let [r (or (when-let [x (and index (read-indexed t index ch before after))] {:text x})
-                             (read-chunk t ch :lexicon lexicon :limit limit
-                                         :space-before before :space-after after))]
+                             (best-reading t ch lexicon limit before after))]
                    (when memo (put memo key {:reading (when r {:text (r :text)})}))
                    r)))
         (if r

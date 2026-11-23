@@ -62,13 +62,23 @@
     (let [v ((r :to) m)] (when v (tb/units v dir)))))
 
 (defn- default-guard [m]
-  # Modes: no contractions anywhere, or not in the word at the cursor.
+  # Modes: no contractions anywhere, or not in the word at the cursor,
+  # or not over the characters a caller marks {:uncontracted spans}.
   (def ctx (m :ctx))
-  (def contraction (index-of :contraction (get m :tags [])))
-  (not (and contraction
-            (or (index-of :no-contractions (ctx :modes))
-                (when-let [cw (ctx :cursor-word)]
-                  (and (< (m :start) (cw 1)) (> (m :end) (cw 0))))))))
+  (def tags (get m :tags []))
+  (def contraction (index-of :contraction tags))
+  (and
+    (not (and contraction
+              (or (index-of :no-contractions (ctx :modes))
+                  (when-let [cw (ctx :cursor-word)]
+                    (and (< (m :start) (cw 1)) (> (m :end) (cw 0)))))))
+    # Not every table tags its contractions, but every contraction
+    # writes more than one character: so none of those may touch a
+    # marked character, except a run of letters written as letters.
+    (not (when-let [u (ctx :uncontracted)]
+           (and (> (- (m :end) (m :start)) 1)
+                (not (index-of :letters tags))
+                (some |(in u $) (range (m :start) (m :end))))))))
 
 (defn- make-check [d]
   # Called from the PEG for each rule whose :here (and :after) matched.
@@ -289,6 +299,14 @@
                            a))})
   (when (and cursor (index-of :compbrl-at-cursor (ctx :modes)) (> n 0))
     (put ctx :cursor-word (word-around cps (min cursor (dec n)) word?)))
+  # {:uncontracted [[start end] ...]} among the modes: code point spans
+  # written without contractions (what a braille writer chose to spell
+  # out). Forward only.
+  (when (= dir :forward)
+    (when-let [u (find |(and (dictionary? $) ($ :uncontracted)) (ctx :modes))]
+      (def a (array/new-filled n false))
+      (each [s e] (u :uncontracted) (for i (max 0 s) (min n e) (put a i true)))
+      (put ctx :uncontracted a)))
   (unless (d :check) (put d :check (make-check d)))
   (put ctx :dirtable d)
   (put ctx :candidates @{})
