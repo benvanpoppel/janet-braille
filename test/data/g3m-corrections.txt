@@ -34,6 +34,16 @@ lure	⠇⠿⠑
 pointe	⠏⠕⠊⠝⠞⠑
 pointed	⠏⠞⠫
 sgh	⠰⠎⠛⠓
+# No contractions in letters after a digit; before one they stay
+4chan	⢙⠉⠓⠁⠝
+3more	⢉⠍⠕⠗⠑
+3m	⢉⠍
+15th	⢁⢑⠞⠓
+1st	⢁⠎⠞
+2nd	⢃⠝⠙
+4x4	⢙⠭⢙
+fish2	⠋⠊⠩⢃
+fish2more	⠋⠊⠩⢃⠍⠕⠗⠑
 # Consonant clusters standing alone take the letter sign (§6.1e)
 gh	⠰⠛⠓
 Mr. Smith	⠰⡍⠗⠲⠀⡎⠍⠊⠹

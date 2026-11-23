@@ -572,22 +572,7 @@
           (def base0 (+ cost 1 (* 2 (length (string/find-all " " (string/trim pr))))
                         (if (string/has-prefix? " " pr) 2 0)
                         (if (and (string/has-suffix? " " pr) (not= pr " ")) 1 0)))
-          # In letters straight after a digit, a sign standing for more
-          # letters than it has cells is rarely meant: 3m, 2nd and 4x4,
-          # not 3more, 2need and 4it4, which the braille can't tell from
-          # them. The ordinals' st and th are the exception (1st, 5th).
-          (def run-start
-            (do (var i (length print))
-              (while (and (> i 0) (<= 97 (bor (in print (dec i)) 32) 122)) (-- i))
-              i))
-          (def sign-after-digit
-            (and (> run-start 0) (<= 48 (in print (dec run-start)) 57)
-                 (not (string/find " " pr))
-                 (> (count |(<= 97 (bor $ 32) 122) pr) k)
-                 (not (index-of (string/ascii-lower pr) ["st" "th"]))))
-          (def base (+ base0 (spelling-cost lexicon print pr)
-                       # More than letters nobody knows can cost (nd).
-                       (if sign-after-digit 30 0)))
+          (def base (+ base0 (spelling-cost lexicon print pr)))
           (def joined (or (empty? print) (string/has-suffix? " " print) (string/has-prefix? " " pr)))
           (def needs-space (and (not joined)
                                 (or (and prev (= (prev :ends) :boundary) (letter-at? pr false))

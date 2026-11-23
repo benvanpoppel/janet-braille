@@ -110,6 +110,9 @@ Made in both en-g3m.ctb and the Janet table (tested in
 
 - **-ure after d** stays (endure, procedure).
 - **IA in a capital phrase**, above.
+- **No contractions in letters straight after a digit** (4chan
+  ⢙⠉⠓⠁⠝, 15th ⢁⢑⠞⠓, 3more ⢉⠍⠕⠗⠑), so that 3m and 3more differ. Before
+  a digit they stay (fish2 ⠋⠊⠩⢃). `after-digit-guard`.
 - **Clusters of consonants standing alone take the letter sign**
   (no a, e, i, o, u or y): gh ⠰⠛⠓, bg ⠰⠃⠛, Mr. ⠰⡍⠗⠲, hmm, nth, and
   with 's (Mr's ⠰⡍⠗⠄⠎). Not after an apostrophe (they'll), nor in a

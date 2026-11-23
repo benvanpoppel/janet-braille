@@ -240,6 +240,19 @@
     false
     true))
 
+(defn- after-digit-guard
+  "No contractions in letters straight after a digit (4chan ⢙⠉⠓⠁⠝, 15th
+  ⢁⢑⠞⠓, 3more ⢉⠍⠕⠗⠑). Before a digit they stay (fish2 ⠋⠊⠩⢃)."
+  [m]
+  (def cps (get-in m [:ctx :cps]))
+  (not (and (or (index-of :sign (m :tags)) (index-of :able-stem (m :tags)))
+            (> (- (m :end) (m :start)) 1)
+            (g/letter-cp? (in cps (m :start)))
+            (let [i (do (var i (dec (m :start)))
+                      (while (and (>= i 0) (g/letter-cp? (in cps i))) (-- i))
+                      i)]
+              (and (>= i 0) (<= 48 (in cps i) 57))))))
+
 (defn- tag? [seg tag] (index-of tag (get seg :tags [])))
 
 # ------------------------------------------------------------------
@@ -372,7 +385,7 @@
     # Match lower case, and read ’ as ' (liblouis writes both as ⠄).
     :fold (fn [c] (if (= c 0x2019) 39 (g/lower-cp c)))
     :grammar grammar
-    :guards [caps-guard ;(caps :guards) ;(emph :guards)]
+    :guards [caps-guard after-digit-guard ;(caps :guards) ;(emph :guards)]
     # Emphasis (§1.4) last: its indicators go between the finished signs.
     :hooks [short-sign-hook ;(caps :hooks) silent-e-hook ;(emph :hooks)]
     :emphasis (emph :emphasis)
