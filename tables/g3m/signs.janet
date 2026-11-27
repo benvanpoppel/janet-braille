@@ -1592,6 +1592,7 @@
    {:here "wholly" :to "456-156-456"}
    {:here "whom" :to "156-134" :at :word}
    {:here "whomsoever" :to "156-134-234-5-15" :at :word}
+   {:here "whomever" :to "156-134-5-15" :at :word}
    {:here "whose" :to "45-156" :at :word :joins :next
     :join-except [:lower-prefix]}
    {:here "why" :to "5-1246" :at :word :joins :next
