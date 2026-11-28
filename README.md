@@ -384,8 +384,13 @@ bin/braille -l                                   # the tables
 `-t`/`--table` is a table name or file (default ueb-g2); `-b`/`--back`
 reads braille back. A table read back by search (G3M) prefers readings
 made of real words, from its own word list; `-w`/`--words FILE` (or
-`BRAILLE_WORDS` in the environment) sets another, and `-w none` none. `jpm install`
-installs it as `braille`, with the tables.
+`BRAILLE_WORDS` in the environment) sets another, and `-w none` none.
+
+`make install` installs it for Dot, with no sudo: the library, tables
+and word lists in `~/.dot.d/janet`, where Dot looks for modules first,
+and the command as `~/.dot.d/bin/braille`. `make uninstall` takes it
+out. `jpm install` instead installs it for every Janet program, as
+`braille`, with the tables.
 
 ## Tables
 
