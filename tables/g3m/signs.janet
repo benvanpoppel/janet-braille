@@ -423,16 +423,18 @@
     :tags [:special]}
    {:here "at" :to "3" :at :word :needs-next-word true :joins :next}
    {:here "ate" :to "23456" :at :not-start :word-ends (ends "ate 23456") :before :consonant}
-   {:here "ated" :to "6-1246" :at :not-start :word-ends (ends "ated 6-1246")}
-   {:here "ater" :to "6-12456" :at :not-start :word-ends (ends "ater 6-12456")}
-   {:here "ates" :to "6-156" :at :ends}
-   {:here "ating" :to "6-346" :at :not-start :word-ends (ends "ating 6-346")}
+   # The dot-6 family is -ATE and an ending (§4.8), so not where the A
+   # belongs to OA (floating, boater, coated): no word has -ATE after O.
+   {:here "ated" :to "6-1246" :at :not-start :word-ends (ends "ated 6-1246") :not-before ["o"]}
+   {:here "ater" :to "6-12456" :at :not-start :word-ends (ends "ater 6-12456") :not-before ["o"]}
+   {:here "ates" :to "6-156" :at :ends :not-before ["o"]}
+   {:here "ating" :to "6-346" :at :not-start :word-ends (ends "ating 6-346") :not-before ["o"]}
    {:here "ation" :to "6-3456" :at :not-start :word-ends (ends "ation 6-3456")}
    {:here "ational" :to "6-3456-123" :at :not-start :word-ends (ends "ational 6-3456-123")}
    {:here "ationalit" :to "6-3456-46" :at :not-start :word-ends (ends "ationalit 6-3456-46")}
    {:here "ativ" :to "6-1236" :at :not-start :word-ends (ends "ativ 6-1236")
     :tags [:silent-e]}
-   {:here "ator" :to "6-246" :at :not-start :word-ends (ends "ator 6-246")}
+   {:here "ator" :to "6-246" :at :not-start :word-ends (ends "ator 6-246") :not-before ["o"]}
    {:here "attribut" :to "1-23456-1235-12-2345" :after ["a" "e" "i" "o"]
     :tags [:silent-e]}
    {:here "atur" :to "6-1235" :at :not-start :word-ends (ends "atur 6-1235")
@@ -638,6 +640,8 @@
    {:here "eand" :to true :at :inside}
    {:here "ear" :to "15-345" :word-starts ["" "un"]}
    {:here "ear" :to "15-345" :before ["lin"]}
+   # EAT is no -ATE: eating, eater.
+   {:here "eat" :to true :at :begins}
    {:here "ect" :to "14-2345" :before ["f" "j" "l" "r" "t"]}
    {:here "ed" :to "1246"}
    {:here "ed" :to true :at :word}
