@@ -242,3 +242,9 @@ x⠁y	⠰⠭⣿⠁⣿⠰⠽
 (⠁⠃)	⢆⣿⠁⠃⣿⡰
 the cells ⠀⠿⠀ and	⠮⠉⠑⠿⠎⠀⣿⠀⠿⠀⣿⠀⠯
 1⠃2	⢁⣿⠃⣿⢃
+# HAVEN'T, HADN'T and SHAN'T are their word's sign and dot 3 (§3.9)
+haven't	⠓⠄
+I haven't been	⡊⠀⠓⠄⠀⠸⠆
+hadn't	⠸⠓⠄
+shan't	⠩⠄
+it shan't	⠭⠩⠄

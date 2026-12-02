@@ -784,6 +784,7 @@
    {:here "great" :to "1245-1235-2345"}
    {:here "groom" :to true}
    {:here "group" :to "1245-1234"}
+   {:here "hadn't" :to "456-125-3" :at :word}
    {:here "had" :to "456-125" :at :word :joins :next
     :join-except [:lower-prefix]}
    {:here "half" :to "125-123-124"}
@@ -794,6 +795,7 @@
    # like WASN'T: a word sign of its own, not sequencing
    {:here "hasn't" :to "236-3" :at :word :no-join-before true}
    {:here "have" :to "125" :at :word :joins :next :join-only ["the"]}
+   {:here "haven't" :to "125-3" :at :word}
    {:here "having" :to "4-125" :at :word :joins :next
     :join-except [:lower-prefix]}
    {:here "he" :to "4-236" :at :word :joins :next
@@ -1336,6 +1338,7 @@
    {:here "severally" :to "456-1356-456" :at :word}
    {:here "sex" :to "234-1346"}
    {:here "sh" :to "146" :at :part}
+   {:here "shan't" :to "146-3" :at :word}
    {:here "shall" :to "146" :at :word :joins :next :join-only ["the"]}
    {:here "shalt" :to "146-2345" :at :word}
    {:here "shar" :to "45-146" :after ["abil" "abl" "e" "ing"]
