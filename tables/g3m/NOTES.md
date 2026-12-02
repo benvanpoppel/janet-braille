@@ -120,9 +120,21 @@ Made in both en-g3m.ctb and the Janet table (tested in
   ⢙⠉⠓⠁⠝, 15th ⢁⢑⠞⠓, 3more ⢉⠍⠕⠗⠑), so that 3m and 3more differ. Before
   a digit they stay (fish2 ⠋⠊⠩⢃). `after-digit-guard`.
 - **Clusters of consonants standing alone take the letter sign**
-  (no a, e, i, o, u or y): gh ⠰⠛⠓, bg ⠰⠃⠛, Mr. ⠰⡍⠗⠲, hmm, nth, and
-  with 's (Mr's ⠰⡍⠗⠄⠎). Not after an apostrophe (they'll), nor in a
-  word in capitals (TV ⡞⡧, uncontracted anyway). In this table it is
+  (no a, e, i, o, u or y): gh ⠰⠛⠓, bg ⠰⠃⠛, Lt ⠰⡇⠞, hmm, nth, and
+  with 's (Lt's ⠰⡇⠞⠄⠎). Not after an apostrophe (they'll), nor in a
+  word in capitals (TV ⡞⡧, uncontracted anyway), nor in the titles
+  Mr, Mrs, Ms, Mx, St and Rt, which read as no sign (Mr. ⡍⠗⠲; `titles`;
+  in the ctb, 28 `context` rules ahead of the cluster ones, any case
+  for the first letter), nor Dr, too frequent for one: DURE alone is
+  written out instead (⠙⠥⠗⠑). Fr, Sr, Lt and Cpl keep it (FRIEND,
+  SURE, LET, COUPLE), as do Jr, Snr, Jnr, Sgt and Pvt.
+- **Braille in the print is written as itself**, each run between
+  full cells: see ⠞⠁⠃ here ⠎⠑⠑⠀⣿⠞⠁⠃⣿⠀⠐⠓ (§2). `verbatim-braille-rule`;
+  in the ctb, a `noback sign` for each of the 256 characters and one
+  `context` rule on a class of them. Back-search reads the cells
+  between two ⣿ as they stand: a `:literal` entry in `:search-spans`
+  (braille/search), which reads the rest with a symbol (#, | and so
+  on, one not otherwise in the braille) in each span's place. In this table it is
   one test (`consonant-cluster?`); the ctb has six `context` rules on
   a consonant class, which cover any cluster (it first listed the
   1,200 found in the test word lists). The other letter-sign strings

@@ -194,6 +194,15 @@
         (when (and closes (> depth 0)) (-- depth)))))
   closes)
 
+(def verbatim-braille-rule
+  "Braille characters in the print are written as themselves, each run
+  between full cells, ⣿ (§2): the cells ⠞⠁⠃ in a sentence are
+  ⣿⠞⠁⠃⣿."
+  {:here ~(some (* "\xE2" (range "\xA0\xA3") (range "\x80\xBF")))
+   :to (fn [m] (string "⣿" (m :match) "⣿"))
+   :tags [:symbol :verbatim]
+   :back false})
+
 (def quote-rules
   "Whatever print uses for an apostrophe is ⠄ (the fold reads ’ as '); a
   ’ is the closing single quote ⣠ only where it closes a ‘ (§2)."
@@ -211,6 +220,13 @@
   (and (> (length w) 1)
        (all |(index-of $ (string/bytes "bcdfghjklmnpqrstvwxz")) w)))
 
+(def- titles
+  "Titles that are clusters but read as no sign without the letter sign,
+  so take none (§6.1e): Mr, Mrs, Ms, Mx, St, Rt, and Dr, as DURE alone
+  is written out. Fr, Sr, Lt and the like keep it, since ⡋⠗ is FRIEND,
+  ⡎⠗ SURE, ⡇⠞ LET."
+  {"mr" true "mrs" true "ms" true "mx" true "st" true "rt" true "dr" true})
+
 (defn- plain-letters?
   "Every character of s one of the plain letters a-z: the letter sign
   is for those, which could read as signs; a modified letter (é) can't."
@@ -227,7 +243,8 @@
    {:here ~(some :letter)
     :when (fn [m] (and (plain-letters? (m :match-folded))
                        (or (contraction-set (m :match-folded))
-                           (consonant-cluster? (m :match-folded)))
+                           (and (consonant-cluster? (m :match-folded))
+                                (not (titles (m :match-folded)))))
                        (letsign-ok? m (> (length (m :match-folded)) 1))))
     :to (fn [m] (string "56-" (plain-dots (m :match-folded))))
     :tags [:letters :letsign]}])
@@ -418,7 +435,9 @@
     # A capital phrase reads as lower case, then goes into capitals; IA
     # is spelt out before its close (see caps-guard).
     :search-spans [{:open "⠠⠠" :close "⠠⠄" :print string/ascii-upper
-                    :respell [["⠊⠁⠄" "⠠⠄"] ["⠊⠁$" "⠠"]]}]
+                    :respell [["⠊⠁⠄" "⠠⠄"] ["⠊⠁$" "⠠"]]}
+                   # braille quoted verbatim (§2)
+                   {:open "⣿" :close "⣿" :literal true}]
     :name "G3M flat"
     # Match lower case, and read ’ as ' (liblouis writes both as ⠄).
     :fold (fn [c] (if (= c 0x2019) 39 (g/lower-cp c)))
@@ -437,6 +456,7 @@
             {:here "ear" :to "15-345" :when (fn [_] (not ear-as-ea))}
             ;letsign-rules
             ;quote-rules
+            verbatim-braille-rule
             (b/char-map letters :tags [:letter])
             (b/char-map digits :tags [:digit])
             (b/char-map symbols :tags [:symbol])]))

@@ -22,6 +22,12 @@
    "and some of his servants are to be in the house by the end of next week."
    "A SCANDAL IN BOHEMIA" "AUSTRALIA'S FAVOURITE!" "SEE JULIA." "“THE BIG CAT,” she said."
    "Mr. Smith and the gh sound"
+   # Titles: no letter sign where nothing else reads them, and kept where it does
+   "Mrs Smith" "Ms Smith" "Mx Smith" "St Paul" "Mr's hat" "Dr Smith" "Fr Brown" "Lt Col"
+   "MRS SMITH WENT" "Dr Smith" "Dr's" "dure" "Dure"
+   # Braille quoted verbatim, between full cells
+   "see ⠞⠁⠃ here" "A ⡍⠗ b" "“⠞⠁⠘⠱⠲” came through" "x⠁y" "the cells ⠀⠿⠀ and"
+   "THE BIG ⠃ CAT" "(⠁⠃)" "Mrs ⠍⠗⠎, Dr ⡙⠗." "# and ⠁" "⠁" "HE SAID ⣰⢀⡂⠠⠠⠄ OK"
    # Signs that could also be a word and an apostrophe (could')
    "couldn't" "didn't" "doesn't" "mightn't" "mustn't" "needn't" "shouldn't" "wouldn't"
    "Couldn't" "I couldn't go." "He didn't, but she won't." "the dogs' bowls"

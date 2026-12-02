@@ -630,6 +630,8 @@
    {:here "down" :to "456-256" :at :word-start}
    {:here "duc" :to "145-14" :before '(* :letter :letter)
     :after ["e" "i" "t"] :tags [:silent-e]}
+   # DURE standing alone is written out, so that ⡙⠗ is only Dr (§6.1e)
+   {:here "dure" :to true :at :word}
    {:here "during" :to "5-256" :at :word :joins :next
     :join-except [:lower-prefix]}
    {:here "dwell" :to "145-2456-15-123456" :at :word-start}

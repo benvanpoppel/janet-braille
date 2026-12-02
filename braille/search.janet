@@ -766,7 +766,7 @@
   close is read on its own and then given to :print (a capital phrase is
   read as lower case and then put in capitals)."
   [t braille]
-  (def defs (get t :search-spans []))
+  (def defs (filter |(not ($ :literal)) (get t :search-spans [])))
   (def parts @[])
   (var rest braille)
   (while (not (empty? rest))
@@ -825,14 +825,7 @@
           (array/push out [b nil "" ""])))))
   out)
 
-(defn back-translate
-  "Back-translate braille with table t by search. Chunks that can't be
-  read are left as braille. Options: :lexicon, a table of known words
-  (lower case) to prefer; :limit, search steps per chunk; :index, a
-  word index (build-word-index) to read known words by lookup; :memo, a
-  table the caller keeps, where chunk readings are remembered;
-  :loose-blanks, check readings of spans ignoring blank cells."
-  [t braille &named lexicon limit index memo loose-blanks]
+(defn- read-spans [t braille lexicon limit index memo loose-blanks]
   (def parts (spans t braille))
   (defn plain []
     (let [[text unread] (read-plain t braille lexicon limit index memo)]
@@ -859,3 +852,61 @@
           (when (some (fn [[_ d before after]] (and d (not (empty? (string before after))))) g)
             (read-parts g)))
         (plain))))
+
+(defn- literal-span
+  "The first span of quoted braille in `braille`, by the table's
+  :search-spans entry with :literal true: [start end inner]."
+  [t braille]
+  (when-let [d (find |($ :literal) (get t :search-spans []))
+             i (string/find (d :open) braille)
+             j (string/find (d :close) braille (+ i (length (d :open))))]
+    [i (+ j (length (d :close))) (string/slice braille (+ i (length (d :open))) j) d]))
+
+(defn- read-literals
+  "Braille with spans quoted verbatim (:literal in :search-spans, ⣿⠁⠃⣿
+  in G3M): each span stands in the reading as a symbol that isn't
+  otherwise in the braille (from the entry's :stand-ins), so what's
+  around it reads as it would beside any symbol; the span's cells are
+  then put in the symbol's place."
+  [t braille read]
+  (def lits @[])
+  (var rest braille)
+  (def pieces @[])
+  (var hit (literal-span t rest))
+  (while hit
+    (def [i j inner d] hit)
+    (array/push pieces (string/slice rest 0 i) d)
+    (array/push lits inner)
+    (set rest (string/slice rest j))
+    (set hit (literal-span t rest)))
+  (array/push pieces rest)
+  (def d (find |($ :literal) (get t :search-spans [])))
+  (def around (string ;(filter string? pieces)))
+  (def stand-in
+    (find (fn [[c br]] (and (not (empty? br)) (nil? (string/find br around))
+                            (not (string/find c (string ;lits)))))
+          (map (fn [c] [c ((tr/run t :forward c) :output)])
+               (get d :stand-ins ["#" "|" "@" "~" "^" "\\"]))))
+  (when stand-in
+    (def [c br] stand-in)
+    (def r (read (string ;(map |(if (string? $) $ br) pieces))))
+    (def parts (string/split c (r :text)))
+    (when (= (length parts) (inc (length lits)))
+      (put r :text (string ;(seq [k :range [0 (length parts)]]
+                              (string (in parts k) (get lits k "")))))
+      r)))
+
+(defn back-translate
+  "Back-translate braille with table t by search. Chunks that can't be
+  read are left as braille. Options: :lexicon, a table of known words
+  (lower case) to prefer; :limit, search steps per chunk; :index, a
+  word index (build-word-index) to read known words by lookup; :memo, a
+  table the caller keeps, where chunk readings are remembered;
+  :loose-blanks, check readings of spans ignoring blank cells."
+  [t braille &named lexicon limit index memo loose-blanks]
+  (if-let [r (and (literal-span t braille)
+                  (read-literals t braille
+                                 |(back-translate t $ :lexicon lexicon :limit limit :index index
+                                                  :memo memo :loose-blanks loose-blanks)))]
+    r
+    (read-spans t braille lexicon limit index memo loose-blanks)))
