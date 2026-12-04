@@ -502,3 +502,31 @@ Candidates to make private. Some are deliberate API for table writers
 8. **Documentation** (3.1, 6.2) and **tests** (7.1, 7.3): one list of
    table options, the README split, `jpm test` running the tests.
 9. **Speed** (section 8): profile back-search before changing it.
+
+# 11. Status, 5 December 2026
+
+Done, with the commit that did it:
+
+- 1.1 the no-break space hang (8cc592b); 1.2 the index clean-up
+  (8bad6fa); 1.3 escapes read back, and 5.4 the escape module
+  (3a3c2b3); 1.4 to 1.8 (25501e8).
+- 6.1 the licence: GPL 3 or later (b89b59e).
+- 2.1 to 2.4 the renames (6f24976).
+- 4.1 the install layout: tables and data inside braille/ (ab4e95a;
+  Dot 7e7dd9d).
+- 5.1 G3M without sequencing built from G3M (a36caac).
+- 5.2, 5.3, 5.5 shared helpers (0926c14).
+- 3.1 to 3.4 and 6.2 the API and README (643d3a3).
+- 4.2 to 4.4 and section 9, private names (646a72f).
+- 7.1 and 7.3 tools apart from tests (acb3ee9); 7.2's tests
+  (test-api, test-escape, test-characters and additions to the others).
+
+Not done:
+
+- 2.5 settings declaring their choices: -S's descriptions already list
+  them.
+- 4.4 UEB's edition: ueb-g2 cites the 2nd edition (2013), the accents
+  module the 3rd (2024).
+- 6.2's split of the README into a reference and a shorter README.
+- Section 8, speed: back-search's lookup cache and the rest, only if
+  the Pi asks for it.
