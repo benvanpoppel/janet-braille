@@ -734,6 +734,21 @@
         spelled
         strict))))
 
+(defn- inside-variants
+  "A chunk with each of the table's :back-inside pairs [typed written]
+  applied where typed has cells on both sides: braille a writer may
+  type for what the table writes there (G3M's slash ⣌ for ⠐⠂ between
+  letters)."
+  [t ch]
+  (seq [[typed written] :in (get t :back-inside [])
+        :let [n (length typed)
+              hits (filter |(and (> $ 0) (< (+ $ n) (length ch))) (string/find-all typed ch))]
+        :when (not (empty? hits))]
+    (var out ch)
+    (each i (reverse hits)
+      (set out (string (string/slice out 0 i) written (string/slice out (+ i n)))))
+    out))
+
 (defn- read-plain [t braille lexicon limit &opt index memo]
   # Chunks at blanks; those that can't be read, even as spelling out
   # what the code contracts, are left as braille.
@@ -749,10 +764,13 @@
         # reading depends only on the chunk, the blanks around it and
         # the limit, so failures are remembered too.
         (def key [ch before after limit])
+        (defn read-chunk [ch]
+          (or (when-let [x (and index (read-indexed t index ch before after))] {:text x})
+              (best-reading t ch lexicon limit before after)))
         (def r (if-let [m (and memo (memo key))]
                  (m :reading)
-                 (let [r (or (when-let [x (and index (read-indexed t index ch before after))] {:text x})
-                             (best-reading t ch lexicon limit before after))]
+                 (let [r (or (read-chunk ch)
+                             (some read-chunk (inside-variants t ch)))]
                    (when memo (put memo key {:reading (when r {:text (r :text)})}))
                    r)))
         (if r
@@ -841,9 +859,14 @@
     # (but for blanks, with :loose-blanks: emphasis taken out of the
     # braille may have kept words from joining).
     (def no-blanks |(string/replace-all "⠀" "" $))
-    (when (if loose-blanks
-            (= (no-blanks ((tr/run t :forward text) :output)) (no-blanks braille))
-            (= ((tr/run t :forward text) :output) braille))
+    (def out ((tr/run t :forward text) :output))
+    # The braille as typed, or with each chunk's :back-inside cells as
+    # the table writes them
+    (def written (string/join (map |(or (last (inside-variants t $)) $) (string/split "⠀" braille)) "⠀"))
+    (when (some (fn [br] (if loose-blanks
+                           (= (no-blanks out) (no-blanks br))
+                           (= out br)))
+                [braille written])
       @{:text text :unread unread}))
   (if (and (= 1 (length parts)) (nil? (get-in parts [0 1])))
     (plain)

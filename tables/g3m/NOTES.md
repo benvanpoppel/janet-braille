@@ -134,7 +134,12 @@ Made in both en-g3m.ctb and the Janet table (tested in
   `context` rule on a class of them. Back-search reads the cells
   between two ⣿ as they stand: a `:literal` entry in `:search-spans`
   (braille/search), which reads the rest with a symbol (#, | and so
-  on, one not otherwise in the braille) in each span's place. In this table it is
+  on, one not otherwise in the braille) in each span's place.
+- **A slash typed as ⣌ between letters reads as ⠐⠂**, which is what
+  G3M writes there (devic⣌⠰⠑ reads devic/e). `:back-inside` in the
+  table: back-search tries a chunk that can't be read with those cells
+  replaced, and accepts a span's reading against either form. Janet
+  table only (reading). In this table it is
   one test (`consonant-cluster?`); the ctb has six `context` rules on
   a consonant class, which cover any cluster (it first listed the
   1,200 found in the test word lists). The other letter-sign strings

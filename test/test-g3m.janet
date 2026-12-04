@@ -107,6 +107,13 @@
   (def got ((b/back-search t2 ((b/translate t2 text) :braille)) :text))
   (unless (= got want) (++ failures) (eprintf "%s %s, %s: want %s got %s" setting value text want got)))
 (b/set-table-setting tpath "dropped-e" "keep")
+
+# A slash typed as ⣌ between letters reads as the ⠐⠂ G3M writes there;
+# elsewhere ⣌ is the slash as written
+(each [braille want] [["⠙⠑⠧⠊⠉⣌⠰⠑" "devic/e"] ["⠯⣌⠪" "and/or"] ["⠽⠱⣌⠈⠝" "yes/no"]
+                      ["⠠⠠⠙⠑⠧⠊⠉⣌⠰⠑⠀⠮⠠⠄" "DEVIC/E THE"] ["⢲⣌⠗⠥⠝" "./run"] ["⣌" "/"]]
+  (def got ((b/back-search t braille) :text))
+  (unless (= got want) (++ failures) (eprintf "typed slash %s: want %s got %s" braille want got)))
 (b/set-table-setting tpath "ise-ize" "word-list")
 
 (if (zero? failures)

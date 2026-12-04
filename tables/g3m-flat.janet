@@ -438,6 +438,8 @@
                     :respell [["⠊⠁⠄" "⠠⠄"] ["⠊⠁$" "⠠"]]}
                    # braille quoted verbatim (§2)
                    {:open "⣿" :close "⣿" :literal true}]
+    # A slash typed as ⣌ between letters reads as the ⠐⠂ written there (§2)
+    :back-inside [["⣌" "⠐⠂"]]
     :name "G3M flat"
     # Match lower case, and read ’ as ' (liblouis writes both as ⠄).
     :fold (fn [c] (if (= c 0x2019) 39 (g/lower-cp c)))
