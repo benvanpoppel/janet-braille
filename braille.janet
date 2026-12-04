@@ -383,13 +383,13 @@
     w))
 
 (defn- respell
-  "The table's :back-respell, word by word: (respell word helpers) gives
+  "The table's :search-respell, word by word: (respell word helpers) gives
   a word's preferred spelling (lower case in, lower case out), or nil.
   helpers: :known? (the lexicon knows a word) and :same? (two words give
   the same braille). A change is kept only where the word gives the same
   braille, and the whole text too; emphasis spans move with the text."
   [t lex r]
-  (def f (t :back-respell))
+  (def f (t :search-respell))
   (def text (r :text))
   (if (or (nil? f) (nil? text)) r
     (do

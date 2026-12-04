@@ -79,7 +79,7 @@
   [s]
   (string/join (map |(or (letters (string/from-bytes $)) (symbols (string/from-bytes $)) "0") s) "-"))
 
-(defn- alone?
+(defn- not-part?
   "No letter on either side (the letter sign's test)."
   [m]
   (not (words/part? m)))
@@ -163,7 +163,7 @@
   [m &opt group]
   (def cps (get-in m [:ctx :cps]))
   (def before (get cps (dec (m :start))))
-  (and (alone? m)
+  (and (not-part? m)
        (or group
            (not (and (= (get cps (m :end)) 39) (g/letter-cp? (get cps (inc (m :end)) 32)))))
        (not (and (= before 39) (g/letter-cp? (get cps (- (m :start) 2) 32))))
@@ -442,8 +442,8 @@
                             (if i (string/slice f 0 i) "."))
                           "/../data/words-en-au.tsv")
     :search-caps-dot 0x40
-    :back-variants e-flag-variants
-    :back-pieces [["⠰" ""]]
+    :search-variants e-flag-variants
+    :search-pieces [["⠰" ""]]
     # A capital's dot 7 may follow the letter sign or an escape (⠰⠠⡟ Q).
     :search-caps-skip [0x2830 0x2820]
     # A capital phrase is read as lower case, then put in capitals.
@@ -454,7 +454,7 @@
                    # braille quoted verbatim (§2)
                    {:open "⣿" :close "⣿" :literal true}]
     # A slash typed as ⣌ between letters reads as the ⠐⠂ written there (§2)
-    :back-inside [["⣌" "⠐⠂"]]
+    :search-inside [["⣌" "⠐⠂"]]
     :name "G3M flat"
     # Match lower case, and read ’ as ' (liblouis writes both as ⠄).
     :fold (fn [c] (if (= c 0x2019) 39 (g/lower-cp c)))

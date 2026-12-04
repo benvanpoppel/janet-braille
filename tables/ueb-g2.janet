@@ -28,7 +28,8 @@
 (import ../braille/grammar :as g)
 (import ../braille/segments :as sg)
 (import ../braille/modules/capitals)
-(import ../braille/modules/indicators)
+(import ../braille/modules/numbers)
+(import ../braille/modules/grade-1)
 (import ../braille/modules/accents)
 (import ./ueb-g2/signs)
 (use ./ueb-g2/predicates)
@@ -341,8 +342,8 @@
     :name "UEB grade 2"
     :back-grammar back-grammar
     :modules [(capitals/module)
-              (indicators/numbers)
-              (indicators/grade-1 plain-cell)]
+              (numbers/module)
+              (grade-1/module plain-cell)]
     :rules rules
     :back-rules back-rules
     # A character the table doesn't know: dots 4, 46, 1346 (as for a

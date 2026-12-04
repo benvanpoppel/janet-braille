@@ -160,8 +160,8 @@
           (put seg :out (put (array/slice out) k (cells/unit (bor c dot)))))))
     (when (opts :phrase)
       (each [s e] (phrases ctx)
-        (sg/insert-before segs s (sg/indicator s (opts :phrase) [:caps-phrase]))
-        (sg/insert-after segs e (sg/indicator e (opts :phrase-end) [:caps-phrase-end]))))
+        (sg/insert-before segs s (sg/indicator s (opts :phrase) [:capital-phrase]))
+        (sg/insert-after segs e (sg/indicator e (opts :phrase-end) [:capital-phrase-end]))))
     segs))
 
 (defn- back-fold [opts]
@@ -184,8 +184,8 @@
     (var in-phrase false)
     (each seg segs
       (cond
-        (sg/tagged? seg :caps-phrase) (set in-phrase true)
-        (sg/tagged? seg :caps-phrase-end) (set in-phrase false)
+        (sg/tagged? seg :capital-phrase) (set in-phrase true)
+        (sg/tagged? seg :capital-phrase-end) (set in-phrase false)
         in-phrase (sg/upcase-units seg g/upper-cp)
         (do
           # the sign's first cell, past the skip cells
@@ -204,7 +204,7 @@
    :hooks [(hook opts)]
    :back-fold (back-fold opts)
    :back-rules (if (opts :phrase)
-                 [{:here (cells/utf8-encode (tb/units (opts :phrase) :forward)) :to "" :tags [:indicator :caps-phrase]}
-                  {:here (cells/utf8-encode (tb/units (opts :phrase-end) :forward)) :to "" :tags [:indicator :caps-phrase-end]}]
+                 [{:here (cells/utf8-encode (tb/units (opts :phrase) :forward)) :to "" :tags [:indicator :capital-phrase]}
+                  {:here (cells/utf8-encode (tb/units (opts :phrase-end) :forward)) :to "" :tags [:indicator :capital-phrase-end]}]
                  [])
    :back-hooks [(back-hook opts)]})

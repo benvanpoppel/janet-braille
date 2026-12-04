@@ -33,8 +33,8 @@
 #
 # Pieces come from every forward rule with a fixed output: its :here (or
 # its :print, for rules whose :here is a pattern) against its output with
-# markers removed. A table can add pieces with :back-pieces and variants
-# with :back-variants (fn [piece] ...) -> more print strings for it.
+# markers removed. A table can add pieces with :search-pieces and variants
+# with :search-variants (fn [piece] ...) -> more print strings for it.
 
 (import ./cells)
 (import ./grammar :as g)
@@ -58,9 +58,9 @@
   "Index of pieces for table t: braille string -> @[@{:print :tags}],
   built once."
   [t]
-  (or (t :search-pieces)
+  (or (t :cache/pieces)
       (let [idx @{}
-            variants (t :back-variants)]
+            variants (t :search-variants)]
         (defn add [braille print tags rule]
           (when (and (not (empty? braille)) print)
             (def arr (or (idx braille) (do (def a @[]) (put idx braille a) a)))
@@ -82,9 +82,9 @@
             (eachp [c b] (r :pairs) (add b c (r :tags) r))
             (and (r :units) (or (r :print) (string? (r :here))))
             (add (piece-key (strip-markers (r :units))) (or (r :print) (r :here)) (r :tags) r)))
-        (each [b p] (get t :back-pieces []) (add b p [:extra] nil))
-        (put t :search-pieces idx)
-        (put t :search-max (max ;(map |(length (cells/utf8-decode $)) (keys idx))))
+        (each [b p] (get t :search-pieces []) (add b p [:extra] nil))
+        (put t :cache/pieces idx)
+        (put t :cache/max (max ;(map |(length (cells/utf8-decode $)) (keys idx))))
         idx)))
 
 # ------------------------------------------------------------------
@@ -111,7 +111,7 @@
   (def idx (pieces t))
   (def caps (t :search-caps-dot))
   (def out @[])
-  (for n 1 (inc (min (t :search-max) (- (length cs) i)))
+  (for n 1 (inc (min (t :cache/max) (- (length cs) i)))
     (def part (slice cs i (+ i n)))
     # The cells as they are, and (if one has the capital dot) without it:
     # a symbol may use dot 7 itself.
@@ -782,7 +782,7 @@
         strict))))
 
 (defn- inside-variants
-  "A chunk with each of the table's :back-inside pairs [typed written]
+  "A chunk with each of the table's :search-inside pairs [typed written]
   applied where typed has cells on both sides: braille a writer may
   type for what the table writes there (G3M's slash ⣌ for ⠐⠂ between
   letters). One variant for each pair that applies, and last, where
@@ -796,7 +796,7 @@
       (each i (reverse hits)
         (set out (string (string/slice out 0 i) written (string/slice out (+ i n)))))
       out))
-  (def pairs (get t :back-inside []))
+  (def pairs (get t :search-inside []))
   (def singles (keep |(apply-pair ch $) pairs))
   (if (> (length singles) 1)
     [;singles (reduce (fn [s p] (or (apply-pair s p) s)) ch pairs)]
@@ -817,13 +817,13 @@
         # reading depends only on the chunk, the blanks around it and
         # the limit, so failures are remembered too.
         (def key [ch before after limit])
-        (defn read-chunk [ch]
+        (defn read-one [ch]
           (or (when-let [x (and index (read-indexed t index ch before after))] {:text x})
               (best-reading t ch lexicon limit before after)))
         (def r (if-let [m (and memo (memo key))]
                  (m :reading)
-                 (let [r (or (read-chunk ch)
-                             (some read-chunk (inside-variants t ch)))]
+                 (let [r (or (read-one ch)
+                             (some read-one (inside-variants t ch)))]
                    (when memo (put memo key {:reading (when r {:text (r :text)})}))
                    r)))
         (if r
@@ -854,7 +854,7 @@
             (set rest (string/slice rest (+ j (length (d :close))))))))))
   parts)
 
-(defn- respell
+(defn- respell-span
   "A span's content as its table would have written it but for the
   span: the span's :respell is [written read-as] pairs, each written
   braille standing for read-as at the span's end or (the last of
@@ -904,7 +904,7 @@
   (defn read-parts [parts]
     (var unread 0)
     (def text (string ;(seq [[b d before after] :in parts]
-                         (def [x u] (read-plain t (string (or before "") (if d (respell b d) b) (or after ""))
+                         (def [x u] (read-plain t (string (or before "") (if d (respell-span b d) b) (or after ""))
                                                 lexicon limit index memo))
                          (+= unread u)
                          (if d ((d :print) x) x))))
@@ -913,7 +913,7 @@
     # braille may have kept words from joining).
     (def no-blanks |(string/replace-all "⠀" "" $))
     (def out ((tr/run t :forward text) :output))
-    # The braille as typed, or with each chunk's :back-inside cells as
+    # The braille as typed, or with each chunk's :search-inside cells as
     # the table writes them
     (def written (string/join (map |(or (last (inside-variants t $)) $) (string/split "⠀" braille)) "⠀"))
     (when (some (fn [br] (if loose-blanks
@@ -947,17 +947,17 @@
   [t braille read]
   (def lits @[])
   (var rest braille)
-  (def pieces @[])
+  (def parts @[])
   (var hit (literal-span t rest))
   (while hit
     (def [i j inner d] hit)
-    (array/push pieces (string/slice rest 0 i) d)
+    (array/push parts (string/slice rest 0 i) d)
     (array/push lits inner)
     (set rest (string/slice rest j))
     (set hit (literal-span t rest)))
-  (array/push pieces rest)
+  (array/push parts rest)
   (def d (find |($ :literal) (get t :search-spans [])))
-  (def around (string ;(filter string? pieces)))
+  (def around (string ;(filter string? parts)))
   (def stand-in
     (find (fn [[c br]] (and (not (empty? br)) (nil? (string/find br around))
                             (not (string/find c (string ;lits)))))
@@ -965,7 +965,7 @@
                (get d :stand-ins ["#" "|" "@" "~" "^" "\\"]))))
   (when stand-in
     (def [c br] stand-in)
-    (def r (read (string ;(map |(if (string? $) $ br) pieces))))
+    (def r (read (string ;(map |(if (string? $) $ br) parts))))
     (def parts (string/split c (r :text)))
     (when (= (length parts) (inc (length lits)))
       (put r :text (string ;(seq [k :range [0 (length parts)]]

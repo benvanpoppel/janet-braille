@@ -33,7 +33,7 @@
 (import ../braille :as b)
 (import ../braille/grammar :as g)
 (import ../braille/modules/dot-capitals)
-(import ../braille/modules/indicators)
+(import ../braille/modules/grade-1)
 (import ../braille/modules/escape)
 (import ./ueb-g2 :as ueb)
 (import ./g3m :as g3m)
@@ -171,7 +171,7 @@
                                  (or (= prev (b/cells/dots "6"))
                                      (and (not= prev 0) (not (index-of prev opening-cells))))))})
               # no numeric indicator: digits carry dot 8
-              (indicators/grade-1 plain-cell nil false)
+              (grade-1/module plain-cell {:number-sign false})
               # A character neither defines: liblouis's escape, both ways
               (escape/module |(or (ueb/letters $) (digits $) (symbols $) "0") {:capital-dot 0x40})]
     :rules rules

@@ -136,7 +136,7 @@ Made in both en-g3m.ctb and the Janet table (tested in
   (braille/search), which reads the rest with a symbol (#, | and so
   on, one not otherwise in the braille) in each span's place.
 - **A slash typed as ⣌ between letters reads as ⠐⠂**, which is what
-  G3M writes there (devic⣌⠰⠑ reads devic/e). `:back-inside` in the
+  G3M writes there (devic⣌⠰⠑ reads devic/e). `:search-inside` in the
   table: back-search tries a chunk that can't be read with those cells
   replaced, and accepts a span's reading against either form. Janet
   table only (reading). In this table it is

@@ -265,7 +265,10 @@ G3M's (see `data/README.md`). A table can help it:
   (anywhere, or with `$` at its end), read as what it stands for.
 - `:search-caps-dot 0x40` and `:search-caps-skip [0x2830]`: capitals are
   a dot on the sign's first cell, perhaps after these cells.
-- `:back-pieces` and `:back-variants`: more readings for cells.
+- `:search-pieces` and `:search-variants`: more readings for cells.
+  `:search-pieces-at` (fn [cells i]) reads pieces of any length itself
+  (the escape module's). `:search-inside [["⣌" "⠐⠂"]]`: braille a writer
+  may type between cells for what the table writes there.
 
 See `tables/g3m/NOTES.md` for how it does on G3M.
 
@@ -347,7 +350,7 @@ spelling where the braille allows either (knowledgeably or
 knowledgably, realise or realize); `bin/braille -t g3m -S` lists them
 with what they do.
 
-A table's `:back-respell` (fn [word helpers]) gives back-search a word's
+A table's `:search-respell` (fn [word helpers]) gives back-search a word's
 preferred spelling; a change is kept only where the braille stays the
 same.
 
@@ -491,6 +494,10 @@ at about 80 ms a line.
 
 ## Modules
 
+Each is made by its file's `module`, with options over its defaults,
+and goes in a table's `:modules`: `(capitals/module)`,
+`(numbers/module {:sign "3456"})`.
+
 - `braille/modules/capitals`: capital letter, word and passage
   indicators and the terminator, both ways. Defaults are UEB's.
 - `braille/modules/dot-capitals`: capitals as a dot on a sign's first
@@ -498,16 +505,30 @@ at about 80 ms a line.
   phrases between indicators, and back, cells matched with the dot off
   (the table option `:back-fold`, the braille counterpart of `:fold`)
   and the capitals put back by a hook. Defaults are G3M's.
+- `braille/modules/numbers`: whole numbers with a numeric indicator,
+  both ways, and a tag on a letter after a number that could be read
+  as a digit. Defaults are UEB's.
+- `braille/modules/grade-1`: the grade 1 indicator before whatever is
+  tagged `:needs-grade-1`, and back; `(grade-1/module letter-of)`,
+  where `letter-of` reads an indicated cell. Defaults are UEB's.
+- `braille/modules/emphasis`: one indicator for bold, italic and
+  underline alike, from the spans passed to `translate`, and back by
+  search. Defaults are G3M's.
 - `braille/modules/joining`: signs written joined to the word before
   or after them (G3M's sequencing): rule keys `:joins`, `:join-only`,
   `:join-except`, with `:needs-next-word` and `:between-words` for where
   they apply, and the matching option for back-search.
-- `braille/modules/accents`: accented and other modified Latin letters
-  as UEB writes them (§4.2–4.6): the modifier, then the plain letter
-  (é ⠘⠌⠑, ø ⠈⠡⠕, æ ⠁⠘⠖⠑, ß ⠨⠮), for any table's letters. UEB uses it;
-  G3M does with its `accented-letters` setting.
-- `braille/modules/indicators`: numbers (numeric indicator, digits,
-  separators) and the grade 1 indicator.
+- `braille/modules/escape`: a character no rule writes, as liblouis
+  writes it (`'\xhhhh'`, through the table's own signs), and back, rule
+  by rule and by search; `(escape/module dots-of)`.
+
+Not modules:
+
+- `braille/modules/accents`: a character set:
+  `(accents/chars letters)` gives accented and other modified Latin
+  letters as UEB writes them (§4.2–4.6), the modifier then the plain
+  letter (é ⠘⠌⠑, ø ⠈⠡⠕, æ ⠁⠘⠖⠑, ß ⠨⠮), for a `char-map` of any table's
+  letters. UEB uses it; G3M does with its `accented-letters` setting.
 - `braille/compat`: Dot's `louis-*` functions. A table name ending in
   `.janet` is loaded as a table module, so a Dot mode can name its
   table file directly; other names can be registered. Not from

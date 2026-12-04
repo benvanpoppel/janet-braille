@@ -18,7 +18,8 @@
 # indicator's numeric sign, and the version.
 (import ../braille :as b)
 (import ../braille/compat)
-(import ../braille/modules/indicators)
+(import ../braille/modules/numbers)
+(import ../braille/modules/grade-1)
 
 (var failures 0)
 (defn check [what got want]
@@ -57,10 +58,10 @@
 # none at all.
 (defn letter-of [c] (when (= c "⠁") "a"))
 (defn number-rules [m] (length (filter |(= 1 ($ :priority)) (m :back-rules))))
-(check "UEB's numeric sign" (number-rules (indicators/grade-1 letter-of)) 1)
-(check "no numeric sign" (number-rules (indicators/grade-1 letter-of nil false)) 0)
-(def other (b/table :modules [(indicators/numbers {:sign "3456-3456"})
-                              (indicators/grade-1 letter-of nil "3456-3456")]
+(check "UEB's numeric sign" (number-rules (grade-1/module letter-of)) 1)
+(check "no numeric sign" (number-rules (grade-1/module letter-of {:number-sign false})) 0)
+(def other (b/table :modules [(numbers/module {:sign "3456-3456"})
+                              (grade-1/module letter-of {:number-sign "3456-3456"})]
                     :rules [(b/char-map {"a" "1"})]))
 (check "another numeric sign, back" ((b/back-translate other ((b/translate other "3a") :braille)) :text) "3a")
 
