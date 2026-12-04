@@ -15,27 +15,20 @@
 
 # Dot's louis-* functions, backed by janet-braille tables.
 #
-# Dot names tables by strings. Register a janet-braille table under the
-# name a mode uses and Dot's calls translate with it:
-#
-#   (compat/register "en-ueb-g2.ctb" ueb/table)
-#
-# and in dot/native.janet, after the native shim:
-#
-#   (import braille/compat :prefix "" :export true)
+# Dot names a table by the path of its file (a name ending .janet), and
+# routes calls for such a table here, liblouis's to liblouis: its
+# dot/native.janet does (require "braille/compat") and calls these by
+# name. They take and give what Dot's liblouis functions do.
 
 (import ../braille :as b)
 
-(def registry "Table name -> janet-braille table." @{})
 (def- log @"")
 
-(defn register [name t] (put registry name t) t)
-
 (defn- table-for [name]
-  # A registered name, or the path of a table module.
-  (or (registry name)
-      (when (string/has-suffix? ".janet" name) (b/load-table name))
-      (errorf "no janet-braille table registered as %s" name)))
+  # The table module at path name.
+  (if (string/has-suffix? ".janet" name)
+    (b/load-table name)
+    (errorf "%s isn't a janet-braille table (a file ending .janet)" name)))
 
 (defn louis-version [] (string "janet-braille " b/version))
 
@@ -59,7 +52,10 @@
 (defn louis-check-table [name]
   (try (do (table-for name) true)
     ([err] (buffer/push log (string err) "\n") false)))
-(defn louis-list-tables [] (sort (keys registry)))
+(defn louis-list-tables
+  "None: Dot lists the .janet tables in its own folders."
+  []
+  @[])
 (defn louis-free
   "Forget loaded table modules and what was kept for them, so edits to
   them take effect."
@@ -80,12 +76,7 @@
   "Braille to print. A table read back by search (G3M) gives no cursor
   and empty position maps: its readings aren't made sign by sign."
   [name braille &opt cursor modes]
-  (def t (table-for name))
-  # A table read back by search (G3M) says so; it has no position maps.
-  (def r (if (t :back-by-search)
-           (let [x (b/back-search t braille)]
-             @{:text (x :text) :input-pos @[] :output-pos @[]})
-           (b/back-translate t braille cursor modes)))
+  (def r (b/back-translate (table-for name) braille cursor modes))
   (def res @{:text (r :text) :input-pos (r :input-pos) :output-pos (r :output-pos)})
   (when cursor (put res :cursor (r :cursor)))
   res)

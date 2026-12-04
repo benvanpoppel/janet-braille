@@ -15,9 +15,10 @@
 
 # Running a table over text.
 #
-# Translation works the same in both directions. At each position the
-# table's PEG tries its rules in order; the first whose :here matches
-# and whose position, :before, guards and :when pass makes a segment:
+# Translation works the same in both directions. At each position every
+# rule is tried; of those whose :here matches and whose position,
+# contexts, guards and :when pass, the best (see table/rank: :priority,
+# then the longest match) makes a segment:
 #
 #   @{:start :end   code point range of the input it covers
 #     :out          its output, as code points
@@ -142,7 +143,9 @@
   "Every match at code point index pos of the text in ctx (or in match
   m's text), best first. Outputs aren't made yet. Inside a :when, this
   looks ahead; lookahead nests up to the table's :max-depth (default 4),
-  past which it returns an empty list."
+  past which it returns an empty list. The matches are remembered for
+  the position and handed out again, so read them but don't change
+  them."
   [ctx-or-m pos]
   (def ctx (get ctx-or-m :ctx ctx-or-m))
   (def d (ctx :dirtable))

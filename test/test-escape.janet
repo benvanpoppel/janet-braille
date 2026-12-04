@@ -33,7 +33,7 @@
   (each s texts
     (++ n)
     (def br ((b/translate t s) :braille))
-    (def back (if (t :back-by-search) ((b/back-search t br) :text) ((b/back-translate t br) :text)))
+    (def back ((b/back-translate t br) :text))
     (unless (= back s)
       (++ failures)
       (eprintf "%s: %s -> %s -> %s" path s br back))))

@@ -96,6 +96,9 @@ as one fast rule.
 (b/back-translate t "⠠⠮⠀⠉⠁⠞")  # -> @{:text "The cat" ...}
 ```
 
+Every table option, with what it does, is listed at the top of
+`braille/table.janet`.
+
 Back-translation uses `:back-rules`, `:back-guards`, `:back-hooks` and
 `:back-grammar`. A rule with a string `:here`, a fixed `:to` and no
 context reverses itself, keeping its `:at`; give a rule `:back false`
@@ -147,6 +150,9 @@ one after it:
          (not (and alt (b/segments/tagged? alt :groupsign)
                    (> (alt :end) (m :end)))))}
 ```
+
+The matches they give are shared (remembered for their position), so
+read them but don't change them.
 
 Lookahead runs other rules' `:when`s, which may look ahead too; it
 nests up to the table's `:max-depth` (default 4), past which
@@ -234,7 +240,7 @@ is a word. The table's word list still supplies what a checker can't:
 which letters could start a word, and how English spells, for words
 nobody knows. Answers are remembered.
 
-reads braille that rules alone can't: it proposes readings from the
+Back-search reads braille that rules alone can't: it proposes readings from the
 forward rules without their contexts and keeps the cheapest one whose
 forward translation gives the braille back. Where several do, it prefers
 known words (and words made from them), fewer words, ordinary spelling,
@@ -249,8 +255,8 @@ that still can't be read is left as it is. A word list is a file of
 common first; `braille/data/words-en-au.tsv`, Australian English from SCOWL, is
 G3M's (see `braille/data/README.md`). A table can help it:
 
-- `:back-by-search true`: its braille reads back by search (the
-  command and Dot's `louis-back-translate` then use it), and
+- `:back-by-search true`: its braille reads back by search
+  (`b/back-translate`, and so the command and Dot, then use it), and
   `:lexicon-file`, its word list.
 
 - `:search-space-ok (fn [left right] ...)`: may a space between these
@@ -442,8 +448,8 @@ compounds whose parts shouldn't be bridged (south-east, light-house),
 prefixes (re-act), and names (Indonesia, Colonel). A list of such words
 would be the next step.
 
-Speed: about 4 ms a line of prose forward and 2 ms back; the table
-loads in 25 ms.
+Speed, on a Raspberry Pi 5: about 5.5 ms a line of prose forward and
+3 ms back; the table loads in 40 ms.
 
 `examples/ueb-mine.janet` shows a personal table built on it.
 
@@ -464,7 +470,7 @@ capital phrase, the letter sign) are in `braille/tables/g3m.janet`. Against the
 corrected en-g3m.ctb it matches all 20,000 test words and every test
 line without a capital phrase, which only this table writes.
 Back-translation is by search: 96% of held-out lines come back exactly,
-at about 80 ms a line.
+at about 90 ms a line (a Raspberry Pi 5).
 `braille/tables/g3m/NOTES.md` has the details and the corrections made to v0.90.
 
 ### G3M variants and UEB with G3M's characters
@@ -533,10 +539,10 @@ Not modules:
   letters. UEB uses it; G3M does with its `accented-letters` setting.
 - `braille/compat`: Dot's `louis-*` functions. A table name ending in
   `.janet` is loaded as a table module, so a Dot mode can name its
-  table file directly; other names can be registered. Not from
-  liblouis: `braille-use-words` (a word-list file) and
-  `braille-use-spellchecker` (a function saying whether a word is
-  known), for Dot's settings for back-translation by search.
+  table file directly. Not from liblouis: `braille-use-words` (a
+  word-list file) and `braille-use-spellchecker` (a function saying
+  whether a word is known), for Dot's settings for back-translation by
+  search.
 
 ## Tests
 

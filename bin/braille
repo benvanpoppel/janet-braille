@@ -51,7 +51,7 @@ it works in a pipe.
   --build-index        for tables read back by search: translate the
                        word list (-w, or the table's own) once and keep
                        the result, so known words read back by lookup.
-                       Takes about a minute; needed again after a change
+                       Takes about four minutes; needed again after a change
                        to the table, the word list or a setting (-s)
   -l, --list           list the tables
   -h, --help           this message
@@ -139,8 +139,6 @@ it works in a pipe.
     (cond
       (empty? line) line
       (not (opts :back)) ((b/translate t line) :braille)
-      # A table whose braille can't be read rule by rule says so.
-      (t :back-by-search) ((b/back-search t line) :text)
       ((b/back-translate t line) :text)))
   (defn convert [line0]
     # Keep a Windows line end as it was.

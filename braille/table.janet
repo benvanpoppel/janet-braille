@@ -67,7 +67,43 @@
 #   :contexts               :original to match backtracking :before and
 #                           :after patterns (b/re) against the text as
 #                           written rather than folded
-#   :modules                tables of the same keys, merged in first
+#   :modules                tables of the same keys, merged in first (the
+#                           lists joined, a table's own other keys winning)
+#   :name                   the table's name, for people
+#
+# Where words are and how far rules look (all have defaults):
+#
+#   :word-cp? / :back-word-cp?  (fn [cp] ...): a word's characters, for
+#                           :at positions (default letters; non-blank
+#                           cells)
+#   :alone                  what may surround a word standing alone
+#                           (braille/words's default-alone, UEB's)
+#   :reach                  how many bytes back a :before pattern may
+#                           start (64)
+#   :max-depth              how deep lookahead from a :when may nest (4)
+#   :emphasis               the emphasis module's indicators
+#                           (braille/modules/emphasis), for reading back
+#
+# Reading back by search (braille/search), for codes rules can't read:
+#
+#   :back-by-search         true: back-translate reads by search
+#   :lexicon-file           the word list search prefers readings from
+#   :search-pieces          [[braille print] ...]: more readings for cells
+#   :search-variants        (fn [piece]) -> more prints for a piece
+#   :search-pieces-at       (fn [cells i]) -> [[n print] ...]: pieces of
+#                           any length, read by the table itself
+#   :search-space-ok        (fn [left right]): may a space between these
+#                           pieces leave no blank? (default never)
+#   :search-spans           [{:open :close :print :respell}]: braille
+#                           read on its own, then transformed; :literal
+#                           true for braille quoted verbatim, with
+#                           :stand-ins
+#   :search-caps-dot / :search-caps-skip  capitals as a dot, on the
+#                           first cell past these cells
+#   :search-inside          [[typed written] ...]: braille a writer may
+#                           type between cells for what the table writes
+#   :search-respell         (fn [word helpers]): a word's preferred
+#                           spelling, where the braille allows either
 #
 # At each position every rule is tried, and of those that match the
 # longest match wins: see `rank` for ties and for :priority, which
@@ -350,7 +386,8 @@
       (when ok (string out)))))
 
 (defn table
-  "Build a table from keyword options (see the top of this file)."
+  "Build a table from keyword options: every one is listed at the top
+  of braille/table.janet."
   [& options]
   (def t (merge-modules (struct ;options)))
   # :to true on a fixed :here: written out through the character maps,

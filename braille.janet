@@ -154,7 +154,7 @@
 # ------------------------------------------------------------------
 # Word index (back-search): every word of a table's word list as the
 # table writes it, so known words read back by lookup. Building one
-# takes a while (about a minute for 160,000 words), so it is made on
+# takes a while (about four minutes for 160,000 words on a Raspberry Pi 5), so it is made on
 # request and kept on disk, under the cache directory ($BRAILLE_CACHE,
 # else $XDG_CACHE_HOME/janet-braille, else ~/.cache/janet-braille), named
 # for everything its braille depends on: the library's and the table's
@@ -473,14 +473,29 @@
   (put r :dots (buffer ;(map |(string/from-bytes (band $ 0xFF)) cs)))
   r)
 
-(defn back-translate
-  "Braille (a Unicode braille string, or cells) to print:
+(defn back-translate-by-rules
+  "Braille (a Unicode braille string, or cells) to print, rule by rule
+  with the table's back rules, whatever the table prefers:
   @{:text :input-pos :output-pos :cursor :segments}."
   [t braille &opt cursor modes]
   (def text (if (bytes? braille) braille (cells/cells->unicode braille)))
   (def r (tr/run t :back text cursor modes))
   (put r :text (r :output))
   r)
+
+(defn back-translate
+  "Braille (a Unicode braille string, or cells) to print, the way the
+  table reads it: by search for a table with :back-by-search (see
+  back-search), else rule by rule (back-translate-by-rules).
+  @{:text :input-pos :output-pos :cursor ...}. A reading by search has
+  no position maps (they are empty) and no cursor, since it isn't made
+  sign by sign, and has :emphasis, the spans emphasised."
+  [t braille &opt cursor modes]
+  (if (t :back-by-search)
+    (let [text (if (bytes? braille) braille (cells/cells->unicode braille))
+          r (back-search t text)]
+      @{:text (r :text) :input-pos @[] :output-pos @[] :emphasis (r :emphasis)})
+    (back-translate-by-rules t braille cursor modes)))
 
 (defn- translate-line [t line dir cursor modes &opt emphasis]
   # One line: @{:output :input-pos :output-pos :in-length :out-length};
@@ -489,9 +504,10 @@
     (cond
       (= dir :forward)
       (let [r (translate t line cursor modes emphasis)] [(r :braille) (r :input-pos) (r :output-pos)])
-      (t :back-by-search)
-      (let [r (back-search t line)] [(r :text) nil nil (r :emphasis)])
-      (let [r (back-translate t line cursor modes)] [(r :text) (r :input-pos) (r :output-pos)])))
+      (let [r (back-translate t line cursor modes)]
+        (if (t :back-by-search)
+          [(r :text) nil nil (r :emphasis)]
+          [(r :text) (r :input-pos) (r :output-pos)]))))
   @{:output o :input-pos ip :output-pos op :emphasis em
     :in-length (length (cells/utf8-decode line)) :out-length (length (cells/utf8-decode o))})
 
