@@ -37,7 +37,7 @@
       (when (string/has-suffix? ".janet" name) (b/load-table name))
       (errorf "no janet-braille table registered as %s" name)))
 
-(defn louis-version [] "janet-braille 0.3")
+(defn louis-version [] (string "janet-braille " b/version))
 
 (defn braille-use-spellchecker
   "Set back-translation by search (G3M) to prefer words a spellchecker
@@ -61,9 +61,10 @@
     ([err] (buffer/push log (string err) "\n") false)))
 (defn louis-list-tables [] (sort (keys registry)))
 (defn louis-free
-  "Forget loaded table modules, so edits to them take effect."
+  "Forget loaded table modules and what was kept for them, so edits to
+  them take effect."
   []
-  (when-let [c (dyn :braille/tables)] (table/clear c)))
+  (b/forget-tables))
 (defn louis-compile-string [name rule]
   (buffer/push log "rules are Janet data here; add them to the table\n")
   false)
@@ -75,7 +76,10 @@
   (when cursor (put res :cursor (r :cursor)))
   res)
 
-(defn louis-back-translate [name braille &opt cursor modes]
+(defn louis-back-translate
+  "Braille to print. A table read back by search (G3M) gives no cursor
+  and empty position maps: its readings aren't made sign by sign."
+  [name braille &opt cursor modes]
   (def t (table-for name))
   # A table read back by search (G3M) says so; it has no position maps.
   (def r (if (t :back-by-search)

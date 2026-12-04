@@ -22,6 +22,11 @@
 #
 # See README.md.
 
+(def version
+  "janet-braille's version, as project.janet gives it (test-cli checks
+  that they agree)."
+  "0.3.0")
+
 (import ./braille/cells :export true)
 (import ./braille/grammar :export true)
 (import ./braille/segments :export true)
@@ -101,26 +106,29 @@
   [words]
   (search/ranked-lexicon words))
 
+# Loaded table modules, by path, kept in the module rather than in a
+# dynamic binding, so that every fiber shares them (and their settings).
+(def- loaded-tables @{})   # path -> table
+(def- table-envs @{})      # path -> the module's environment
+
 (defn load-table
   "Load a table module: a Janet source file that defines `table`.
   Loaded modules are cached by path; pass :fresh true to reload."
   [path &named fresh]
-  (def cache (or (dyn :braille/tables) (setdyn :braille/tables @{})))
-  (def envs (or (dyn :braille/table-envs) (setdyn :braille/table-envs @{})))
-  (when fresh (put cache path nil))
-  (or (cache path)
+  (when fresh (put loaded-tables path nil))
+  (or (loaded-tables path)
       (let [env (dofile path)
             t (get-in env ['table :value])]
         (unless (and (dictionary? t) (t :forward))
           (errorf "%s doesn't define a table" path))
         (put t :source-path path)
-        (put cache path t)
-        (put envs path env)
+        (put loaded-tables path t)
+        (put table-envs path env)
         t)))
 
 (defn- table-env [path]
   (load-table path)
-  ((dyn :braille/table-envs) path))
+  (table-envs path))
 
 (defn table-settings
   "A table module's settings: its public vars (a table may have any,
@@ -226,6 +234,15 @@
     (let [memo @{}]
       (put chunk-memos t @{:lex lex :index ix :generation settings-generation :memo memo})
       memo)))
+
+(defn forget-tables
+  "Forget every loaded table module and all that was kept for them
+  (word indexes read from disk, chunks read back, spelling costs), so
+  edits to a table take effect and the old tables can be collected.
+  Word lists stay loaded."
+  []
+  (each c [loaded-tables table-envs word-indexes chunk-memos] (table/clear c))
+  (search/forget-memos))
 
 (defn build-word-index
   "Build table t's word index for its word list (or :lexicon) and keep

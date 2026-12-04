@@ -25,7 +25,6 @@
 # would otherwise read as wordsigns by tagging them too.
 
 (import ../cells)
-(import ../../braille :as b)
 (import ../grammar :as g)
 (import ../segments :as sg)
 (import ../table :as tb)
@@ -69,9 +68,15 @@
 
 (defn grade-1
   "Grade 1 indicator module. letter-of: (fn [cell-string] letter-or-nil),
-  for back-translating an indicated cell."
-  [letter-of &opt dots]
+  for back-translating an indicated cell. dots: the indicator (default
+  UEB's, 56). number-sign: the numeric indicator, after which the
+  indicator can only be this one (default UEB's, 3456; false for a
+  code without one)."
+  [letter-of &opt dots number-sign]
   (def ind (braille (or dots "56")))
+  # The numeric indicator's last cell: where a number starts.
+  (def num (unless (= number-sign false)
+             (last (cells/utf8-decode (braille (or number-sign "3456"))))))
   {:hooks [(fn [segs ctx]
              # Before any capital indicator already there: UEB writes ⠰⠠.
              (each seg (filter |(sg/tagged? $ :needs-grade-1) segs)
@@ -86,14 +91,15 @@
                  :tags [:grade-1]}
                 # Straight after a number it can only be this indicator,
                 # whatever longer sign the cells could also start.
-                {:here ~(* ,ind (<- :cell))
-                 :when (fn [m]
-                         (def cps (get-in m [:ctx :cps]))
-                         (var i (dec (m :start)))
-                         (while (and (>= i 0) (not= (in cps i) 0x2800)
-                                     (not= (in cps i) (+ 0x2800 (b/cells/dots "3456"))))
-                           (-- i))
-                         (and (>= i 0) (= (in cps i) (+ 0x2800 (b/cells/dots "3456")))
-                              (letter-of (last (m :captures)))))
-                 :to (fn [m] (letter-of (last (m :captures))))
-                 :tags [:grade-1] :priority 1}]})
+                ;(if num
+                   [{:here ~(* ,ind (<- :cell))
+                     :when (fn [m]
+                             (def cps (get-in m [:ctx :cps]))
+                             (var i (dec (m :start)))
+                             (while (and (>= i 0) (not= (in cps i) 0x2800) (not= (in cps i) num))
+                               (-- i))
+                             (and (>= i 0) (= (in cps i) num)
+                                  (letter-of (last (m :captures)))))
+                     :to (fn [m] (letter-of (last (m :captures))))
+                     :tags [:grade-1] :priority 1}]
+                   [])]})

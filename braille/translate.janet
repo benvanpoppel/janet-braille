@@ -371,5 +371,6 @@
     (set out-pos (positions-from in-pos n (length out))))
   (def res @{:output (cells/utf8-encode out) :units out
              :input-pos in-pos :output-pos out-pos :segments segs :ctx ctx})
-  (when cursor (put res :cursor (get out-pos (min cursor (max 0 (dec n))) (length out))))
+  # A cursor past the last character is past the last cell.
+  (when cursor (put res :cursor (get out-pos cursor (length out))))
   res)

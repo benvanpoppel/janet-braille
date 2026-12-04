@@ -41,6 +41,11 @@
 (import ./table :as tb)
 (import ./translate :as tr)
 
+(def- memo-limit
+  "How many answers a memo keeps before it starts again: enough for a
+  long session's reading, small enough that one can't grow for ever."
+  100000)
+
 (defn- strip-markers [units]
   (seq [u :in units
         :let [c (cells/unit->cell u)]
@@ -189,12 +194,17 @@
   "The lexicon's cost for w: a number, or nil if it doesn't know w."
   [lexicon w]
   (if (lexicon :word-source)
+    # Answers are remembered, an unknown word as false (nil would remove
+    # the key), up to memo-limit of them.
     (let [answers (lexicon :answers)
           a (get answers w :none)]
-      (if (not= a :none) a
+      (cond
+        (= a false) nil
+        (not= a :none) a
         (let [c ((lexicon :cost) w)
               c (cond (number? c) c c 0 nil)]
-          (put answers w c)
+          (when (>= (length answers) memo-limit) (table/clear answers))
+          (put answers w (if (nil? c) false c))
           c)))
     (let [c (lexicon w)] (cond (number? c) c c 0 nil))))
 
@@ -311,7 +321,13 @@
   cost)
 
 (def- model-cache @{})
-(def- memo-cache @{})
+(def- memo-cache @{})   # lexicon -> spelling costs, up to memo-limit each
+
+(defn forget-memos
+  "Forget the spelling costs worked out so far (the letter models,
+  which depend only on a lexicon's words, are kept)."
+  []
+  (table/clear memo-cache))
 
 (defn- letter-model
   "Counts of each letter after each two letters (with ^ and $ for the
@@ -421,7 +437,9 @@
                                                                   (string/bytes (string/slice before (inc i))))))))
           # Answers depend on the lexicon (a word source shares its
           # base's model), so they are kept per lexicon.
-          memo (or (memo-cache lexicon) (let [m @{}] (put memo-cache lexicon m) m))
+          memo (let [m (or (memo-cache lexicon) (let [m @{}] (put memo-cache lexicon m) m))]
+                 (when (>= (length m) memo-limit) (table/clear m))
+                 m)
           key (string w0 "|" pr)
           # A sign for such a word, starting a word (perhaps after a
           # space that joining removed), costs no spelling of its own:
@@ -767,16 +785,22 @@
   "A chunk with each of the table's :back-inside pairs [typed written]
   applied where typed has cells on both sides: braille a writer may
   type for what the table writes there (G3M's slash ⣌ for ⠐⠂ between
-  letters)."
+  letters). One variant for each pair that applies, and last, where
+  more than one does, the chunk with all of them applied."
   [t ch]
-  (seq [[typed written] :in (get t :back-inside [])
-        :let [n (length typed)
-              hits (filter |(and (> $ 0) (< (+ $ n) (length ch))) (string/find-all typed ch))]
-        :when (not (empty? hits))]
-    (var out ch)
-    (each i (reverse hits)
-      (set out (string (string/slice out 0 i) written (string/slice out (+ i n)))))
-    out))
+  (defn apply-pair [s [typed written]]
+    (def n (length typed))
+    (def hits (filter |(and (> $ 0) (< (+ $ n) (length s))) (string/find-all typed s)))
+    (unless (empty? hits)
+      (var out s)
+      (each i (reverse hits)
+        (set out (string (string/slice out 0 i) written (string/slice out (+ i n)))))
+      out))
+  (def pairs (get t :back-inside []))
+  (def singles (keep |(apply-pair ch $) pairs))
+  (if (> (length singles) 1)
+    [;singles (reduce (fn [s p] (or (apply-pair s p) s)) ch pairs)]
+    singles))
 
 (defn- read-plain [t braille lexicon limit &opt index memo]
   # Chunks at blanks; those that can't be read, even as spelling out

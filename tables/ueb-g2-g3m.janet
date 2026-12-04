@@ -170,7 +170,8 @@
                                  # ⠠⡢ is the escaped >
                                  (or (= prev (b/cells/dots "6"))
                                      (and (not= prev 0) (not (index-of prev opening-cells))))))})
-              (indicators/grade-1 plain-cell)
+              # no numeric indicator: digits carry dot 8
+              (indicators/grade-1 plain-cell nil false)
               # A character neither defines: liblouis's escape, both ways
               (escape/module |(or (ueb/letters $) (digits $) (symbols $) "0") {:capital-dot 0x40})]
     :rules rules

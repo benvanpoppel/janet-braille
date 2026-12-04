@@ -121,7 +121,7 @@ it works in a pipe.
   (def words (or (opts :words) (os/getenv "BRAILLE_WORDS")))
   (when words
     (b/use-lexicon (if (= words "none") false
-                     (try (b/load-lexicon words) ([e] (die "can't read " words))))))
+                     (try (b/load-lexicon words) ([e] (die "can't read " words ": " e))))))
   (when (opts :build-index)
     (unless (t :back-by-search) (die path " is read back rule by rule: it needs no index"))
     (when (t :search-space-ok) (die path " joins words, so it reads back by search alone: an index wouldn't be used"))
@@ -131,7 +131,7 @@ it works in a pipe.
     (if (r :path) (print (r :path)) (eprint "(not kept: the word list isn't a file)"))
     (os/exit 0))
   (def input (if (and (opts :input) (not= (opts :input) "-"))
-               (try (slurp (opts :input)) ([e] (die "can't read " (opts :input))))
+               (try (slurp (opts :input)) ([e] (die "can't read " (opts :input) ": " e)))
                (file/read stdin :all)))
   (defn convert-line [line]
     (cond
@@ -152,5 +152,5 @@ it works in a pipe.
   (def out (string (string/join (map convert lines) "\n")
                    (if (string/has-suffix? "\n" text) "\n" "")))
   (if (and (opts :output) (not= (opts :output) "-"))
-    (try (spit (opts :output) out) ([e] (die "can't write " (opts :output))))
+    (try (spit (opts :output) out) ([e] (die "can't write " (opts :output) ": " e)))
     (prin out)))
