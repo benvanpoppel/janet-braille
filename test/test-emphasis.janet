@@ -15,7 +15,7 @@
 # Emphasis (braille/modules/emphasis, G3M §1.4): spans in, indicators
 # out, and back again.
 (import ../braille :as b)
-(def t (b/load-table "tables/g3m.janet"))
+(def t (b/load-table "braille/tables/g3m.janet"))
 (defn span [text word] (let [i (string/find word text)] [i (+ i (length word))]))
 
 (def cases

@@ -16,7 +16,7 @@
 (import ../braille :as b)
 (var failures 0)
 (defn check [what ok] (unless ok (++ failures) (eprint "text: " what)))
-(def t (b/load-table "tables/g3m.janet"))
+(def t (b/load-table "braille/tables/g3m.janet"))
 (def text0 "THE BIG\n\nCAT SAT. the\r\n\ndog is here\n")
 (def cache @{})
 (def r (b/translate-text t text0 :cache cache))
@@ -38,10 +38,10 @@
 (check "edit seen" (string/find "⠙⠕⠛⠎" (r2 :output)))
 (check "old line dropped" (nil? (get-in cache [:lines "dog is here"])))
 # A setting change empties the cache
-(b/set-table-setting "tables/g3m.janet" "short-signs-alone" false)
+(b/set-table-setting "braille/tables/g3m.janet" "short-signs-alone" false)
 (def r3 (b/translate-text t "if he." :cache cache))
 (check "setting change seen" (= (r3 :output) "⠈⠊⠓⠑⠲"))
-(b/set-table-setting "tables/g3m.janet" "short-signs-alone" true)
+(b/set-table-setting "braille/tables/g3m.janet" "short-signs-alone" true)
 (check "and back" (= ((b/translate-text t "if he." :cache cache) :output) "⠈⠊⠈⠦⠲"))
 # Back by search, line by line
 (def back (b/translate-text t (r :output) :back true))

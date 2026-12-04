@@ -1,4 +1,4 @@
-# tables/ueb-g2.janet - Unified English Braille, grade 2
+# braille/tables/ueb-g2.janet - Unified English Braille, grade 2
 #
 # This file is part of janet-braille.
 #
@@ -24,13 +24,13 @@
 # a sign (quotes, letters standing alone, the grade 1 indicator), and
 # turns each sign into rules.
 
-(import ../braille :as b)
-(import ../braille/grammar :as g)
-(import ../braille/segments :as sg)
-(import ../braille/modules/capitals)
-(import ../braille/modules/numbers)
-(import ../braille/modules/grade-1)
-(import ../braille/modules/accents)
+(import ../../braille :as b)
+(import ../grammar :as g)
+(import ../segments :as sg)
+(import ../modules/capitals)
+(import ../modules/numbers)
+(import ../modules/grade-1)
+(import ../modules/accents)
 (import ./ueb-g2/signs)
 (use ./ueb-g2/predicates)
 

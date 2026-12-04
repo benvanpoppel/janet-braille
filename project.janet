@@ -18,6 +18,8 @@
   :license "GPL-3.0-or-later"
   :version "0.3.0")
 
-(declare-source :source ["braille.janet" "braille" "tables" "data"])
+# The tables and the word list are inside braille/, so nothing but
+# braille.janet and braille/ goes in Janet's module folder.
+(declare-source :source ["braille.janet" "braille"])
 
 (declare-binscript :main "bin/braille")

@@ -18,7 +18,7 @@
 # each other.
 
 (import ../braille :as b)
-(import ../tables/ueb-g2 :as ueb)
+(import ../braille/tables/ueb-g2 :as ueb)
 
 (defn- at-line-start? [m]
   (or (= (m :start) 0) (= (get-in m [:ctx :cps (dec (m :start))]) 10)))

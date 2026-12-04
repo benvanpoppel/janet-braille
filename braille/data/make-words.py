@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# data/make-words.py - make the default word list from SCOWL
+# braille/data/make-words.py - make the default word list from SCOWL
 #
 # This file is part of janet-braille.
 #
@@ -49,7 +49,7 @@ for line in open(f'{scowl}/Copyright').read().split('\n'):
         sections[name].append(line)
 head, au = '\n'.join(sections['']), '\n'.join(sections['AU'])
 print('# Australian English words for janet-braille back-translation, with a')
-print('# cost each (0 the commonest), made by data/make-words.py from SCOWL /')
+print('# cost each (0 the commonest), made by braille/data/make-words.py from SCOWL /')
 print('# the English Speller Database, whose notices follow.')
 print('#')
 for line in (head.strip() + '\n\n' + au.strip()).split('\n'):

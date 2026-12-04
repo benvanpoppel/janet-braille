@@ -1,4 +1,4 @@
-# tables/g3m.janet - Grade 3 Modern (G3M), highly contracted 8-dot
+# braille/tables/g3m.janet - Grade 3 Modern (G3M), highly contracted 8-dot
 # English braille
 #
 # This file is part of janet-braille.
@@ -27,15 +27,15 @@
 #   joining      which spaces disappear (§3), from the signs' :joins
 #   silent e     the e a stem stands for is dropped from what follows
 
-(import ../braille :as b)
-(import ../braille/grammar :as g)
-(import ../braille/segments :as sg)
-(import ../braille/modules/joining)
-(import ../braille/modules/dot-capitals)
-(import ../braille/modules/emphasis)
-(import ../braille/modules/escape)
-(import ../braille/modules/accents)
-(import ../braille/words)
+(import ../../braille :as b)
+(import ../grammar :as g)
+(import ../segments :as sg)
+(import ../modules/joining)
+(import ../modules/dot-capitals)
+(import ../modules/emphasis)
+(import ../modules/escape)
+(import ../modules/accents)
+(import ../words)
 (import ./g3m/signs :as signs)
 
 # ------------------------------------------------------------------
@@ -601,7 +601,7 @@
     # Braille reads back by search (b/back-search), not rule by rule.
     :back-by-search true
     # The word list it prefers readings from: Australian English, from
-    # SCOWL (see data/README.md). Set another with b/use-lexicon or the
+    # SCOWL (see braille/data/README.md). Set another with b/use-lexicon or the
     # command's -w.
     :lexicon-file (string (let [f (dyn :current-file)
                                 i (last (string/find-all "/" f))]

@@ -1,4 +1,4 @@
-# tables/g3m/signs.janet - G3M's signs, as data, in alphabetical order
+# braille/tables/g3m/signs.janet - G3M's signs, as data, in alphabetical order
 #
 # This file is part of janet-braille.
 #

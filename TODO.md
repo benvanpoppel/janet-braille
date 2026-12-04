@@ -20,7 +20,7 @@
   capital straight after, with no closing quote later, points to a quote.
 - Shared back-translation bugs: didn't -> did', I've -> I'very, accented
   letters.
-- **No-sequencing variant** (tables/g3m-flat.janet, experimental): no sign
+- **No-sequencing variant** (braille/tables/g3m-flat.janet, experimental): no sign
   joins another word; is, at, an written out; lower word signs only with
   daylight. prose-held 98.8% exact against 96.6%, +13% cells. Next: a
   proper table or a `sequencing` setting.

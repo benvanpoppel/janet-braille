@@ -2,11 +2,11 @@
 
 ## Forward translation
 
-The signs are in `tables/g3m/signs.janet`: 1,065 of them, one struct
+The signs are in `braille/tables/g3m/signs.janet`: 1,065 of them, one struct
 each, alphabetical by print, with 25 named word lists they refer to.
-The header of that file explains every key. `tables/g3m.janet` turns
+The header of that file explains every key. `braille/tables/g3m.janet` turns
 each sign into a rule and holds the mechanisms: capitals, joining, the
-silent-e flag and the letter sign. `tables/g3m/predicates.janet` has the
+silent-e flag and the letter sign. `braille/tables/g3m/predicates.janet` has the
 two `:when` predicates.
 
 Joining (§3) is said by each sign: `:joins :next` (the space after it
@@ -221,7 +221,7 @@ may leave no blank, for G3M where one sign joins the other),
 capitals) and `:search-caps-skip` (dot 7 may follow the letter sign or
 an escape).
 
-The word list is `data/words-en-au.tsv`: Australian English from SCOWL,
+The word list is `braille/data/words-en-au.tsv`: Australian English from SCOWL,
 163,000 words with a cost by how common SCOWL rates them, names costing
 more (so "in a" isn't read as Ina). Round trips of the table's own
 braille:

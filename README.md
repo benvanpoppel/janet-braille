@@ -246,8 +246,8 @@ it, one is accepted if it does with its letters read one by one written
 uncontracted (`translate`'s `{:uncontracted spans}` mode). Only braille
 that still can't be read is left as it is. A word list is a file of
 `word<TAB>cost` lines (0 for the commonest), or of words alone, most
-common first; `data/words-en-au.tsv`, Australian English from SCOWL, is
-G3M's (see `data/README.md`). A table can help it:
+common first; `braille/data/words-en-au.tsv`, Australian English from SCOWL, is
+G3M's (see `braille/data/README.md`). A table can help it:
 
 - `:back-by-search true`: its braille reads back by search (the
   command and Dot's `louis-back-translate` then use it), and
@@ -270,7 +270,7 @@ G3M's (see `data/README.md`). A table can help it:
   (the escape module's). `:search-inside [["⣌" "⠐⠂"]]`: braille a writer
   may type between cells for what the table writes there.
 
-See `tables/g3m/NOTES.md` for how it does on G3M.
+See `braille/tables/g3m/NOTES.md` for how it does on G3M.
 
 #### The word index
 
@@ -303,7 +303,7 @@ command below.
 It isn't used for a table that joins words (`:search-space-ok`, as in
 full G3M), since there a chunk may be two words that read the same as
 one rare word (in a, ina). For G3M without sequencing
-(`tables/g3m-flat.janet`) it cuts back-translation of prose from about
+(`braille/tables/g3m-flat.janet`) it cuts back-translation of prose from about
 11 to 4 ms a line.
 
 Back-search also remembers each chunk it has read, unread ones
@@ -344,7 +344,7 @@ A table module's public `var`s are its settings, for choices a code
 leaves to the writer. `(b/table-settings path)` lists them with their
 docs, and `(b/set-table-setting path name value)` changes one for the
 loaded table. G3M's are `short-signs-alone` (see
-`tables/g3m/NOTES.md`), `ear-as-ea`, `accented-letters` and `dash-are`
+`braille/tables/g3m/NOTES.md`), `ear-as-ea`, `accented-letters` and `dash-are`
 for writing, and `dropped-e` and `ise-ize` for back-translation's
 spelling where the braille allows either (knowledgeably or
 knowledgably, realise or realize); `bin/braille -t g3m -S` lists them
@@ -394,14 +394,14 @@ as `braille`, with the tables.
 
 ## Tables
 
-### UEB grade 2: `tables/ueb-g2.janet`
+### UEB grade 2: `braille/tables/ueb-g2.janet`
 
 Unified English Braille, contracted, written from *The Rules of Unified
 English Braille* (ICEB, 2nd edition 2013): every contraction with its
 placement rules, capitals, numbers, grade 1 indicators, punctuation and
 accented letters, in both directions.
 
-The contractions are in `tables/ueb-g2/signs.janet`, one struct each in
+The contractions are in `braille/tables/ueb-g2/signs.janet`, one struct each in
 alphabetical order, saying where each applies:
 
 ```janet
@@ -410,7 +410,7 @@ alphabetical order, saying where each applies:
 {:here "be" :to "23" :at :begins :when be-syllable? :tags [:groupsign :lower]}
 ```
 
-The predicates they name are in `tables/ueb-g2/predicates.janet`, with
+The predicates they name are in `braille/tables/ueb-g2/predicates.janet`, with
 the sections they implement:
 
 - `alone?`: standing alone (§2.6), with 's, 'd, n't and the like
@@ -447,10 +447,10 @@ loads in 25 ms.
 
 `examples/ueb-mine.janet` shows a personal table built on it.
 
-### G3M: `tables/g3m.janet`
+### G3M: `braille/tables/g3m.janet`
 
 Grade 3 Modern, Ben van Poppel's highly contracted 8-dot English code.
-Its signs are in `tables/g3m/signs.janet`: one struct per sign, in
+Its signs are in `braille/tables/g3m/signs.janet`: one struct per sign, in
 alphabetical order, each saying in words where it applies and how it
 joins its neighbours, for example
 
@@ -460,31 +460,31 @@ joins its neighbours, for example
 ```
 
 The mechanisms (joining, the silent-e flag, dot-7 capitals and the
-capital phrase, the letter sign) are in `tables/g3m.janet`. Against the
+capital phrase, the letter sign) are in `braille/tables/g3m.janet`. Against the
 corrected en-g3m.ctb it matches all 20,000 test words and every test
 line without a capital phrase, which only this table writes.
 Back-translation is by search: 96% of held-out lines come back exactly,
 at about 80 ms a line.
-`tables/g3m/NOTES.md` has the details and the corrections made to v0.90.
+`braille/tables/g3m/NOTES.md` has the details and the corrections made to v0.90.
 
 ### G3M variants and UEB with G3M's characters
 
-- `tables/g3m-verbatim.janet`: G3M's verbatim layer, for source code,
+- `braille/tables/g3m-verbatim.janet`: G3M's verbatim layer, for source code,
   web addresses and anything else best read character by character.
   One cell per character, from G3M's own letters (dot-7 capitals),
   digits (dot 8) and §2 symbols; no contractions or indicators. ? is
   plain ⠦ only after a letter or digit and ⢦ elsewhere, so ⠦ starting a
   word is “. Back-translation is one-to-one and ASCII reads back
-  exactly. `tables/g3m/make-verbatim-ctb.janet` writes its liblouis
+  exactly. `braille/tables/g3m/make-verbatim-ctb.janet` writes its liblouis
   twin, `en-g3m-verbatim.ctb`, from the same definitions.
-- `tables/ueb-g2-g3m.janet`: UEB grade 2's contractions with G3M's
+- `braille/tables/ueb-g2-g3m.janet`: UEB grade 2's contractions with G3M's
   8-dot characters: dot-7 capitals, capital words spelt out and capital
   phrases (§1.2), dot-8 digits with no numeric indicator, G3M's
   punctuation and symbols, and dot 8 on a mark wherever it could be
   misread (google⢲com, 5⢒15, a straight quote that doesn't open or
   close a quote ⢶, ./ ⢲⣌). Read back rule by rule.
-- `tables/g3m-flat.janet`: G3M without sequencing (experimental).
-- `tables/g3m/make-able-ctb.janet`: writes en-g3m.ctb's rules for short
+- `braille/tables/g3m-flat.janet`: G3M without sequencing (experimental).
+- `braille/tables/g3m/make-able-ctb.janet`: writes en-g3m.ctb's rules for short
   forms before -able/-ible (they drop that a or i) from the G3M table's
   own `able-rules`, so the two tables agree.
 
@@ -544,15 +544,15 @@ janet test/test-ueb.janet       # UEB cases for each rule, both ways
 janet test/test-g3m.janet       # G3M: worked examples, corrections, search
 janet test/test-cli.janet       # the command line
 janet test/test-text.janet      # translate-text: line by line, cached
-python3 test/check.py tables/g3m.janet path/to/en-g3m.ctb test/data/prose-held.txt
-python3 test/linediff.py tables/g3m.janet path/to/en-g3m.ctb test/data/prose-dev.txt
-python3 test/check-search.py tables/g3m.janet CORPUS test/data/words-20k.txt
-janet test/collisions.janet tables/g3m.janet test/data/words-20k.txt
+python3 test/check.py braille/tables/g3m.janet path/to/en-g3m.ctb test/data/prose-held.txt
+python3 test/linediff.py braille/tables/g3m.janet path/to/en-g3m.ctb test/data/prose-dev.txt
+python3 test/check-search.py braille/tables/g3m.janet CORPUS test/data/words-20k.txt
+janet test/collisions.janet braille/tables/g3m.janet test/data/words-20k.txt
 python3 test/make-liblouis-yaml.py path/to/en-g3m.ctb en-g3m.yaml
-python3 test/check.py tables/ueb-g2.janet en-ueb-g2.ctb test/data/prose-held.txt -v 20
-python3 test/worddiff.py tables/ueb-g2.janet en-ueb-g2.ctb test/data/prose-dev.txt
-python3 test/backdiff.py tables/ueb-g2.janet test/data/prose-dev.txt
-janet test/bench.janet tables/ueb-g2.janet test/data/prose-held.txt
+python3 test/check.py braille/tables/ueb-g2.janet en-ueb-g2.ctb test/data/prose-held.txt -v 20
+python3 test/worddiff.py braille/tables/ueb-g2.janet en-ueb-g2.ctb test/data/prose-dev.txt
+python3 test/backdiff.py braille/tables/ueb-g2.janet test/data/prose-dev.txt
+janet test/bench.janet braille/tables/ueb-g2.janet test/data/prose-held.txt
 ```
 
 `check.py` compares a table with a liblouis table (a name on liblouis's
@@ -572,4 +572,4 @@ janet-braille is free software: you may copy and change it under the
 GNU General Public License, version 3 or (at your option) any later
 version; see `COPYING`. Assistive software should never be sealed
 behind a vendor's wall, so whatever is built from this stays as open
-as it is. The word list in `data/` carries SCOWL's own notices.
+as it is. The word list in `braille/data/` carries SCOWL's own notices.

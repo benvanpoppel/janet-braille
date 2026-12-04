@@ -1,4 +1,4 @@
-# tables/g3m/make-able-ctb.janet - write en-g3m.ctb's rules for short
+# braille/tables/g3m/make-able-ctb.janet - write en-g3m.ctb's rules for short
 # forms before -able
 #
 # This file is part of janet-braille.
@@ -17,13 +17,13 @@
 # and -abilities (or the same with i), from the G3M table's able-rules,
 # so the two tables say the same thing:
 #
-#   janet tables/g3m/make-able-ctb.janet > able-rules.ctb
+#   janet braille/tables/g3m/make-able-ctb.janet > able-rules.ctb
 #
 # Each rule is a liblouis `match`: what may come before the short form
 # (the start of a word, a letter, or one of its prefixes), the short form
 # with its a or i, then b and le, ly or ilit.
 
-(import ../../braille :as b)
+(import ../../../braille :as b)
 (import ../g3m :as g3m)
 
 (defn- either-case

@@ -16,7 +16,7 @@
 # UEB grade 2 with G3M's characters: UEB's contractions, G3M's capitals,
 # digits, punctuation and symbols. Checked both ways.
 (import ../braille :as b)
-(def t (b/load-table "tables/ueb-g2-g3m.janet"))
+(def t (b/load-table "braille/tables/ueb-g2-g3m.janet"))
 
 (def cases
   [# UEB's contractions, dot-7 capitals

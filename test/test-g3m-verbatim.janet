@@ -14,7 +14,7 @@
 
 # G3M's verbatim layer: one cell per character, both ways.
 (import ../braille :as b)
-(def t (b/load-table "tables/g3m-verbatim.janet"))
+(def t (b/load-table "braille/tables/g3m-verbatim.janet"))
 
 (def cases
   [["Hello, World!" "⡓⠑⠇⠇⠕⠂⠀⡺⠕⠗⠇⠙⠖"]

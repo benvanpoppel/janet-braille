@@ -1,4 +1,4 @@
-# tables/ueb-g2/signs.janet - UEB grade 2's contractions, as data, in
+# braille/tables/ueb-g2/signs.janet - UEB grade 2's contractions, as data, in
 # alphabetical order
 #
 # This file is part of janet-braille.

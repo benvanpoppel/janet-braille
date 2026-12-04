@@ -25,7 +25,7 @@
 (defn check [what got want]
   (unless (deep= got want) (++ failures) (eprintf "FAIL %s\n  want %q\n  got  %q" what want got)))
 
-(def path "tables/ueb-g2.janet")
+(def path "braille/tables/ueb-g2.janet")
 (def t (b/load-table path))
 
 # A cursor past the last character is past the last cell, as in
@@ -48,7 +48,7 @@
 # A word source asks about each word once, unknown words included.
 (def asked @{})
 (def ws (b/word-source :known? (fn [w] (put asked w (inc (get asked w 0))) (= w "cat"))))
-(def g (b/load-table "tables/g3m.janet"))
+(def g (b/load-table "braille/tables/g3m.janet"))
 (b/back-search g ((b/translate g "cat zqx") :braille) :lexicon ws)
 (b/back-search g ((b/translate g "cat zqx") :braille) :lexicon ws :index false)
 (check "known word asked once" (asked "cat") 1)

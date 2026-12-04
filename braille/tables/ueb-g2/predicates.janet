@@ -1,4 +1,4 @@
-# tables/ueb-g2/predicates.janet - predicates UEB's signs use
+# braille/tables/ueb-g2/predicates.janet - predicates UEB's signs use
 #
 # This file is part of janet-braille.
 #
@@ -16,10 +16,10 @@
 # tests of where a word stands that ueb-g2.janet shares. Each predicate
 # takes the match m (see braille/table.janet).
 
-(import ../../braille :as b)
-(import ../../braille/grammar :as g)
-(import ../../braille/segments :as sg)
-(import ../../braille/words)
+(import ../../../braille :as b)
+(import ../../grammar :as g)
+(import ../../segments :as sg)
+(import ../../words)
 
 # ------------------------------------------------------------------
 # Where a sequence stands (§2.6)

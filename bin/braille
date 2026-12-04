@@ -62,7 +62,9 @@ it works in a pipe.
   (os/exit 1))
 
 (defn- table-dirs []
-  @[(string root "/tables") (string (dyn :syspath) "/tables")])
+  # The tables are part of the library, in braille/tables: in this
+  # checkout, or where jpm installed it.
+  @[(string root "/braille/tables") (string (dyn :syspath) "/braille/tables")])
 
 (defn- table-names []
   (sort (distinct

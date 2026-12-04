@@ -1,4 +1,4 @@
-# tables/g3m/endings.janet - closed lists of word endings for G3M's
+# braille/tables/g3m/endings.janet - closed lists of word endings for G3M's
 # suffix and infix signs
 #
 # This file is part of janet-braille.

@@ -15,7 +15,7 @@
 # How the engine scales with rule count: the UEB sketch plus N made-up
 # whole-word rules (random letter strings, so they rarely match).
 (import ../braille :as b)
-(import ../tables/ueb-g2 :as ueb)
+(import ../braille/tables/ueb-g2 :as ueb)
 (def n (scan-number (get (dyn :args) 1 "3000")))
 (math/seedrandom 1)
 (def junk (seq [_ :range [0 n]]

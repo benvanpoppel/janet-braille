@@ -19,12 +19,12 @@
 (import ../braille :as b)
 
 (def cases
-  [["tables/g3m.janet"
+  [["braille/tables/g3m.janet"
     ["café" "É" "CAFÉ" "naïve" "Zoë said" "中" "😀 ok" "Ő" "the café is open"
      "I like 中文, really." "smile 😀 or not" "Café Zoë"]]
-   ["tables/g3m-verbatim.janet" ["x中y" "café" "😀" "É"]]
-   ["tables/ueb-g2-g3m.janet" ["café" "Éclair" "x中y" "😀 ok"]]
-   ["tables/ueb-g2.janet" ["x中y" "😀" "😀ab" "中ab" "a😀b😀"]]])
+   ["braille/tables/g3m-verbatim.janet" ["x中y" "café" "😀" "É"]]
+   ["braille/tables/ueb-g2-g3m.janet" ["café" "Éclair" "x中y" "😀 ok"]]
+   ["braille/tables/ueb-g2.janet" ["x中y" "😀" "😀ab" "中ab" "a😀b😀"]]])
 
 (var failures 0)
 (var n 0)

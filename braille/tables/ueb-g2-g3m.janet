@@ -1,4 +1,4 @@
-# tables/ueb-g2-g3m.janet - UEB grade 2 with G3M's characters
+# braille/tables/ueb-g2-g3m.janet - UEB grade 2 with G3M's characters
 #
 # This file is part of janet-braille.
 #
@@ -13,7 +13,7 @@
 # COPYING for further details.
 
 # UEB grade 2 with G3M's characters: UEB's contractions as they are
-# (tables/ueb-g2.janet), with G3M's 8-dot way of writing everything
+# (braille/tables/ueb-g2.janet), with G3M's 8-dot way of writing everything
 # else, for readers who don't mind UEB's contractions but would rather
 # not read its symbols:
 #
@@ -30,11 +30,11 @@
 # letters UEB's modifiers. A character neither defines is written as
 # liblouis writes it, '\xhhhh'.
 
-(import ../braille :as b)
-(import ../braille/grammar :as g)
-(import ../braille/modules/dot-capitals)
-(import ../braille/modules/grade-1)
-(import ../braille/modules/escape)
+(import ../../braille :as b)
+(import ../grammar :as g)
+(import ../modules/dot-capitals)
+(import ../modules/grade-1)
+(import ../modules/escape)
 (import ./ueb-g2 :as ueb)
 (import ./g3m :as g3m)
 (import ./g3m/signs :as g3m-signs)

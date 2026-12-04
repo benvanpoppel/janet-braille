@@ -1,4 +1,4 @@
-# tables/g3m/predicates.janet - predicates G3M's signs use
+# braille/tables/g3m/predicates.janet - predicates G3M's signs use
 #
 # This file is part of janet-braille.
 #
@@ -15,7 +15,7 @@
 # Predicates G3M signs use in :when (see signs.janet). Each takes the
 # match m (see braille/table.janet).
 
-(import ../../braille/grammar :as g)
+(import ../../grammar :as g)
 
 (defn previous-word
   "The word before the match, past spaces, in lower case (\"\" if none)."

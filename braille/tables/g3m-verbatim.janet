@@ -1,4 +1,4 @@
-# tables/g3m-verbatim.janet - G3M's verbatim layer, one cell per
+# braille/tables/g3m-verbatim.janet - G3M's verbatim layer, one cell per
 # character
 #
 # This file is part of janet-braille.
@@ -27,9 +27,9 @@
 # Where another non-ASCII sign shares its braille with ASCII (— and --),
 # the ASCII reading wins, so code always reads back exactly.
 
-(import ../braille :as b)
+(import ../../braille :as b)
 (import ./g3m :as g3m)
-(import ../braille/modules/escape)
+(import ../modules/escape)
 
 (def letters g3m/letters)
 (def digits g3m/digits)

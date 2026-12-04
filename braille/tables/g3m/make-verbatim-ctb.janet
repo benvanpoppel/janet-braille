@@ -1,4 +1,4 @@
-# tables/g3m/make-verbatim-ctb.janet - write en-g3m-verbatim.ctb, the
+# braille/tables/g3m/make-verbatim-ctb.janet - write en-g3m-verbatim.ctb, the
 # verbatim table's liblouis twin
 #
 # This file is part of janet-braille.
@@ -13,13 +13,13 @@
 # merchantability or fitness for a particular purpose. See the file
 # COPYING for further details.
 
-# Write the liblouis twin of tables/g3m-verbatim.janet: G3M's verbatim
+# Write the liblouis twin of braille/tables/g3m-verbatim.janet: G3M's verbatim
 # layer (letters, dot-7 capitals, dot-8 digits, §2's punctuation and
 # symbols; no contractions, no indicators), from the same definitions.
 #
-#   janet tables/g3m/make-verbatim-ctb.janet OUT.ctb
+#   janet braille/tables/g3m/make-verbatim-ctb.janet OUT.ctb
 
-(import ../../braille :as b)
+(import ../../../braille :as b)
 (import ./signs :as s)
 (import ../g3m-verbatim :as v)
 
@@ -55,8 +55,8 @@
 # punctuation and symbols as in G3M. ? is plain ⠦ only after a letter or
 # digit and takes dot 8 elsewhere, since ⠦ is also “.
 #
-# Generated from janet-braille's tables/g3m-verbatim.janet by
-# tables/g3m/make-verbatim-ctb.janet; change that, not this.
+# Generated from janet-braille's braille/tables/g3m-verbatim.janet by
+# braille/tables/g3m/make-verbatim-ctb.janet; change that, not this.
 
 #-name: English G3M verbatim layer, 8-dot
 #-index-name: English, computer braille, G3M verbatim layer, 8-dot

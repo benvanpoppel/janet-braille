@@ -15,7 +15,7 @@
 # UEB grade 2: cases for each placement rule, checked both ways.
 # Braille from the Rules of UEB and checked against liblouis.
 (import ../braille :as b)
-(def t (b/load-table "tables/ueb-g2.janet"))
+(def t (b/load-table "braille/tables/ueb-g2.janet"))
 
 (def cases
   [# accented and modified letters (§4.2, §4.3, §4.6)

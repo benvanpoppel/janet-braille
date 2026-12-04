@@ -1,4 +1,4 @@
-# tables/g3m/make-endings.janet - mine the lists of word endings in
+# braille/tables/g3m/make-endings.janet - mine the lists of word endings in
 # endings.janet
 #
 # This file is part of janet-braille.
@@ -14,11 +14,11 @@
 # COPYING for further details.
 
 # Mine the closed lists of word endings for G3M's suffix and infix
-# signs (tables/g3m/endings.janet) from the word list.
+# signs (braille/tables/g3m/endings.janet) from the word list.
 #
-#   janet tables/g3m/make-endings.janet [OUT] [MISSED]
+#   janet braille/tables/g3m/make-endings.janet [OUT] [MISSED]
 #
-# For each target sign, translates every word in data/words-en-au.tsv
+# For each target sign, translates every word in braille/data/words-en-au.tsv
 # and records what follows the sign to the end of the word wherever it
 # contracts: those endings are the sign's list. MISSED (a TSV) gets the
 # endings where the sign's letters stand after the start of a word but
@@ -27,12 +27,12 @@
 # Run it on the table as it stands; the lists keep today's contractions
 # for every word in the word list, and can then be edited by hand.
 
-(import ../../braille :as b)
+(import ../../../braille :as b)
 (import ./signs :as s)
 
 (def [_ out missed-out] (dyn :args))
-(def t (b/load-table "tables/g3m.janet"))
-(def lex (b/load-lexicon "data/words-en-au.tsv"))
+(def t (b/load-table "braille/tables/g3m.janet"))
+(def lex (b/load-lexicon "braille/data/words-en-au.tsv"))
 
 # The targets: the signs that have a list in endings.janet (run on the
 # table as it stands, this refreshes them); the first time, the suffix
@@ -114,7 +114,7 @@
           (note missed k (string (sn :here) (string/slice w (+ i (length (sn :here))))) [cost w]))))))
 (eprint "\r" n " words")
 
-(def f (file/open (or out "tables/g3m/endings.janet") :w))
+(def f (file/open (or out "braille/tables/g3m/endings.janet") :w))
 (file/write f ``# Closed lists of word endings for G3M's suffix and infix signs: a
 # sign contracts only where the rest of the word, from the sign on, is
 # one of its endings. Made by make-endings.janet from the word list

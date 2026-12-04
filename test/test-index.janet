@@ -17,7 +17,7 @@
 (import ../braille :as b)
 (def dir (string (os/cwd) "/test/.cache-" (os/time)))
 (os/setenv "BRAILLE_CACHE" dir)
-(def t (b/load-table "tables/g3m-flat.janet"))
+(def t (b/load-table "braille/tables/g3m-flat.janet"))
 (def lex (b/load-lexicon "test/data/index-words.tsv"))
 (var failures 0)
 (defn check [what got want]
@@ -47,9 +47,9 @@
 # A second build replaces the first; a changed setting means another key.
 (b/build-word-index t :lexicon lex)
 (check "one index kept" (length (os/dir dir)) 1)
-(b/set-table-setting "tables/g3m-flat.janet" "ear-as-ea" false)
+(b/set-table-setting "braille/tables/g3m-flat.janet" "ear-as-ea" false)
 (check "a setting changes the key" (b/word-index-for t lex) nil)
-(b/set-table-setting "tables/g3m-flat.janet" "ear-as-ea" true)
+(b/set-table-setting "braille/tables/g3m-flat.janet" "ear-as-ea" true)
 (check "back to the first" (truthy? (b/word-index-for t lex)) true)
 (each f (os/dir dir) (os/rm (string dir "/" f)))
 (os/rmdir dir)

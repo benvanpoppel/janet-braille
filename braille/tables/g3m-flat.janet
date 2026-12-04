@@ -1,4 +1,4 @@
-# tables/g3m-flat.janet - G3M without sequencing (experimental)
+# braille/tables/g3m-flat.janet - G3M without sequencing (experimental)
 #
 # This file is part of janet-braille.
 #
@@ -12,7 +12,7 @@
 # merchantability or fitness for a particular purpose. See the file
 # COPYING for further details.
 
-# G3M without sequencing (experimental): this file is tables/g3m.janet
+# G3M without sequencing (experimental): this file is braille/tables/g3m.janet
 # with the block marked EXPERIMENTAL below, which keeps any sign from
 # joining another word. Rebuild it from g3m.janet when that changes.
 #
@@ -30,14 +30,14 @@
 #   joining      which spaces disappear (§3), from the signs' :joins
 #   silent e     the e a stem stands for is dropped from what follows
 
-(import ../braille :as b)
-(import ../braille/grammar :as g)
-(import ../braille/segments :as sg)
-(import ../braille/modules/joining)
-(import ../braille/modules/dot-capitals)
-(import ../braille/modules/emphasis)
-(import ../braille/modules/escape)
-(import ../braille/words)
+(import ../../braille :as b)
+(import ../grammar :as g)
+(import ../segments :as sg)
+(import ../modules/joining)
+(import ../modules/dot-capitals)
+(import ../modules/emphasis)
+(import ../modules/escape)
+(import ../words)
 (import ./g3m/signs :as signs)
 
 # ------------------------------------------------------------------
@@ -435,7 +435,7 @@
     # Braille reads back by search (b/back-search), not rule by rule.
     :back-by-search true
     # The word list it prefers readings from: Australian English, from
-    # SCOWL (see data/README.md). Set another with b/use-lexicon or the
+    # SCOWL (see braille/data/README.md). Set another with b/use-lexicon or the
     # command's -w.
     :lexicon-file (string (let [f (dyn :current-file)
                                 i (last (string/find-all "/" f))]

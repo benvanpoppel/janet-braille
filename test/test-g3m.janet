@@ -15,7 +15,7 @@
 # G3M: the reference's worked examples (§3), and the corrections made
 # to v0.90, as the table writes them.
 (import ../braille :as b)
-(def t (b/load-table "tables/g3m.janet"))
+(def t (b/load-table "braille/tables/g3m.janet"))
 (var failures 0)
 (defn cases [file]
   (filter |(not (or (empty? $) (string/has-prefix? "#" $)))
@@ -28,7 +28,7 @@
   (unless (= got want) (++ failures) (eprintf "%s: want %s got %s" p want got)))
 # Back-translation by search, with the table's own word list: the
 # natural reading wins where the braille allows several (§3.3b; see
-# tables/g3m/NOTES.md).
+# braille/tables/g3m/NOTES.md).
 (def back-cases
   ["lovable" "one of them" "she; for" "you'd better" "Lizzy is not a bit"
    "THE BIG CAT sat" "O" "Q" "Xylophone" "Became" "and I am glad to find"
@@ -82,7 +82,7 @@
   (def got ((b/back-search t braille) :text))
   (unless (= got want) (++ failures) (eprintf "spelled out %s: want %s got %s" braille want got)))
 # The short-signs-alone setting
-(def tpath "tables/g3m.janet")
+(def tpath "braille/tables/g3m.janet")
 (each [setting text want] [[true "if he." "⠈⠊⠈⠦⠲"] [false "if he." "⠈⠊⠓⠑⠲"]
                            [false "he went" "⠈⠦⠐⠻"] [false "Up!" "⡥⠏⠖"]]
   (b/set-table-setting tpath "short-signs-alone" setting)
