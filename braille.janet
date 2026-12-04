@@ -178,7 +178,9 @@
     (def name (let [n (last (string/split "/" tpath))] (string/slice n 0 (or (string/find "." n) (length n)))))
     # Strings hash by content (a buffer would hash by identity).
     (def k (string b))
-    (string dir "/" name "-" (string/replace-all "-" "n" (string/format "%d-%d-%d" (hash k) (hash (string/reverse k)) (length k))) ".idx")))
+    # TABLE.KEY.idx: a table's name has no dot, and the key none either
+    # (a minus sign is n), so the table is everything before the first.
+    (string dir "/" name "." (string/replace-all "-" "n" (string/format "%d-%d-%d" (hash k) (hash (string/reverse k)) (length k))) ".idx")))
 
 (def- word-indexes @{})   # table -> @{:lex :generation :index}
 
@@ -223,15 +225,19 @@
   (when p
     (os/mkdir (dir-of (dir-of p)))
     (os/mkdir (dir-of p))
-    # The table's older indexes are no use now (about 5 MB each). An
-    # index is named TABLE-KEY.idx, the key three parts with dashes.
+    # The table's older indexes are no use now (about 5 MB each); nothing
+    # else in the folder is touched. An index is TABLE.KEY.idx, or in the
+    # older naming TABLE-KEY.idx, where the key had no dashes.
     (defn table-of [f]
       (when (string/has-suffix? ".idx" f)
-        (def parts (string/split "-" (string/slice f 0 -5)))
-        (when (> (length parts) 3) (string/join (slice parts 0 -4) "-"))))
+        (def base (string/slice f 0 -5))
+        (if-let [i (string/find "." base)]
+          (string/slice base 0 i)
+          (when-let [i (last (string/find-all "-" base))] (string/slice base 0 i)))))
     (def name (last (string/split "/" p)))
+    (def mine (table-of name))
     (each f (os/dir (dir-of p))
-      (when (and (not= f name) (= (table-of f) (table-of name)))
+      (when (and (not= f name) mine (= (table-of f) mine))
         (os/rm (string (dir-of p) "/" f))))
     (spit p (marshal idx)))
   (put word-indexes t @{:lex lex :generation settings-generation :index idx})

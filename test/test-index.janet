@@ -10,7 +10,16 @@
   (unless (= got want) (++ failures) (eprintf "%s: want %j got %j" what want got)))
 
 (check "no index yet" (b/word-index-for t lex) nil)
+# Building removes only this table's older indexes: not other files, nor
+# other tables' indexes, in either naming.
+(os/mkdir dir)
+(def others ["notes.txt" "g3m.1n2n3.idx" "g3m-4n5n6.idx"])
+(each f others (spit (string dir "/" f) "x"))
+(spit (string dir "/g3m-flat-7n8n9.idx") "old")
 (def r (b/build-word-index t :lexicon lex))
+(check "others kept" (all |(os/stat (string dir "/" $)) others) true)
+(check "own old index gone" (os/stat (string dir "/g3m-flat-7n8n9.idx")) nil)
+(each f others (when (os/stat (string dir "/" f)) (os/rm (string dir "/" f))))
 (check "words indexed" (r :entries) 9)
 (check "kept on disk" (truthy? (os/stat (r :path))) true)
 (each text ["Hello, world!" "It is faced." "\"Facing\" hello" "I wouldn't."]
