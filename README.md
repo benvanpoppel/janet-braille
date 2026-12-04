@@ -483,7 +483,9 @@ at about 80 ms a line.
   punctuation and symbols, and dot 8 on a mark wherever it could be
   misread (google⢲com, 5⢒15, a straight quote that doesn't open or
   close a quote ⢶, ./ ⢲⣌). Read back rule by rule.
-- `braille/tables/g3m-flat.janet`: G3M without sequencing (experimental).
+- `braille/tables/g3m-flat.janet`: G3M without sequencing (experimental),
+  built by `g3m.janet`'s `make-table` with `:sequencing false`, so it is
+  G3M in everything else, settings included.
 - `braille/tables/g3m/make-able-ctb.janet`: writes en-g3m.ctb's rules for short
   forms before -able/-ible (they drop that a or i) from the G3M table's
   own `able-rules`, so the two tables agree.

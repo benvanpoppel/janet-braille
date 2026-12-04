@@ -596,17 +596,69 @@
     (++ i))
   segs)
 
-(def table
+# ------------------------------------------------------------------
+# Without sequencing (experimental, braille/tables/g3m-flat.janet): no
+# sign joins another word. Signs that only stand between or before
+# words stand alone; those that depend on the word before or after go;
+# is, at and an are written out.
+
+(defn- lower-cells?
+  "Cells all in the lower part of the cell (dots 2, 3, 5, 6)."
+  [to]
+  (and (string? to)
+       (all |(and (not (empty? $)) (all |(index-of $ (map chr ["2" "3" "5" "6"])) $))
+            (string/split "-" to))))
+
+(defn- daylight?
+  "A space, or the edge of the text, on both sides of the match."
+  [m]
+  (def cps (get-in m [:ctx :cps]))
+  (def gap? |(or (nil? $) (index-of $ [32 9 10 13])))
+  (and (gap? (get cps (dec (m :start)))) (gap? (get cps (m :end)))))
+
+(def- flat-signs
+  "The signs, for G3M without sequencing."
+  (seq [sn :in signs/signs
+        :unless (or (sn :previous-word) (sn :next-word)
+                    (index-of (sn :here) ["am i" "i am" "are not" "is not" "was not"
+                                          "that it" "which it" "can not"])
+                    (and (string/find " " (sn :here)) (string? (sn :to))
+                         (string/find "-0-" (sn :to)))
+                    (and (index-of (sn :here) ["is" "at" "an"])
+                         (or (sn :at) (sn :between-words))))]
+    (def r (merge sn))
+    (each k [:joins :join-only :join-except :between-words :needs-next-word] (put r k nil))
+    (when (sn :between-words) (put r :at :word))
+    # A lower word sign needs daylight: a space, or the start or end of
+    # the line, on both sides. Touching punctuation it would read as
+    # punctuation (to !, were ") or as another sign (in! into).
+    (when (and (lower-cells? (sn :to)) (or (r :at) (sn :between-words))
+               (index-of (r :at) [:word :spaced]))
+      (def w (r :when))
+      (put r :when (fn [m] (and (daylight? m) (or (nil? w) (w m))))))
+    r))
+
+# ------------------------------------------------------------------
+
+(def- lexicon-file
+  "The word list back-search prefers readings from: Australian English,
+  from SCOWL (see braille/data/README.md). Set another with
+  b/use-lexicon or the command's -w."
+  (string (let [f (dyn :current-file)
+                i (last (string/find-all "/" f))]
+            (if i (string/slice f 0 i) "."))
+          "/../data/words-en-au.tsv"))
+
+(defn make-table
+  "Build a G3M table. :sequencing false makes G3M without sequencing
+  (experimental): no sign joins another word. Both share this module's
+  settings."
+  [&named sequencing]
+  (default sequencing true)
   (b/table
     # Braille reads back by search (b/back-search), not rule by rule.
     :back-by-search true
-    # The word list it prefers readings from: Australian English, from
-    # SCOWL (see braille/data/README.md). Set another with b/use-lexicon or the
-    # command's -w.
-    :lexicon-file (string (let [f (dyn :current-file)
-                                i (last (string/find-all "/" f))]
-                            (if i (string/slice f 0 i) "."))
-                          "/../data/words-en-au.tsv")
+    :lexicon-file lexicon-file
     # Spelling the braille can't settle (settings dropped-e, ise-ize)
     :search-respell back-respell
     :search-caps-dot 0x40
@@ -614,8 +666,9 @@
     :search-pieces [["⠰" ""]]
     # A capital's dot 7 may follow the letter sign or an escape (⠰⠠⡟ Q).
     :search-caps-skip [0x2830 0x2820]
-    :search-space-ok joining/space-ok?
-    # A capital phrase is read as lower case, then put in capitals.
+    # Where a space may leave no blank: where signs join (and so,
+    # without sequencing, nowhere).
+    :search-space-ok (when sequencing joining/space-ok?)
     # A capital phrase reads as lower case, then goes into capitals; IA
     # is spelt out before its close (see caps-guard).
     :search-spans [{:open "⠠⠠" :close "⠠⠄" :print string/ascii-upper
@@ -624,13 +677,14 @@
                    {:open "⣿" :close "⣿" :literal true}]
     # A slash typed as ⣌ between letters reads as the ⠐⠂ written there (§2)
     :search-inside [["⣌" "⠐⠂"]]
-    :name "G3M"
+    :name (if sequencing "G3M" "G3M without sequencing")
     # Match lower case, and read ’ as ' (liblouis writes both as ⠄).
     :fold (fn [c] (if (= c 0x2019) 39 (g/lower-cp c)))
     :grammar grammar
     :guards [caps-guard after-digit-guard ;(caps :guards) ;(emph :guards)]
     # Emphasis (§1.4) last: its indicators go between the finished signs.
-    :hooks [joining/hook short-sign-hook is-after-punct-hook ;(caps :hooks) silent-e-hook
+    :hooks [;(if sequencing [joining/hook] []) short-sign-hook is-after-punct-hook
+            ;(caps :hooks) silent-e-hook
             dash-are-hook
             ;(emph :hooks)]
     :emphasis (emph :emphasis)
@@ -638,7 +692,7 @@
     # back too (by search, as a span).
     :modules [(escape/module |(or (letters $) (digits $) (symbols $) "0") {:capital-dot 0x40})]
     # Signs first: on a tie they win over the plain characters.
-    :rules [;(map sign-rule signs/signs)
+    :rules [;(map sign-rule (if sequencing signs/signs flat-signs))
             ;able-rules
             # EAR always ⠑⠜ when ear-as-ea is false
             {:here "ear" :to "15-345" :when (fn [_] (not ear-as-ea))}
@@ -650,6 +704,8 @@
                         :when (fn [_] (= accented-letters "ueb")))
             (b/char-map digits :tags [:digit])
             (b/char-map symbols :tags [:symbol])]))
+
+(def table (make-table))
 
 # The short sequencing signs: those for two-letter words, or for words
 # that take two cells without them.

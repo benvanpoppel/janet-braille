@@ -18,12 +18,11 @@
 - **Opening single quote read as AT.** ⠄ before a word reads back as AT
   joined to it ('And -> at And): 28 of 51 failures on prose-held. A
   capital straight after, with no closing quote later, points to a quote.
-- Shared back-translation bugs: didn't -> did', I've -> I'very, accented
-  letters.
+- Shared back-translation bugs: didn't -> did', I've -> I'very.
 - **No-sequencing variant** (braille/tables/g3m-flat.janet, experimental): no sign
   joins another word; is, at, an written out; lower word signs only with
-  daylight. prose-held 98.8% exact against 96.6%, +13% cells. Next: a
-  proper table or a `sequencing` setting.
+  daylight. prose-held 98.8% exact against 96.6%, +13% cells. Built by
+  g3m.janet's `make-table :sequencing false`, so it keeps up with G3M.
 - Profile back-translation by search; it is slow (deferred).
 - Word index for full G3M: a chunk may be two joined words that read
   the same as one rare word (in a, ina), so the index is off where words
