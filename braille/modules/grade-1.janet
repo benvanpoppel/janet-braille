@@ -27,7 +27,7 @@
 (import ../segments :as sg)
 (import ../table :as tb)
 
-(defn- braille [dots] (cells/utf8-encode (tb/units dots :forward)))
+(def- braille cells/braille)
 
 (def ueb
   "UEB's: the indicator, the capital letter indicator that may follow

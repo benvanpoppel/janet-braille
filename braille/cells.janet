@@ -148,3 +148,9 @@
   (map |(or (cp->cell $)
             (if (nil? other) (errorf "not braille: U+%04X" $) other))
        (utf8-decode s)))
+
+(defn braille
+  "Unicode braille for dot notation: (braille \"1-12\") -> \"⠁⠃\". Virtual
+  dots make markers, as in units-of."
+  [dots]
+  (utf8-encode (units-of dots)))

@@ -16,13 +16,14 @@
 # match m (see braille/table.janet).
 
 (import ../../grammar :as g)
+(import ../../words)
 
 (defn previous-word
   "The word before the match, past spaces, in lower case (\"\" if none)."
   [m]
   (def cps (get-in m [:ctx :cps]))
   (var i (dec (m :start)))
-  (while (and (>= i 0) (index-of (in cps i) [32 9 10 13 0xA0])) (-- i))
+  (while (and (>= i 0) (words/blank? (in cps i))) (-- i))
   (def end (inc i))
   (while (and (>= i 0) (g/letter-cp? (in cps i))) (-- i))
   (string/ascii-lower (string/from-bytes ;(slice cps (inc i) end))))
@@ -53,7 +54,7 @@
 # ------------------------------------------------------------------
 # Dot 8 on a mark where it could be misread (§2)
 
-(defn- gap? [c] (or (nil? c) (index-of c [32 9 10 13])))
+(def- gap? words/space?)
 (defn- closing-mark? [c]
   (or (index-of c [41 93 125 34 46 44 59 58 33 63 0x201D 0x2019 0x2026])))
 

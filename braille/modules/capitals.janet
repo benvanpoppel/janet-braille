@@ -26,9 +26,10 @@
 (import ../grammar :as g)
 (import ../segments :as sg)
 (import ../cells)
+(import ../words)
 (import ../table :as tb)
 
-(defn- braille [dots] (cells/utf8-encode (tb/units dots :forward)))
+(def- braille cells/braille)
 
 (def ueb {:letter "6" :word "6-6" :passage "6-6-6" :passage-end "6-3"
           :terminator "6-3" :passage-words 3})
@@ -36,21 +37,15 @@
 (defn- all-caps? [cps [s e]]
   (all |(or (g/upper-cp? $) (not (g/letter-cp? $))) (slice cps s e)))
 
-(defn- words-of
-  "Runs of letters, with apostrophes between letters kept inside (so
-  ALICE’S is one word)."
-  [cps]
-  (def inner? (fn [i] (and (index-of (in cps i) [39 0x2019])
-                           (g/letter-cp? (get cps (dec i) 0))
-                           (g/letter-cp? (get cps (inc i) 0)))))
-  (def out @[])
-  (var s nil)
-  (for i 0 (inc (length cps))
-    (def ok (and (< i (length cps)) (or (g/letter-cp? (in cps i)) (inner? i))))
-    (cond
-      (and ok (nil? s)) (set s i)
-      (and (not ok) s) (do (array/push out [s i]) (set s nil))))
-  out)
+(defn- words-in
+  "The words of the text being translated: runs of letters, with
+  apostrophes between letters kept inside (ALICE’S is one word). Worked
+  out once for each text."
+  [ctx]
+  (or (ctx :capitals/words)
+      (let [ws (words/letter-words (ctx :orig-cps))]
+        (put ctx :capitals/words ws)
+        ws)))
 
 (defn- guard [m]
   # A match can't hide a capital that needs its own indicator: after its
@@ -61,7 +56,7 @@
     (def c (in cps i))
     (when (and (g/letter-cp? c) (g/upper-cp? c))
       (def [ws we] (or (find (fn [[s e]] (and (<= s i) (< i e)))
-                             (words-of cps))
+                             (words-in (m :ctx)))
                        [i (inc i)]))
       (unless (and (all-caps? cps [ws we]) (>= (m :start) ws)) (set ok false))))
   ok)
@@ -83,7 +78,7 @@
 (defn- hook [opts]
   (fn [segs ctx]
     (def cps (ctx :orig-cps))
-    (def words (words-of cps))
+    (def words (words-in ctx))
     (def covered @{})          # code points inside a passage
     (each p (passages cps words opts)
       (def [s _] (words (first p)))

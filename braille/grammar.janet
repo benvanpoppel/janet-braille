@@ -65,6 +65,9 @@
       (ext-a-upper? c) (= c 0x130) (= c 0x178)
       (<= 0x391 c 0x3AB) (<= 0x400 c 0x42F)))
 
+(defn upper? "Is c a capital letter?" [c]
+  (and c (letter-cp? c) (upper-cp? c)))
+
 (defn lower-cp
   "Lower case of a code point, for the scripts letter-cp? knows."
   [c]

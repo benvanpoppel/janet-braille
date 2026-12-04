@@ -30,9 +30,43 @@
    :dashes (cells/utf8-decode "-‐‑–—")
    :endings (map cells/utf8-decode ["s" "d" "t" "ll" "re" "ve" "m"])})
 
-(defn space? [c] (or (nil? c) (= c 32) (= c 9) (= c 10) (= c 13) (= c 0xA0)))
+(defn blank?
+  "Is c a space of any kind (a space, tab, line end or no-break space)?
+  Each is written as a blank cell."
+  [c]
+  (truthy? (index-of c [32 9 10 13 0xA0])))
+(defn space? "A blank, or the edge of the text (c nil)." [c] (or (nil? c) (blank? c)))
 (defn letter? [c] (and c (g/letter-cp? c)))
+(defn digit? [c] (and c (<= 48 c 57)))
 (defn apostrophe? [c] (or (= c 39) (= c 0x2019)))
+
+(defn letter-words
+  "[start end] of each word of letters in cps: runs of letters, with an
+  apostrophe between two letters kept inside (ALICE’S is one word)."
+  [cps]
+  (def n (length cps))
+  (def out @[])
+  (var i 0)
+  (while (< i n)
+    (if (letter? (in cps i))
+      (let [s i]
+        (while (and (< i n) (or (letter? (in cps i))
+                                (and (apostrophe? (in cps i)) (> i s)
+                                     (letter? (get cps (inc i))))))
+          (++ i))
+        (array/push out [s i]))
+      (++ i)))
+  out)
+
+(defn after-digit?
+  "Does the word the match is in run back, through letters only, to a
+  digit? Letters straight after a number (15th, 4chan) are written
+  without contractions in UEB and G3M."
+  [m]
+  (def cps (get-in m [:ctx :cps]))
+  (var i (dec (m :start)))
+  (while (and (>= i 0) (letter? (in cps i))) (-- i))
+  (and (>= i 0) (digit? (in cps i))))
 
 (defn alone-settings
   "The table's :alone settings over the defaults, for a match or ctx."

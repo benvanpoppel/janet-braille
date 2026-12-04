@@ -274,7 +274,7 @@
     (def before (get cps (dec j)))
     (def after (get cps (inc j)))
     (and (= (in cps j) 0x2019) before
-         (not (index-of before [32 9 10 13 0xA0]))
+         (not (words/blank? before))
          (not (and after (or (g/letter-cp? after) (<= 48 after 57))))))
   (defn close-later? [j]
     (var k (inc j))
@@ -321,9 +321,8 @@
    {:here "“" :to "6-236" :tags [:punctuation] :priority 1
     :when (fn [m]
             (def cps ((m :ctx) :cps))
-            (defn blank? [c] (or (nil? c) (index-of c [32 9 10 13 0xA0])))
-            (and (blank? (get cps (dec (m :start))))
-                 (blank? (get cps (m :end)))))}])
+            (and (words/space? (get cps (dec (m :start))))
+                 (words/space? (get cps (m :end)))))}])
 
 (defn- consonant-cluster?
   "Two or more letters and no vowel (y counts as one): Mr, gh, bg, hmm.
@@ -375,7 +374,7 @@
 (def- caps (dot-capitals/module))
 (def- emph (emphasis/module))
 
-(defn- upper? [c] (and c (g/letter-cp? c) (g/upper-cp? c)))
+(def- upper? g/upper?)
 
 (defn- in-phrase? [ctx i]
   (some (fn [[s e]] (and (<= s i) (< i e))) (dot-capitals/phrases ctx)))
@@ -412,14 +411,10 @@
   "No contractions in letters straight after a digit (4chan ⢙⠉⠓⠁⠝, 15th
   ⢁⢑⠞⠓, 3more ⢉⠍⠕⠗⠑). Before a digit they stay (fish2 ⠋⠊⠩⢃)."
   [m]
-  (def cps (get-in m [:ctx :cps]))
   (not (and (or (index-of :sign (m :tags)) (index-of :able-stem (m :tags)))
             (> (- (m :end) (m :start)) 1)
-            (g/letter-cp? (in cps (m :start)))
-            (let [i (do (var i (dec (m :start)))
-                      (while (and (>= i 0) (g/letter-cp? (in cps i))) (-- i))
-                      i)]
-              (and (>= i 0) (<= 48 (in cps i) 57))))))
+            (g/letter-cp? (get-in m [:ctx :cps (m :start)]))
+            (words/after-digit? m))))
 
 (defn- tag? [seg tag] (index-of tag (get seg :tags [])))
 
@@ -552,7 +547,7 @@
     (def seg (in segs i))
     (def L (in segs (dec i)))
     (def R (get segs (inc i)))
-    (def last-print (last (filter |(not (index-of $ [32 9 0xA0]))
+    (def last-print (last (filter |(not (words/blank? $))
                                   (array/slice cps (L :start) (L :end)))))
     (when (and (= "are" (get-in seg [:rule :sign :here]))
                (= 0x2824 (last (L :out)))
@@ -589,7 +584,7 @@
                (= (g/lower-cp (get cps (inc s) 32)) (chr "s"))
                (not (g/letter-cp? (get cps (+ s 2) 32)))
                (not (blank? L))
-               (index-of (get cps (dec s)) [32 9 0xA0])
+               (words/blank? (get cps (dec s)))
                (index-of (get cps (dec (L :end))) is-after-marks))
       (array/insert segs i (sg/indicator s "0" [:space]))
       (++ i))
@@ -613,8 +608,7 @@
   "A space, or the edge of the text, on both sides of the match."
   [m]
   (def cps (get-in m [:ctx :cps]))
-  (def gap? |(or (nil? $) (index-of $ [32 9 10 13])))
-  (and (gap? (get cps (dec (m :start)))) (gap? (get cps (m :end)))))
+  (and (words/space? (get cps (dec (m :start)))) (words/space? (get cps (m :end)))))
 
 (def- flat-signs
   "The signs, for G3M without sequencing."

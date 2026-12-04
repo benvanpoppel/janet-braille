@@ -27,6 +27,7 @@
 (import ../../braille :as b)
 (import ../grammar :as g)
 (import ../segments :as sg)
+(import ../words)
 (import ../modules/capitals)
 (import ../modules/numbers)
 (import ../modules/grade-1)
@@ -34,8 +35,7 @@
 (import ./ueb-g2/signs)
 (use ./ueb-g2/predicates)
 
-(defn- ubr "Unicode braille for dot notation." [dots]
-  (b/cells/cells->unicode (b/cells/parse-cells dots)))
+(def- ubr "Unicode braille for dot notation." b/cells/braille)
 
 # ------------------------------------------------------------------
 # Characters
@@ -327,14 +327,9 @@
                    (or (< i 0) (= (in cps i) 0x2800) (= (in cps i) (+ 0x2800 (b/cells/dots "36"))))))})
 
 (defn- after-digit-guard
-  "§6.? letters straight after a number are not contracted (15th, 3rd)."
+  "Letters straight after a number are not contracted (15th, 3rd)."
   [m]
-  (def cps (get-in m [:ctx :cps]))
-  (not (and (index-of :contraction (m :tags))
-            (let [i (do (var i (dec (m :start)))
-                      (while (and (>= i 0) (letter? (in cps i))) (-- i))
-                      i)]
-              (and (>= i 0) (<= 48 (in cps i) 57))))))
+  (not (and (index-of :contraction (m :tags)) (words/after-digit? m))))
 
 (def table
   (b/table

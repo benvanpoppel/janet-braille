@@ -32,24 +32,13 @@
 #   across one (braille/modules/joining).
 
 (import ../segments :as sg)
+(import ../words)
 
 (def g3m
   "G3M's indicators (§1.4)."
   {:word "4568" :passage "4568-4568" :passage-end "4568" :passage-words 4})
 
-(defn- space? [c] (index-of c [32 9 0xA0]))
-
-(defn- tokens
-  "[start end] of each run of characters that aren't spaces."
-  [cps]
-  (def out @[])
-  (var s nil)
-  (for i 0 (inc (length cps))
-    (def in-word (and (< i (length cps)) (not (space? (in cps i)))))
-    (cond
-      (and in-word (nil? s)) (set s i)
-      (and (not in-word) s) (do (array/push out [s i]) (set s nil))))
-  out)
+(def- space? words/blank?)
 
 (defn- neighbour
   "The first character that isn't a space, from i in steps of d."
@@ -92,7 +81,7 @@
                    (space? (in cps (seg :start))))
           (put blank-at (seg :start) true)))
       (def words @[])
-      (each [s e] (tokens cps)
+      (each [s e] (sg/runs cps |(not (space? $)))
         (def prev (last words))
         (if (and prev (not (some blank-at (range (prev 1) s))))
           (put words (dec (length words)) [(prev 0) e])

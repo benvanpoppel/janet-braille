@@ -32,6 +32,7 @@
 
 (import ../../braille :as b)
 (import ../grammar :as g)
+(import ../words)
 (import ../modules/dot-capitals)
 (import ../modules/grade-1)
 (import ../modules/escape)
@@ -40,8 +41,7 @@
 (import ./g3m/signs :as g3m-signs)
 (use ./ueb-g2/predicates)
 
-(defn- ubr "Unicode braille for dot notation." [dots]
-  (b/cells/cells->unicode (b/cells/parse-cells dots)))
+(def- ubr "Unicode braille for dot notation." b/cells/braille)
 
 # ------------------------------------------------------------------
 # Characters
@@ -149,12 +149,7 @@
 (defn- after-digit-guard
   "Letters straight after a number are not contracted (15th, 3rd)."
   [m]
-  (def cps (get-in m [:ctx :cps]))
-  (not (and (index-of :contraction (m :tags))
-            (let [i (do (var i (dec (m :start)))
-                      (while (and (>= i 0) (letter? (in cps i))) (-- i))
-                      i)]
-              (and (>= i 0) (<= 48 (in cps i) 57))))))
+  (not (and (index-of :contraction (m :tags)) (words/after-digit? m))))
 
 (def table
   (b/table

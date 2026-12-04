@@ -525,6 +525,22 @@
 
 (defn- joiner? [pr] (or (string/has-prefix? " " pr) (string/has-suffix? " " pr)))
 
+(defn- forward-in
+  "Print s translated as it stands in a line: with the spaces the
+  chunk's blanks stand for around it (before, after), since a sign may
+  depend on them, and their blanks then taken off again. plain: byte
+  offsets in s of letters written as letters, kept from contracting."
+  [t s before after &opt plain]
+  (def lead (if before 1 0))
+  # A byte offset's code point index: the bytes before it that start a
+  # character.
+  (defn cp-at [off] (+ lead (count |(not= (band $ 0xC0) 0x80) (string/slice s 0 off))))
+  (def modes (when (and plain (not (empty? plain)))
+               [{:uncontracted (map |(let [c (cp-at $)] [c (inc c)]) plain)}]))
+  (let [o ((tr/run t :forward (string (if before " " "") s (if after " " "")) nil modes) :output)
+        o (if (and before (string/has-prefix? "⠀" o)) (string/slice o (length "⠀")) o)]
+    (if (and after (string/has-suffix? "⠀" o)) (string/slice o 0 (- (length o) (length "⠀"))) o)))
+
 (defn read-chunk
   "The cheapest reading of one chunk of braille (a string, no blanks)
   whose forward translation gives it back, or nil. Returns
@@ -544,23 +560,13 @@
   (def n (length cs))
   (def limit (or limit 20000))
   (def fwd-cache @{})
-  # Print translated as it stands in the line: with the spaces the
-  # chunk's blanks stand for around it, since a sign may depend on them
-  # (G3M's spaced ! and .); their blanks are then taken off again.
-  # plain: byte offsets in s of letters written as letters, kept from
-  # contracting.
+  # forward-in, remembered for this chunk (G3M's spaced ! and . are why
+  # the blanks around it matter).
   (defn forward [s &opt before after plain]
     (def plain (if (or (nil? plain) (empty? plain)) nil (tuple ;plain)))
     (def key [s before after plain])
     (or (fwd-cache key)
-        (let [lead (if before 1 0)
-              # A byte offset's code point index: the bytes before it
-              # that start a character.
-              cp-at (fn [off] (+ lead (count |(not= (band $ 0xC0) 0x80) (string/slice s 0 off))))
-              modes (when plain [{:uncontracted (map |(let [c (cp-at $)] [c (inc c)]) plain)}])
-              o ((tr/run t :forward (string (if before " " "") s (if after " " "")) nil modes) :output)
-              o (if (and before (string/has-prefix? "⠀" o)) (string/slice o (length "⠀")) o)
-              o (if (and after (string/has-suffix? "⠀" o)) (string/slice o 0 (- (length o) (length "⠀"))) o)]
+        (let [o (forward-in t s before after plain)]
           (put fwd-cache key o) o)))
   (defn word-ok? [word from to &opt plain]
     (def before (and space-before (= from 0)))
@@ -703,13 +709,6 @@
       (++ done)
       (when (and progress (zero? (% done 1000))) (progress done))))
   idx)
-
-(defn- forward-in
-  "Print translated as it stands between blanks (see read-chunk)."
-  [t s before after]
-  (let [o ((tr/run t :forward (string (if before " " "") s (if after " " ""))) :output)
-        o (if (and before (string/has-prefix? "⠀" o)) (string/slice o (length "⠀")) o)]
-    (if (and after (string/has-suffix? "⠀" o)) (string/slice o 0 (- (length o) (length "⠀"))) o)))
 
 (defn- index-word
   "The word for cells cs in the index: as they are, or with the

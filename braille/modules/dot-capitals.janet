@@ -40,6 +40,7 @@
 (import ../grammar :as g)
 (import ../segments :as sg)
 (import ../cells)
+(import ../words)
 (import ../table :as tb)
 
 (def g3m
@@ -49,24 +50,7 @@
    :no-dot ["6" "36" "56"]   # cells that never take the dot (⡠ ⡤ ⡰ are symbols)
    :literal nil})
 
-(defn- upper? [c] (and (g/letter-cp? c) (g/upper-cp? c)))
-
-(defn- words
-  "[start end] of each run of letters (with apostrophes between letters)."
-  [cps]
-  (def out @[])
-  (def n (length cps))
-  (var i 0)
-  (while (< i n)
-    (if (g/letter-cp? (in cps i))
-      (do (def s i)
-        (while (and (< i n) (or (g/letter-cp? (in cps i))
-                                (and (index-of (in cps i) [39 0x2019])
-                                     (g/letter-cp? (get cps (inc i) 32)) (> i s))))
-          (++ i))
-        (array/push out [s i]))
-      (++ i)))
-  out)
+(def- upper? g/upper?)
 
 (defn phrases
   "[start end] of each capital phrase in ctx's text, worked out once."
@@ -74,7 +58,7 @@
   (or (ctx :dot-capitals/phrases)
       (let [cps (ctx :orig-cps)
             out @[]
-            ws (words cps)
+            ws (words/letter-words cps)
             caps? (fn [[s e]] (all |(or (not (g/letter-cp? $)) (upper? $)) (slice cps s e)))
             long? (fn [[s e]] (> (count g/letter-cp? (slice cps s e)) 1))
             gap-ok? (fn [e s] (all |(not (or (g/letter-cp? $) (<= 48 $ 57))) (slice cps e s)))]
@@ -204,7 +188,7 @@
    :hooks [(hook opts)]
    :back-fold (back-fold opts)
    :back-rules (if (opts :phrase)
-                 [{:here (cells/utf8-encode (tb/units (opts :phrase) :forward)) :to "" :tags [:indicator :capital-phrase]}
-                  {:here (cells/utf8-encode (tb/units (opts :phrase-end) :forward)) :to "" :tags [:indicator :capital-phrase-end]}]
+                 [{:here (cells/braille (opts :phrase)) :to "" :tags [:indicator :capital-phrase]}
+                  {:here (cells/braille (opts :phrase-end)) :to "" :tags [:indicator :capital-phrase-end]}]
                  [])
    :back-hooks [(back-hook opts)]})
