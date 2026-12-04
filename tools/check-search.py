@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# test/check-search.py - round trips of a corpus by back-search
+# tools/check-search.py - round trips of a corpus by back-search
 #
 # This file is part of janet-braille.
 #
@@ -25,7 +25,7 @@ lines = [l for l in open(corpus, encoding='utf8').read().split('\n') if l]
 # Braille can't tell curly quotes from straight ones, nor -- from —.
 plain = lambda t: t.translate(str.maketrans('“”‘’', '""\'\'')).replace('—', '--')
 t0 = time.time()
-cmd = ['janet', 'test/run-search.janet', table, corpus] + ([lex] if lex else [])
+cmd = ['janet', 'tools/run-search.janet', table, corpus] + ([lex] if lex else [])
 p = subprocess.run(cmd, capture_output=True, text=True)
 if p.stderr.strip(): print(p.stderr[-1500:])
 out = p.stdout.rstrip('\n').split('\n')

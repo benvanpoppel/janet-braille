@@ -1,4 +1,4 @@
-# test/collisions.janet - words a table writes the same way
+# tools/collisions.janet - words a table writes the same way
 #
 # This file is part of janet-braille.
 #

@@ -1,4 +1,4 @@
-# test/run-corpus.janet - translate a corpus both ways, for check.py
+# tools/run-corpus.janet - translate a corpus both ways, for check.py
 #
 # This file is part of janet-braille.
 #

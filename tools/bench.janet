@@ -1,4 +1,4 @@
-# test/bench.janet - time a table forward and back on a corpus
+# tools/bench.janet - time a table forward and back on a corpus
 #
 # This file is part of janet-braille.
 #
@@ -12,7 +12,7 @@
 # merchantability or fitness for a particular purpose. See the file
 # COPYING for further details.
 
-# usage: janet test/bench.janet TABLE.janet CORPUS
+# usage: janet tools/bench.janet TABLE.janet CORPUS
 (import ../braille :as b)
 (def [_ path corpus] (dyn :args))
 (def t0 (os/clock))

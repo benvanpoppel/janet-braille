@@ -1,4 +1,4 @@
-# test/run-search.janet - translate a corpus and read it back by
+# tools/run-search.janet - translate a corpus and read it back by
 # search, for check-search.py
 #
 # This file is part of janet-braille.

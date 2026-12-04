@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# test/make-liblouis-verbatim-yaml.py - liblouis tests for
+# tools/make-liblouis-verbatim-yaml.py - liblouis tests for
 # en-g3m-verbatim.ctb from this table
 #
 # This file is part of janet-braille.

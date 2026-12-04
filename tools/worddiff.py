@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# test/worddiff.py - words that differ from a liblouis table's, most
+# tools/worddiff.py - words that differ from a liblouis table's, most
 # frequent first
 #
 # This file is part of janet-braille.
@@ -21,7 +21,7 @@ table, ref, corpus = sys.argv[1:4]
 n = int(sys.argv[4]) if len(sys.argv) > 4 else 60
 lines = [l for l in open(corpus, encoding='utf8').read().split('\n') if l]
 want = open(f'{corpus}.{os.path.basename(ref)}.ref', encoding='utf8').read().split('\n')
-out = subprocess.run(['janet', 'test/run-corpus.janet', table, corpus],
+out = subprocess.run(['janet', 'tools/run-corpus.janet', table, corpus],
                      capture_output=True, text=True).stdout.rstrip('\n').split('\n')
 c = collections.Counter()
 for line, w, g in zip(lines, want, out):

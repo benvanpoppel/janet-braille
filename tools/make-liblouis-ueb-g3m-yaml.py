@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# test/make-liblouis-ueb-g3m-yaml.py - liblouis tests for
+# tools/make-liblouis-ueb-g3m-yaml.py - liblouis tests for
 # en-ueb-g2-g3m.ctb from this table
 #
 # This file is part of janet-braille.

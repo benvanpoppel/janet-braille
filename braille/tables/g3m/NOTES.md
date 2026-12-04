@@ -239,7 +239,7 @@ word list it reads about 58% of lines, and slowly.)
 
 What is left is mostly not the search's to fix:
 
-- **Words the code writes alike.** `test/collisions.janet` lists them:
+- **Words the code writes alike.** `tools/collisions.janet` lists them:
   35 groups among the 20,000 words (58 before v0.92). Most are
   -ize/-ise and US/UK spellings (favor/favour, judgment/judgement), which the Australian word list settles. The
   word-and-letters pairs (begin/bg, little/ll, them/gh, sure/sr) are

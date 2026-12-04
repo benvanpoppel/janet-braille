@@ -16,7 +16,7 @@
 #
 # Written from The Rules of Unified English Braille (ICEB, 2nd ed. 2013).
 # Section numbers in comments refer to it. liblouis's en-ueb-g2.ctb is
-# used only as a reference when testing (see test/check.py).
+# used only as a reference when testing (see tools/check.py).
 #
 # The contractions are in ueb-g2/signs.janet, alphabetically, each saying
 # where it applies; the predicates they name are in ueb-g2/predicates.

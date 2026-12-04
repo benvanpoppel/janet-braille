@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# test/check.py - check a table against a liblouis table and for round
+# tools/check.py - check a table against a liblouis table and for round
 # trips
 #
 # This file is part of janet-braille.
@@ -35,7 +35,7 @@ else:
     import louis
     want = [louis.translate([ref], l, mode=louis.dotsIO | louis.ucBrl)[0] for l in lines]
     open(cache, 'w', encoding='utf8').write('\n'.join(want))
-p = subprocess.run(['janet', 'test/run-corpus.janet', table, corpus],
+p = subprocess.run(['janet', 'tools/run-corpus.janet', table, corpus],
                    capture_output=True, text=True)
 if p.stderr.strip():
     print(p.stderr.strip()[:2000])

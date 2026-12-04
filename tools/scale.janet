@@ -1,4 +1,4 @@
-# test/scale.janet - how the engine scales with the number of rules
+# tools/scale.janet - how the engine scales with the number of rules
 #
 # This file is part of janet-braille.
 #

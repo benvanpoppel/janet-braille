@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# test/backdiff.py - words that don't survive a round trip, most
+# tools/backdiff.py - words that don't survive a round trip, most
 # frequent first
 #
 # This file is part of janet-braille.
@@ -20,7 +20,7 @@ import collections, subprocess, sys
 table, corpus = sys.argv[1:3]
 n = int(sys.argv[3]) if len(sys.argv) > 3 else 60
 lines = [l for l in open(corpus, encoding='utf8').read().split('\n') if l]
-out = subprocess.run(['janet', 'test/run-corpus.janet', table, corpus],
+out = subprocess.run(['janet', 'tools/run-corpus.janet', table, corpus],
                      capture_output=True, text=True).stdout.rstrip('\n').split('\n')
 def plain(t):
     return t.translate(str.maketrans('“”‘’', '""\'\''))

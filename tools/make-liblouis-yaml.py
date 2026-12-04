@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# test/make-liblouis-yaml.py - liblouis tests for en-g3m.ctb from the
+# tools/make-liblouis-yaml.py - liblouis tests for en-g3m.ctb from the
 # G3M test data
 #
 # This file is part of janet-braille.
