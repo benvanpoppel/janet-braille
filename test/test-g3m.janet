@@ -1,3 +1,17 @@
+# test/test-g3m.janet - tests: G3M, forward and by search
+#
+# This file is part of janet-braille.
+#
+# janet-braille is free software; you are free to copy and/or modify
+# it under the terms of the GNU General Public License (GPL) as
+# published by the Free Software Foundation - version 3 or, at your
+# option, any later version.
+#
+# janet-braille is distributed in the hope that it will be useful, but
+# without any warranty; without even the implied warranty of
+# merchantability or fitness for a particular purpose. See the file
+# COPYING for further details.
+
 # G3M: the reference's worked examples (§3), and the corrections made
 # to v0.90, as the table writes them.
 (import ../braille :as b)

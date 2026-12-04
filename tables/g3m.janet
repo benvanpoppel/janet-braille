@@ -1,3 +1,18 @@
+# tables/g3m.janet - Grade 3 Modern (G3M), highly contracted 8-dot
+# English braille
+#
+# This file is part of janet-braille.
+#
+# janet-braille is free software; you are free to copy and/or modify
+# it under the terms of the GNU General Public License (GPL) as
+# published by the Free Software Foundation - version 3 or, at your
+# option, any later version.
+#
+# janet-braille is distributed in the hope that it will be useful, but
+# without any warranty; without even the implied warranty of
+# merchantability or fitness for a particular purpose. See the file
+# COPYING for further details.
+
 # Grade 3 Modern (G3M): highly contracted 8-dot English braille, by Ben
 # van Poppel. See the G3M reference (v0.90) for the code itself.
 #

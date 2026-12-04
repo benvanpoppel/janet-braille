@@ -1,3 +1,18 @@
+# braille/segments.janet - helpers for hooks, which work on a
+# translation's segments
+#
+# This file is part of janet-braille.
+#
+# janet-braille is free software; you are free to copy and/or modify
+# it under the terms of the GNU General Public License (GPL) as
+# published by the Free Software Foundation - version 3 or, at your
+# option, any later version.
+#
+# janet-braille is distributed in the hope that it will be useful, but
+# without any warranty; without even the implied warranty of
+# merchantability or fitness for a particular purpose. See the file
+# COPYING for further details.
+
 # Helpers for hooks, which work on the list of segments a translation
 # made (see braille/translate). Code point indices are into the input.
 

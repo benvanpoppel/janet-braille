@@ -1,3 +1,18 @@
+# braille/words.janet - where a word stands: the :alone, :part and
+# :spaced positions
+#
+# This file is part of janet-braille.
+#
+# janet-braille is free software; you are free to copy and/or modify
+# it under the terms of the GNU General Public License (GPL) as
+# published by the Free Software Foundation - version 3 or, at your
+# option, any later version.
+#
+# janet-braille is distributed in the hope that it will be useful, but
+# without any warranty; without even the implied warranty of
+# merchantability or fitness for a particular purpose. See the file
+# COPYING for further details.
+
 # Where a word stands: tests behind the :at positions :alone, :part and
 # :spaced, for rules and for tables' own predicates.
 

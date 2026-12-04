@@ -544,3 +544,11 @@ own YAML tests for en-g3m.ctb from the G3M test data.
 
 The test texts are from Project Gutenberg (public domain); the word
 lists are from github.com/first20hours/google-10000-english.
+
+## Licence
+
+janet-braille is free software: you may copy and change it under the
+GNU General Public License, version 3 or (at your option) any later
+version; see `COPYING`. Assistive software should never be sealed
+behind a vendor's wall, so whatever is built from this stays as open
+as it is. The word list in `data/` carries SCOWL's own notices.

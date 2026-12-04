@@ -1,3 +1,17 @@
+# tables/ueb-g2-g3m.janet - UEB grade 2 with G3M's characters
+#
+# This file is part of janet-braille.
+#
+# janet-braille is free software; you are free to copy and/or modify
+# it under the terms of the GNU General Public License (GPL) as
+# published by the Free Software Foundation - version 3 or, at your
+# option, any later version.
+#
+# janet-braille is distributed in the hope that it will be useful, but
+# without any warranty; without even the implied warranty of
+# merchantability or fitness for a particular purpose. See the file
+# COPYING for further details.
+
 # UEB grade 2 with G3M's characters: UEB's contractions as they are
 # (tables/ueb-g2.janet), with G3M's 8-dot way of writing everything
 # else, for readers who don't mind UEB's contractions but would rather

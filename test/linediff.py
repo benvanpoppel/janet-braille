@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+# test/linediff.py - where lines first differ from a liblouis table's
+#
+# This file is part of janet-braille.
+#
+# janet-braille is free software; you are free to copy and/or modify
+# it under the terms of the GNU General Public License (GPL) as
+# published by the Free Software Foundation - version 3 or, at your
+# option, any later version.
+#
+# janet-braille is distributed in the hope that it will be useful, but
+# without any warranty; without even the implied warranty of
+# merchantability or fitness for a particular purpose. See the file
+# COPYING for further details.
+
 """For lines that differ from the reference, show where they first diverge,
 grouped by the braille around that point. usage: linediff.py TABLE REF CORPUS [N]"""
 import collections, os, subprocess, sys

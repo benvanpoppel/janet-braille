@@ -1,4 +1,19 @@
 #!/usr/bin/env python3
+# test/make-liblouis-yaml.py - liblouis tests for en-g3m.ctb from the
+# G3M test data
+#
+# This file is part of janet-braille.
+#
+# janet-braille is free software; you are free to copy and/or modify
+# it under the terms of the GNU General Public License (GPL) as
+# published by the Free Software Foundation - version 3 or, at your
+# option, any later version.
+#
+# janet-braille is distributed in the hope that it will be useful, but
+# without any warranty; without even the implied warranty of
+# merchantability or fitness for a particular purpose. See the file
+# COPYING for further details.
+
 """Write liblouis YAML tests for en-g3m.ctb from this repo's G3M test data.
 
 usage: make-liblouis-yaml.py EN-G3M.CTB OUT.yaml

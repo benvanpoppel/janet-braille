@@ -1,4 +1,19 @@
 #!/usr/bin/env python3
+# test/make-liblouis-ueb-g3m-yaml.py - liblouis tests for
+# en-ueb-g2-g3m.ctb from this table
+#
+# This file is part of janet-braille.
+#
+# janet-braille is free software; you are free to copy and/or modify
+# it under the terms of the GNU General Public License (GPL) as
+# published by the Free Software Foundation - version 3 or, at your
+# option, any later version.
+#
+# janet-braille is distributed in the hope that it will be useful, but
+# without any warranty; without even the implied warranty of
+# merchantability or fitness for a particular purpose. See the file
+# COPYING for further details.
+
 """liblouis tests for en-ueb-g2-g3m.ctb, from janet-braille's ueb-g2-g3m
 table: forward, on sentences that exercise G3M's characters and on the
 code sample, leaving out capital phrases (which liblouis can't write)

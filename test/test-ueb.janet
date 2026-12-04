@@ -1,3 +1,17 @@
+# test/test-ueb.janet - tests: UEB grade 2
+#
+# This file is part of janet-braille.
+#
+# janet-braille is free software; you are free to copy and/or modify
+# it under the terms of the GNU General Public License (GPL) as
+# published by the Free Software Foundation - version 3 or, at your
+# option, any later version.
+#
+# janet-braille is distributed in the hope that it will be useful, but
+# without any warranty; without even the implied warranty of
+# merchantability or fitness for a particular purpose. See the file
+# COPYING for further details.
+
 # UEB grade 2: cases for each placement rule, checked both ways.
 # Braille from the Rules of UEB and checked against liblouis.
 (import ../braille :as b)

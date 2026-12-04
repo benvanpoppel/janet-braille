@@ -1,3 +1,17 @@
+# tables/ueb-g2/predicates.janet - predicates UEB's signs use
+#
+# This file is part of janet-braille.
+#
+# janet-braille is free software; you are free to copy and/or modify
+# it under the terms of the GNU General Public License (GPL) as
+# published by the Free Software Foundation - version 3 or, at your
+# option, any later version.
+#
+# janet-braille is distributed in the hope that it will be useful, but
+# without any warranty; without even the implied warranty of
+# merchantability or fitness for a particular purpose. See the file
+# COPYING for further details.
+
 # Predicates UEB signs use in :when and :back (see signs.janet), and the
 # tests of where a word stands that ueb-g2.janet shares. Each predicate
 # takes the match m (see braille/table.janet).

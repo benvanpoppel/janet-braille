@@ -1,3 +1,17 @@
+# tables/g3m/signs.janet - G3M's signs, as data, in alphabetical order
+#
+# This file is part of janet-braille.
+#
+# janet-braille is free software; you are free to copy and/or modify
+# it under the terms of the GNU General Public License (GPL) as
+# published by the Free Software Foundation - version 3 or, at your
+# option, any later version.
+#
+# janet-braille is distributed in the hope that it will be useful, but
+# without any warranty; without even the implied warranty of
+# merchantability or fitness for a particular purpose. See the file
+# COPYING for further details.
+
 # G3M signs: every contraction, word sign and phrase of the code, in
 # alphabetical order of the print it stands for. g3m.janet turns each into
 # a rule; letters, digits and punctuation are there too, as character maps.
