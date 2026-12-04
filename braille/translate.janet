@@ -89,7 +89,12 @@
   (fn [i s caps e]
     (def ctx (dyn :braille/ctx))
     (def r (in rules i))
-    (when (> e s)
+    (def matched (ctx :matched))
+    # A match must end on a character boundary: PEG's set and range work
+    # on bytes, and one taking part of a character would cover no whole
+    # character, so translation would never move past it.
+    (when (and (> e s)
+               (or (= e (length matched)) (not= 0x80 (band (in matched e) 0xC0))))
       (def cs (g/cp-index ctx s))
       (def ce (g/cp-index ctx e))
       (def [bk ak] (tb/positions (get r :at :anywhere)))

@@ -190,7 +190,7 @@
     (b/char-map symbols :tags [:symbol])
     (b/char-map accent-chars :tags [:letter :accent])
     # Other spaces are written as a blank cell, which reads back as a space.
-    {:here ~(set "\t ") :to "0" :tags [:symbol] :back false}
+    {:here ~(+ "\t" "\u00A0") :to "0" :tags [:symbol] :back false}
 
     # §7.6 double quotes: opening or closing by position.
     {:here "\"" :when opening-quote? :to "236" :tags [:symbol]

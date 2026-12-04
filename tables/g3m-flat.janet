@@ -53,7 +53,7 @@
   {:vowel ~(set "aeiou") :vowely ~(set "aeiouy")
    :consonant ~(set "bcdfghjklmnpqrstvwxz") :consonanty ~(set "bcdfghjklmnpqrstvwxyz")
    :digit ~(range "09")
-   :space ~(set " \t\n\r\u00A0")})
+   :space ~(+ (set " \t\n\r") "\u00A0")})
 
 # ------------------------------------------------------------------
 # Signs as rules

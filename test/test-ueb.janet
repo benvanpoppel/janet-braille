@@ -40,11 +40,14 @@
    ["\"Hi!\"" "⠦⠠⠓⠊⠖⠴"] ["‘hi’" "⠠⠦⠓⠊⠠⠴"] ["it,’" "⠭⠂⠠⠴"] ["a/b" "⠁⠸⠌⠃"] ["50%" "⠼⠑⠚⠨⠴"]
    ["café" "⠉⠁⠋⠘⠌⠑"]])
 
-# Forward only: a two-letter shortform ending a longer word reads back as
-# its letters (fr), since braille alone can't tell it from plain letters.
+# Forward only: a no-break space reads back as a plain space, and a
+# two-letter shortform ending a longer word reads back as its letters
+# (fr), since braille alone can't tell it from plain letters.
 (def forward-only
   [# a shortform ending a word may take s
-   ["befriends" "⠆⠋⠗⠎"] ["girlfriends" "⠛⠊⠗⠇⠋⠗⠎"]])
+   ["befriends" "⠆⠋⠗⠎"] ["girlfriends" "⠛⠊⠗⠇⠋⠗⠎"]
+   # a no-break space is a blank (it reads back as a space)
+   ["a\u00A0b" "⠁⠀⠰⠃"] ["the\u00A0end\u00A0" "⠮⠀⠢⠙⠀"]])
 
 (var failures 0)
 (each [print-text braille] forward-only
