@@ -273,11 +273,17 @@
     ;(seq [w :in ["would" "should" "could"]]
        {:here (string (ubr (shortform-dots w)) (ubr "1345-3-2345")) :at :word
         :to (string w "n't") :tags [:shortform]})
-    # The escape for a character the table doesn't know.
-    {:here ~(* ,(ubr "4-46-1346") (group (repeat 4 (<- (+ ,;(keys hex-of-cell))))))
+    # The escape for a character the table doesn't know: four hex
+    # digits, or two escapes for the halves of one past U+FFFF.
+    {:here ~(* ,(ubr "4-46-1346") (group (repeat 4 (<- (+ ,;(keys hex-of-cell)))))
+               (? (* ,(ubr "4-46-1346") (group (repeat 4 (<- (+ ,;(keys hex-of-cell))))))))
      :to (fn [m]
-           (def hex (string ;(map hex-of-cell (first (m :captures)))))
-           (b/cells/utf8-encode [(scan-number hex 16)]))
+           (def [hi lo] (map |(scan-number (string ;(map hex-of-cell $)) 16) (m :captures)))
+           (cond
+             (nil? lo) (b/cells/utf8-encode [hi])
+             (and (<= 0xD800 hi 0xDBFF) (<= 0xDC00 lo 0xDFFF))
+             (b/cells/utf8-encode [(+ 0x10000 (blshift (- hi 0xD800) 10) (- lo 0xDC00))])
+             (b/cells/utf8-encode [hi lo])))
      :tags [:undefined]}])
 
 # ------------------------------------------------------------------
@@ -326,10 +332,19 @@
     :rules rules
     :back-rules back-rules
     # A character the table doesn't know: dots 4, 46, 1346 (as for a
-    # hex escape), then its code point in hex, one letter a-p per digit.
+    # hex escape), then its code point in four hex digits, one letter
+    # a-p per digit; past U+FFFF, two such escapes for its UTF-16 halves,
+    # so an escape is always the same length and letters may follow it.
     :undefined (fn [m]
-                 (def hex (string/format "%04x" (first (b/cells/utf8-decode (m :match)))))
-                 (string (ubr "4-46-1346")
-                         ;(map |(ubr (letters (string/from-bytes (hex-letter $)))) hex)))))
+                 (def cp (first (b/cells/utf8-decode (m :match))))
+                 (defn escape [u]
+                   (string (ubr "4-46-1346")
+                           ;(map |(ubr (letters (string/from-bytes (hex-letter $))))
+                                 (string/format "%04x" u))))
+                 (if (< cp 0x10000)
+                   (escape cp)
+                   (let [v (- cp 0x10000)]
+                     (string (escape (+ 0xD800 (brshift v 10)))
+                             (escape (+ 0xDC00 (band v 0x3FF)))))))))
 
 (set table-ref table)

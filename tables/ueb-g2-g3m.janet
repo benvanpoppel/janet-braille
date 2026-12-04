@@ -20,6 +20,7 @@
 (import ../braille/grammar :as g)
 (import ../braille/modules/dot-capitals)
 (import ../braille/modules/indicators)
+(import ../braille/modules/escape)
 (import ./ueb-g2 :as ueb)
 (import ./g3m :as g3m)
 (import ./g3m/signs :as g3m-signs)
@@ -155,10 +156,8 @@
                                  # ⠠⡢ is the escaped >
                                  (or (= prev (b/cells/dots "6"))
                                      (and (not= prev 0) (not (index-of prev opening-cells))))))})
-              (indicators/grade-1 plain-cell)]
+              (indicators/grade-1 plain-cell)
+              # A character neither defines: liblouis's escape, both ways
+              (escape/module |(or (ueb/letters $) (digits $) (symbols $) "0") {:capital-dot 0x40})]
     :rules rules
-    :back-rules back-rules
-    :undefined (fn [m]
-                 (def hex (string/format "'\\x%04x'" (first (b/cells/utf8-decode (m :match)))))
-                 (string/join (map |(let [c (string/from-bytes $)]
-                                      (or (ueb/letters c) (digits c) (symbols c) "0")) hex) "-"))))
+    :back-rules back-rules))

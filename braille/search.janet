@@ -82,9 +82,11 @@
     (when (and c (not (zero? (band c caps)))) k)))
 
 (defn lookup
-  "Pieces matching cells at position i: [n print tags] where n is the
+  "Pieces matching cells at position i: [n print piece] where n is the
   number of cells taken. A cell with dot 7 at its start (when the table
-  says capitals are dot 7) gives the piece a capital."
+  says capitals are dot 7) gives the piece a capital. A table's
+  :search-pieces-at, (fn [cells i]) -> [[n print] ...], adds pieces of
+  its own: cells it reads however long they are."
   [t cs i]
   (def idx (pieces t))
   (def caps (t :search-caps-dot))
@@ -110,6 +112,11 @@
                                (cells/utf8-encode (seq [[k c] :pairs ps] (if (= k j) (g/upper-cp c) c)))
                                pr)
                            p])))))
+  # Pieces of any length the table reads itself (:search-pieces-at), such
+  # as a character's escape (braille/modules/escape).
+  (when-let [f (t :search-pieces-at)]
+    (each [n pr] (f cs i)
+      (array/push out [n pr @{:print pr :tags [:extra] :rules @[]}])))
   out)
 
 (def- suffixes
@@ -227,6 +234,14 @@
   "Words that really do start with an apostrophe."
   ["tis" "twas" "twere" "twill" "em"])
 
+(defn- mark?
+  "Is c punctuation, or another mark that can't be a word on its own?
+  Not a letter or digit, and from the blocks where punctuation and the
+  common signs are (up to U+20FF); other characters (ideographs, emoji,
+  symbols a table writes only as an escape) may stand as words."
+  [c]
+  (not (or (g/letter-cp? c) (<= 48 c 57) (>= c 0x2100))))
+
 (defn- punctuation-cost
   "How unnatural the punctuation in a word is: an opening quote after a
   letter or at the end, a closing one before a letter, other punctuation
@@ -243,8 +258,7 @@
     (def letter-before (and before (g/letter-cp? before)))
     (def letter-after (and after (g/letter-cp? after)))
     (cond
-      (g/letter-cp? c) nil
-      (<= 48 c 57) nil
+      (not (mark? c)) nil
       (index-of c opening)
       (when (or letter-before (nil? after) (index-of after closing)) (+= cost 20))
       (index-of c closing)
@@ -276,7 +290,7 @@
     (+= cost 10))
   # A word of nothing but marks (. ” ") is no word, except dashes.
   (when (and (> n 0)
-             (all |(not (or (g/letter-cp? $) (<= 48 $ 57))) cps)
+             (all mark? cps)
              (not (all |(index-of $ [45 0x2014 0x2013 38]) cps)))
     (+= cost 20))
   cost)
@@ -425,12 +439,12 @@
             (open? lexicon model w) (+= bits (bits-of w true))
             (+= bits (- (bits-of w true) (bits-of w false)))))
         (set w ""))
-      # Letters continue a word; an apostrophe or a byte of a multibyte
-      # character is skipped; anything else ends it.
-      (each b (string/ascii-lower spelt)
+      # Letters continue a word; a letter beyond ASCII (é) is skipped;
+      # anything else ends it, an ideograph or emoji included.
+      (each c (cells/utf8-decode (string/ascii-lower spelt))
         (cond
-          (<= 97 b 122) (add (string/from-bytes b))
-          (>= b 128) nil
+          (<= 97 c 122) (add (string/from-bytes c))
+          (and (>= c 128) (g/letter-cp? c)) nil
           (end)))
       (put memo key (/ bits 2))
       (/ bits 2))))))

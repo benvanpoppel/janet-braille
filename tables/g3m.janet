@@ -18,6 +18,7 @@
 (import ../braille/modules/joining)
 (import ../braille/modules/dot-capitals)
 (import ../braille/modules/emphasis)
+(import ../braille/modules/escape)
 (import ../braille/modules/accents)
 (import ../braille/words)
 (import ./g3m/signs :as signs)
@@ -618,11 +619,10 @@
             dash-are-hook
             ;(emph :hooks)]
     :emphasis (emph :emphasis)
+    # A character with no definition: liblouis's escape, '\xhhhh', read
+    # back too (by search, as a span).
+    :modules [(escape/module |(or (letters $) (digits $) (symbols $) "0") {:capital-dot 0x40})]
     # Signs first: on a tie they win over the plain characters.
-    # A character with no definition: liblouis's escape, '\xhhhh'.
-    :undefined (fn [m]
-                 (def hex (string/format "'\\x%04x'" (first (b/cells/utf8-decode (m :match)))))
-                 (string/join (map |(let [c (string/from-bytes $)] (or (letters c) (digits c) (symbols c) "0")) hex) "-"))
     :rules [;(map sign-rule signs/signs)
             ;able-rules
             # EAR always ⠑⠜ when ear-as-ea is false

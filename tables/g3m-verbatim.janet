@@ -14,6 +14,7 @@
 
 (import ../braille :as b)
 (import ./g3m :as g3m)
+(import ../braille/modules/escape)
 
 (def letters g3m/letters)
 (def digits g3m/digits)
@@ -85,7 +86,5 @@
                                  c d)
                                :tags [:symbol])
                    {:back false})]
-    :undefined (fn [m]
-                 (def hex (string/format "'\\x%04x'" (first (b/cells/utf8-decode (m :match)))))
-                 (string/join (map |(let [c (string/from-bytes $)]
-                                      (or (letters c) (digits c) (symbols c) "0")) hex) "-"))))
+    # A character G3M doesn't define: liblouis's escape, read back too
+    :modules [(escape/module |(or (letters $) (digits $) (symbols $) "0"))]))
