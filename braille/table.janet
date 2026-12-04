@@ -210,7 +210,7 @@
   (add opts)
   out)
 
-(def context-keys
+(def- context-keys
   "Rule keys giving context as words (see `lexical-contexts`)."
   [:not-before :not-after :word-starts :word-ends :previous-word :next-word])
 
@@ -228,7 +228,7 @@
     {:here (cells/utf8-encode (units (r :to) :forward))
      :to (r :here) :at (r :at) :tags (r :tags) :priority (r :priority) :derived true}))
 
-(defn word-list?
+(defn- word-list?
   "Is x a list of strings (a context given as words)?"
   [x]
   (and (indexed? x) (not (empty? x)) (all string? x)))
@@ -236,7 +236,7 @@
 (defn- alternatives [x]
   (if (word-list? x) ~(+ ,;x) (if (regex/re? x) (x :regex) x)))
 
-(defn lexical-contexts
+(defn- lexical-contexts
   "Backtracking patterns for a rule's lexical contexts, as two lists of
   [form negated?]: those that must end where the match starts, and
   those that must start where it ends.
@@ -404,7 +404,7 @@
   (def back-rules (array/concat (keep reverse-rule (t :rules)) (t :back-rules)))
   (put t :forward (compile-dir t :forward (t :rules) (t :guards) (t :hooks)))
   (put t :back (compile-dir t :back back-rules (t :back-guards) (t :back-hooks)))
-  (put t :fold (case (t :fold) :lower g/lower-cp nil nil (t :fold)))
+  (put t :fold fold)
   # Output passes: each a list of rules run over the output in turn.
   (put t :pass-tables (seq [p :in (get t :passes [])] (table :rules p :literal true :keep-markers true)))
   t)

@@ -106,6 +106,8 @@
     (def ctx (dyn :braille/ctx))
     (def r (in rules i))
     (def matched (ctx :matched))
+    # How far back a :before pattern may start, in bytes
+    (def reach (get-in ctx [:table :reach] 64))
     # A match must end on a character boundary: PEG's set and range work
     # on bytes, and one taking part of a character would cover no whole
     # character, so translation would never move past it.
@@ -118,11 +120,10 @@
                  (side-ok? d ctx ak :eow e)
                  (or (nil? (r :before-peg)) (before-ok? ctx r s))
                  (or (nil? (r :before-re))
-                     (regex/ends-at? (r :before-re) (ctx :context-text) s (get-in ctx [:table :reach] 64)))
+                     (regex/ends-at? (r :before-re) (ctx :context-text) s reach))
                  (or (nil? (r :after-re)) (regex/match-at (r :after-re) (ctx :context-text) e))
                  (all (fn [[re neg]]
-                        (not= neg (truthy? (regex/ends-at? re (ctx :context-text) s
-                                                           (get-in ctx [:table :reach] 64)))))
+                        (not= neg (truthy? (regex/ends-at? re (ctx :context-text) s reach))))
                       (r :before-res))
                  (all (fn [[re neg]] (not= neg (truthy? (regex/match-at re (ctx :context-text) e))))
                       (r :after-res)))

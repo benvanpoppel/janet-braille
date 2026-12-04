@@ -68,7 +68,7 @@
   (while (and (>= i 0) (letter? (in cps i))) (-- i))
   (and (>= i 0) (digit? (in cps i))))
 
-(defn alone-settings
+(defn- alone-settings
   "The table's :alone settings over the defaults, for a match or ctx."
   [m-or-ctx]
   (def t (or (get-in m-or-ctx [:ctx :table]) (m-or-ctx :table)))

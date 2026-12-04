@@ -43,7 +43,7 @@
   (def out (seg :out))
   (and (= 1 (length out)) (= (first out) 0x2800)))
 
-(defn names?
+(defn- names?
   "Does item (a word, or a tag) name what starts at segment R: the word
   or words there (any case), or a tag of R's?"
   [item R ctx]

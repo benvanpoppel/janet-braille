@@ -124,9 +124,9 @@
     (set word-list (if (os/stat word-list-path) (b/load-lexicon word-list-path) false)))
   (or (= word-list false) (not (nil? (get word-list (string/ascii-lower w))))))
 
-(var- table-ref nil)
+(var- table-ref nil)   # the table, set at the end of this file
 
-(var- suffix-print nil)
+(var- suffix-print nil)   # worked out when first needed, from table-ref
 (var- closing-cps @[])  # set below, once the closing cells are defined
 
 (defn- suffix-print-of
@@ -304,7 +304,7 @@
 # ------------------------------------------------------------------
 # Word boundaries in braille, for back-translation.
 
- (def- closing-cells (map ubr ["46-16" "6-3" "6-356" "2" "23" "25" "256" "235" "236" "356" "3" "36" "5-345" "46-345" "456-345"]))
+(def- closing-cells (map ubr ["46-16" "6-3" "6-356" "2" "23" "25" "256" "235" "236" "356" "3" "36" "5-345" "46-345" "456-345"]))
 (set closing-cps (map |(first (b/cells/utf8-decode $)) closing-cells))
 (def- opening-cells (map b/cells/dots ["6" "56" "236" "5" "126" "46" "45" "456" "36" "3"]))
 

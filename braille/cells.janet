@@ -41,7 +41,6 @@
       (buffer/push-byte out (in dot-names d))))
   (if (empty? out) "0" (string out)))
 
-(defn real "The cell without virtual dots." [m] (band m 0xFF))
 
 (defn parse-cells
   "Cells from liblouis dot notation: \"1-145-0\" -> @[0x01 0x19 0x00]."
@@ -60,7 +59,7 @@
 # pattern, in a private-use plane. Passes can match and rewrite them like
 # any other unit, and translation strips them at the end (keeping a cell's
 # real dots, if it has any).
-(def marker-base 0xF0000)
+(def- marker-base 0xF0000)
 
 (defn unit
   "The output unit for a cell: Unicode braille, or a marker if the cell
@@ -116,7 +115,7 @@
         (+= i (if ok len 1)))))
   out)
 
-(defn utf8-push
+(defn- utf8-push
   "Append code point cp to buffer b as UTF-8."
   [b cp]
   (cond

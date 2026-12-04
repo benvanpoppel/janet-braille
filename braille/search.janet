@@ -54,7 +54,7 @@
 
 (defn- piece-key [units] (cells/utf8-encode units))
 
-(defn pieces
+(defn- pieces
   "Index of pieces for table t: braille string -> @[@{:print :tags}],
   built once."
   [t]
@@ -101,7 +101,7 @@
     (def c (cells/unit->cell (in part k)))
     (when (and c (not (zero? (band c caps)))) k)))
 
-(defn lookup
+(defn- lookup
   "Pieces matching cells at position i: [n print piece] where n is the
   number of cells taken. A cell with dot 7 at its start (when the table
   says capitals are dot 7) gives the piece a capital. A table's
@@ -404,7 +404,7 @@
     (+= bits (- (math/log2 (/ (+ (get tri k3 0) 1) (+ (get bi k2 0) 28))))))
   bits)
 
-(defn spelling-cost
+(defn- spelling-cost
   "What print text pr adds to a reading that so far is before, for the
   spelling of the words it makes: nothing while a word is still the
   start of some word in the lexicon, and once it can't be, half a bit
@@ -507,7 +507,7 @@
         (known? lexicon w 2) 3
         8))
 
-(defn word-cost
+(defn- word-cost
   "What a word adds to a reading's cost: nothing when the lexicon knows
   it, a little when it knows its stem, a lot when it doesn't, so that a
   reading of real words wins over one that only translates back the same
@@ -541,7 +541,7 @@
         o (if (and before (string/has-prefix? "⠀" o)) (string/slice o (length "⠀")) o)]
     (if (and after (string/has-suffix? "⠀" o)) (string/slice o 0 (- (length o) (length "⠀"))) o)))
 
-(defn read-chunk
+(defn- read-chunk
   "The cheapest reading of one chunk of braille (a string, no blanks)
   whose forward translation gives it back, or nil. Returns
   @{:text :cost :tried :expansions}.

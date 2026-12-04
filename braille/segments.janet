@@ -32,7 +32,7 @@
   [at out tags &opt dir]
   @{:start at :end at :out (tb/units out (or dir :forward)) :tags tags})
 
-(defn index-at
+(defn- index-at
   "Where a segment marking code point i goes: before the first segment
   that starts at or after i, or that contains it."
   [segs i]

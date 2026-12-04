@@ -39,7 +39,7 @@
 (def char-map tb/char-map)
 (def positions tb/positions)
 (def check grammar/check)
-(import ./braille/regex :export true)
+(import ./braille/regex)
 (def re regex/re)
 (def rank tb/rank)
 
@@ -85,7 +85,7 @@
   [x]
   (set chosen-lexicon (if (string? x) (load-lexicon x) x)))
 
-(defn lexicon-for
+(defn- lexicon-for
   "The lexicon back-search uses for table t: as set with use-lexicon, or
   the table's own (:lexicon-file), or nil."
   [t]
@@ -161,9 +161,10 @@
 # sources, the word list and the table's settings. Change any of them
 # and the old index is no longer used.
 
-(def- lib-root
-  (let [f (or (dyn :current-file) "braille.janet")]
-    (if-let [i (last (string/find-all "/" f))] (string/slice f 0 i) ".")))
+(defn- dir-of [path]
+  (if-let [i (last (string/find-all "/" path))] (string/slice path 0 i) "."))
+
+(def- lib-root (dir-of (or (dyn :current-file) "braille.janet")))
 
 (defn- janet-files [dir]
   (def out @[])
@@ -178,8 +179,6 @@
   (when (os/stat dir) (walk dir))
   out)
 
-(defn- dir-of [path]
-  (if-let [i (last (string/find-all "/" path))] (string/slice path 0 i) "."))
 
 (defn- word-index-path
   "Where table t's word index for lexicon lex is kept, or nil if it
