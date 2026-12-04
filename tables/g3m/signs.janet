@@ -600,6 +600,7 @@
    {:here "determin" :to "145-2345-134" :after ["a" "e" "i"]
     :tags [:silent-e]}
    {:here "develop" :to "145-1236-1234"}
+   {:here "devic" :to "145-1236-14" :after ["e"] :tags [:silent-e]}
    {:here "di" :to "145-24" :after ["sa" "se" "si"]}
    {:here "did" :to "145-145" :at :word}
    {:here "didn't" :to "145-145-3" :at :word}

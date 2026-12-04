@@ -248,3 +248,8 @@ I haven't been	⡊⠀⠓⠄⠀⠸⠆
 hadn't	⠸⠓⠄
 shan't	⠩⠄
 it shan't	⠭⠩⠄
+# DEVIC/E (new sign)
+device	⠙⠧⠉
+Devices	⡙⠧⠉⠎
+deviceless	⠙⠧⠉⠐⠇
+devoice	⠙⠑⠧⠉
