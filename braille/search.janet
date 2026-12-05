@@ -218,10 +218,24 @@
   [lexicon w]
   (truthy? (and lexicon (has lexicon w))))
 
+(defn- compound?
+  "Is w two of the lexicon's commonest words (cost 0), each of four
+  letters or more (watch+list, punch+bowl)? Shorter or rarer parts let
+  short names and abbreviations split into junk (jun as just+un, jour
+  as just+our)."
+  [lexicon w]
+  (def n (length w))
+  (var found false)
+  (for i 4 (- n 3)
+    (when (and (not found) (= 0 (has lexicon (string/slice w 0 i))) (= 0 (has lexicon (string/slice w i))))
+      (set found true)))
+  found)
+
 (defn- known? [lexicon w depth]
   (or (has lexicon w)
       (and (> depth 0)
            (or
+             (compound? lexicon w)
              (some (fn [suf]
                      (when (and (string/has-suffix? suf w) (> (length w) (+ 2 (length suf))))
                        (def stem (string/slice w 0 (- (length w) (length suf))))

@@ -62,7 +62,7 @@ bb's	⠰⠃⠃⠄⠎
 Mrs Smith	⡍⠗⠎⠀⡎⠍⠊⠹
 Ms Smith	⡍⠎⠀⡎⠍⠊⠹
 Mx Smith	⡍⠭⠀⡎⠍⠊⠹
-St Paul	⡎⠞⠀⡏⠁⠥⠇
+St Paul	⡎⠞⠀⡏⠡⠇
 Rt Hon	⡗⠞⠀⡓⠕⠝
 Dr Smith	⡙⠗⠀⡎⠍⠊⠹
 dure	⠙⠥⠗⠑
@@ -122,9 +122,9 @@ A SCANDAL IN BOHEMIA	⡁⠀⠠⠠⠎⠉⠯⠇⠀⠔⠀⠃⠕⠓⠑⠍⠊⠁⠠�
 I HAVE tasted	⡊⠀⡓⡁⡧⡑⠀⠞⠁⠌⠫
 ‘YOU ARE OLD, FATHER WILLIAM,’	⣄⠠⠠⠽⠲⠕⠇⠙⠂⠀⠐⠋⠀⠺⠊⠿⠊⠁⠍⠠⠄⠂⣠
 # IA is spelt out where ⠄ or the close would follow it in a phrase
-AUSTRALIA'S FAVOURITE!	⠠⠠⠁⠥⠌⠗⠁⠇⠊⠁⠄⠎⠀⠋⠧⠗⠞⠠⠄⠖
+AUSTRALIA'S FAVOURITE!	⠠⠠⠡⠌⠗⠁⠇⠊⠁⠄⠎⠀⠋⠧⠗⠞⠠⠄⠖
 OK MARIA	⠠⠠⠕⠅⠀⠍⠜⠊⠁⠠⠄
-Australia's best	⡁⠥⠌⠗⠁⠇⠠⠄⠎⠀⠃⠌
+Australia's best	⡡⠌⠗⠁⠇⠠⠄⠎⠀⠃⠌
 # the escaped full stop and exclamation mark: the plain sign plus dot 8
 Wow . no	⡺⠕⠺⠀⢲⠀⠈⠝
 Wow ! no	⡺⠕⠺⠀⢖⠀⠈⠝
@@ -306,3 +306,21 @@ oner	⠐⠕⠗
 substantive	⠎⠃⠌⠝⠞⠧
 substantiate	⠎⠃⠌⠝⠞⠠⠾
 substantial	⠎⠃⠌⠝⠞⠠⠇
+# AU, where it can't be taken for CH; CHARG/E dropped; ORNA-MENT
+pause	⠏⠡⠵
+caution	⠉⠡⠞⠼
+restaurant	⠪⠌⠡⠗⠝⠞
+auction	⠡⠉⠞⠼
+austere	⠡⠌⠻⠑
+aura	⠁⠥⠗⠁
+auk	⠁⠥⠅
+aunt	⠁⠬⠞
+Aussies	⡁⠥⠮⠿
+auger	⠡⠛⠻
+charge	⠡⠜⠛⠑
+chargeable	⠡⠜⠛⠂⠘
+ornament	⠕⠗⠝⠁⠰⠞
+tournament	⠞⠳⠗⠝⠁⠰⠞
+aus	⠁⠥⠎
+auf	⠁⠥⠋
+watchlist	⠺⠡⠇⠊⠌

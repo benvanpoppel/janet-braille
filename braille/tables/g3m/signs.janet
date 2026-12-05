@@ -193,7 +193,7 @@
    "belief" "believ" "belong" "below" "beneath" "beside" "best"
    "better" "between" "beyond" "blind" "body" "book" "both" "braill"
    "break" "brief" "bring" "broken" "cannot" "caus" "certain" "chang"
-   "character" "charg" "check" "chief" "child" "choice" "choos" "chose"
+   "character" "check" "chief" "child" "choice" "choos" "chose"
    "chosen" "circumstanc" "clar" "clear" "clos" "comes" "coming"
    "conceiv" "concern" "consider" "consist" "continu" "control"
    "controll" "copy" "could" "coupl" "cours" "day" "deceipt" "deceiv"
@@ -457,7 +457,13 @@
     :tags [:silent-e]}
    {:here "atur" :to "6-1235" :at :not-start :word-ends (ends "atur 6-1235")
     :tags [:silent-e]}
-   {:here "au" :to "16" :at :word-start :after ["b" "c" "d" "g" "t"]}
+   # AU, where it can't be taken for CH: starting a word before a
+   # consonant but K, L, N, R or SS (auk, aunt, aussie: check, chant),
+   # and more letters after it (aus, auf: choose, chief); inside a word
+   # between consonants, but not before K
+   {:here "au" :to "16" :at :word-start :after '(* :consonant :letter)
+    :not-after ["k" "l" "n" "r" "ss"]}
+   {:here "au" :to "16" :at :inside :before :consonant :after :consonant :not-after ["k"]}
    {:here "aug" :to true :at :word}
    {:here "augh" :to "16-126" :at :not-start :before :consonant}
    {:here "aund" :to "16-1345-145" :at :inside :before :consonant}
@@ -553,7 +559,6 @@
    {:here "ch" :to "16" :at :part}
    {:here "chang" :to "4-16" :after ["ab" "e" "ing"] :tags [:silent-e]}
    {:here "character" :to "5-16"}
-   {:here "charg" :to "16-1245" :after ["ab" "e" "ing"] :tags [:silent-e]}
    {:here "chasti" :to "16-1-34-24" :after ["sa" "se" "si"]}
    {:here "check" :to "16-13"}
    {:here "chi" :to "16-24" :after ["sa" "se" "si"]}
@@ -1077,7 +1082,8 @@
    {:here "myselves" :to "134-13456-1236-234" :at :word}
    {:here "n" :to true :before ["anemo" "hermio" "liro" "persepho" "violo"]
     :after ["e"]}
-   {:here "nam" :to "5-1345" :after ["abil" "abl" "e" "ing"]
+   # not before ENT, where the letters aren't NAME: orna-ment, tourna-ment
+   {:here "nam" :to "5-1345" :after ["abil" "abl" "e" "ing"] :not-after ["ent"]
     :tags [:silent-e]}
    {:here "nd" :to true :before :digit}
    {:here "near" :to "1345-1235" :at :word-start}
