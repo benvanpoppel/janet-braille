@@ -1,7 +1,8 @@
 # Testing janet-braille
 
 `jpm test` runs every test, `test/test-*.janet`; each can also be run on
-its own (`janet test/test-g3m.janet`). They cover the rule model, the
+its own (`janet test/test-g3m.janet`), once `jpm run native` has built
+the C module into the source tree (`braille/native.so`). They cover the rule model, the
 API, the command, translate-text, emphasis, escapes, the word index,
 and UEB, G3M and its variants both ways.
 

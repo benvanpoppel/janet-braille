@@ -40,6 +40,8 @@
 (import ./grammar :as g)
 (import ./table :as tb)
 (import ./translate :as tr)
+# Word lists in C, out of the collector's way (braille/native.c)
+(import ./native)
 
 (def- memo-limit
   "How many answers a memo keeps before it starts again: enough for a
@@ -177,7 +179,7 @@
   commonest cost nothing, rarer ones a little, so that a common reading
   wins over a rare one (them, not gh)."
   [words]
-  (def lex @{})
+  (def lex (native/words))
   (eachp [i w] words
     (def w (string/ascii-lower w))
     (unless (lex w) (put lex w (cond (< i 1000) 0 (< i 5000) 1 2))))
@@ -191,7 +193,7 @@
   (def lines (filter |(not (or (empty? $) (string/has-prefix? "#" $)))
                      (map string/trimr (string/split "\n" text))))
   (if (some |(string/find "\t" $) lines)
-    (let [lex @{}]
+    (let [lex (native/words)]
       (each l lines
         (def [w c] (string/split "\t" l))
         (def w (string/ascii-lower w))
@@ -359,6 +361,13 @@
   cost)
 
 (def- model-cache @{})
+
+(def- suffix-starts
+  "The beginnings of the endings a known word may take."
+  (let [t @{}]
+    (each suf suffixes
+      (for i 0 (inc (length suf)) (put t (string/slice suf 0 i) true)))
+    t))
 (def- memo-cache @{})   # lexicon -> spelling costs, up to memo-limit each
 
 (defn forget-memos
@@ -374,6 +383,13 @@
   [lexicon]
   (def lexicon (base-of lexicon))
   (when lexicon (or (model-cache lexicon)
+      # A word list in C has the model in C too.
+      (when (native/words? lexicon)
+        (def m {:native lexicon
+                :prefixes (fn [w] (native/prefix? lexicon w))
+                :suffix-starts suffix-starts})
+        (put model-cache lexicon m)
+        m)
       (let [tri @{} bi @{}]
         # Counts keyed by the bytes as one number: no strings to make.
         (eachk w lexicon
@@ -392,9 +408,6 @@
             (def mid (div (+ lo hi) 2))
             (if (< (in sorted mid) w) (set lo (inc mid)) (set hi mid)))
           (and (< lo (length sorted)) (string/has-prefix? w (in sorted lo))))
-        (def suffix-starts @{})
-        (each suf suffixes
-          (for i 0 (inc (length suf)) (put suffix-starts (string/slice suf 0 i) true)))
         (def m {:tri tri :bi bi :prefixes prefixes :suffix-starts suffix-starts})
         (put model-cache lexicon m)
         m))))
@@ -433,6 +446,7 @@
   "Bits of surprise in the spelling of the letters w (lower case) under
   the letter model, from the word's start; with its end if ended."
   [model w ended]
+  (if-let [words (model :native)] (native/bits words w ended) (do
   (def {:tri tri :bi bi} model)
   (def p (string "^^" w (if ended "$" "")))
   (var bits 0)
@@ -440,7 +454,7 @@
     (def k2 (+ (* 256 (in p i)) (in p (+ i 1))))
     (def k3 (+ (* 256 k2) (in p (+ i 2))))
     (+= bits (- (math/log2 (/ (+ (get tri k3 0) 1) (+ (get bi k2 0) 28))))))
-  bits)
+  bits)))
 
 (defn- spelling-cost
   "What print text pr adds to a reading that so far is before, for the

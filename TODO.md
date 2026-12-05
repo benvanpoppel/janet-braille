@@ -23,7 +23,13 @@
   joins another word; is, at, an written out; lower word signs only with
   daylight. prose-held 98.8% exact against 96.6%, +13% cells. Built by
   g3m.janet's `make-table :sequencing false`, so it keeps up with G3M.
-- Profile back-translation by search; it is slow (deferred).
+- Back-search speed (profiled 2026-12-06, a word read alone as Dot
+  does). Half the time was Janet's collector walking what stays loaded
+  (76 ms a collection): the word list is now in C (braille/native.c),
+  and Dot collects every 64 MB. Left: the G3M table is 28 ms of each
+  collection (rule tables, closures, the trie as Janet tables); about a
+  third of the forward translations that check readings repeat across
+  words and could be kept; each candidate match allocates a table.
 - Word index for full G3M: a chunk may be two joined words that read
   the same as one rare word (in a, ina), so the index is off where words
   join. It could offer its word to the search as one candidate instead.

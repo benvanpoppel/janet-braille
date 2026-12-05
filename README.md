@@ -23,7 +23,13 @@ jpm install          # as root if need be: sudo jpm install
 
 installs the library for every Janet program, as `braille`, with its
 tables and word list (in Janet's module folder, under `braille/`), and
-the command `braille`.
+the command `braille`. It builds one small module in C
+(`braille/native.c`, word lists kept out of the garbage collector's
+way), so it needs a C compiler and Janet's headers, as jpm does for any
+native module.
+
+To use it from a copy of the source instead, build that module there
+first: `jpm run native` puts it at `braille/native.so`.
 
 ## The command
 

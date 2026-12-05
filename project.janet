@@ -23,3 +23,15 @@
 (declare-source :source ["braille.janet" "braille"])
 
 (declare-binscript :main "bin/braille")
+
+# Word lists in C (braille/native.c): kept out of Janet's heap, which
+# the garbage collector walks at every collection. Installed as
+# braille/native, beside the Janet it serves. For the source tree, run
+# `jpm run native`: it puts the module at braille/native.so (ignored
+# by git), where `(import ./native)` finds it.
+(declare-native
+  :name "braille/native"
+  :source ["braille/native.c"])
+
+(phony "native" ["build"]
+  (copy "build/braille/native.so" "braille/native.so"))
