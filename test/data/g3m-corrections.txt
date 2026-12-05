@@ -324,3 +324,7 @@ tournament	⠞⠳⠗⠝⠁⠰⠞
 aus	⠁⠥⠎
 auf	⠁⠥⠋
 watchlist	⠺⠡⠇⠊⠌
+# CH written out starting a word before a consonant but L or R
+chthonian	⠉⠓⠹⠕⠝⠠⠝
+Chthonia	⡉⠓⠹⠕⠝⠠
+chlorine	⠡⠇⠪⠔⠑
