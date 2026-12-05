@@ -358,6 +358,8 @@
    {:here "answer" :to "4-12456"}
    {:here "ant" :to "1345-2345" :before :consonant :after ["ial" "ly"]}
    {:here "ant" :to "1345-2345" :before :consonant :word-ends ["" "s"]}
+   # in SUBSTANT-, whatever follows: substantive, substantiate
+   {:here "ant" :to "1345-2345" :before ["subst"]}
    {:here "any" :to "4-12346" :at :word :joins :next
     :join-except [:lower-prefix]}
    {:here "any how" :to "4-12346-0-4-346" :at :word}
@@ -1141,8 +1143,11 @@
    {:here "on" :to "135" :at :word :joins :next :join-only ["the"]}
    {:here "once" :to "4-135" :at :word :joins :next
     :join-except [:lower-prefix]}
-   # not in COMMON + -er, -est: commoner, commonest
-   {:here "one" :to "5-135" :not-before ["comm"]}
+   # As in grade 2, not inside a word where its E is wanted for ER or ED
+   # after it (toner, loner, toned, crooner, prisoner), nor in COMMON +
+   # -er, -est (commoner, commonest)
+   {:here "one" :to "5-135" :at :word-start :not-before ["comm"]}
+   {:here "one" :to "5-135" :at :not-start :not-before ["comm"] :not-after ["r" "d"]}
    {:here "onel" :to true :before ["col" "li"]}
    {:here "onen" :to "135-1345-26" :at :not-start :word-ends (ends "onen 135-1345-26")}
    {:here "ong" :to "56-1245" :at :not-start}

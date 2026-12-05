@@ -292,3 +292,17 @@ indifferent	⠔⠈⠲⠞
 commoner	⠉⠍⠍⠕⠝⠻
 commonest	⠉⠍⠍⠕⠝⠑⠌
 uncommonest	⠬⠉⠍⠍⠕⠝⠑⠌
+# ONE, as in grade 2: not inside a word before R or D (its E is ER's or
+# ED's); honest keeps it
+toner	⠞⠕⠝⠻
+loner	⠇⠕⠝⠻
+toned	⠞⠕⠝⠫
+crooner	⠉⠗⠕⠕⠝⠻
+prisoner	⠏⠗⠊⠎⠕⠝⠻
+honest	⠓⠐⠕⠌
+tone	⠞⠐⠕
+oner	⠐⠕⠗
+# ANT without its A throughout SUBSTANT-
+substantive	⠎⠃⠌⠝⠞⠧
+substantiate	⠎⠃⠌⠝⠞⠠⠾
+substantial	⠎⠃⠌⠝⠞⠠⠇
