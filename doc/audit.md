@@ -520,6 +520,8 @@ Done, with the commit that did it:
 - 4.2 to 4.4 and section 9, private names (646a72f).
 - 4.4 UEB's edition: the 3rd (2024) throughout, with the section
   numbers checked against it and five corrected.
+- 6.2's README split: a short README, with doc/reference.md,
+  doc/tables.md and doc/testing.md.
 - 7.1 and 7.3 tools apart from tests (acb3ee9); 7.2's tests
   (test-api, test-escape, test-characters and additions to the others).
 
@@ -527,6 +529,5 @@ Not done:
 
 - 2.5 settings declaring their choices: -S's descriptions already list
   them.
-- 6.2's split of the README into a reference and a shorter README.
 - Section 8, speed: back-search's lookup cache and the rest, only if
   the Pi asks for it.

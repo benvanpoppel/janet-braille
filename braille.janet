@@ -20,7 +20,7 @@
 #   (b/translate t "the")        # -> @{:braille "⠮" ...}
 #   (b/back-translate t "⠮")     # -> @{:text "the" ...}
 #
-# See README.md.
+# See README.md and doc/reference.md.
 
 (def version
   "janet-braille's version, as project.janet gives it (test-cli checks
