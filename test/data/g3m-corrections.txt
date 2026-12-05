@@ -270,3 +270,14 @@ godhead	⠛⠕⠙⠓⠙
 childhood	⠸⠡⠓⠕⠕⠙
 likelihood	⠇⠸⠓⠕⠕⠙
 neighbourhood	⠝⠑⠊⠣⠃⠳⠗⠓⠕⠕⠙
+# WATER and CITY contract whatever follows; words outside the endings
+# lists are written out
+watersports	⠺⠠⠻⠎⠏⠪⠞⠎
+watertown	⠺⠠⠻⠞⠕⠺⠝
+citysearch	⠉⠰⠽⠘⠡
+lesbianas	⠇⠑⠎⠃⠠⠝⠁⠎
+doesnt	⠙⠕⠑⠎⠝⠞
+lesbo	⠇⠑⠎⠃⠕
+mateo	⠍⠁⠞⠑⠕
+resp	⠗⠑⠎⠏
+francesco	⠋⠗⠁⠝⠉⠑⠎⠉⠕

@@ -441,6 +441,8 @@
    # belongs to OA (floating, boater, coated): no word has -ATE after O.
    {:here "ated" :to "6-1246" :at :not-start :word-ends (ends "ated 6-1246") :not-before ["o"]}
    {:here "ater" :to "6-12456" :at :not-start :word-ends (ends "ater 6-12456") :not-before ["o"]}
+   # in WATER, whatever follows (watertown, watersports)
+   {:here "ater" :to "6-12456" :at :not-start :before ["w"]}
    {:here "ates" :to "6-156" :at :ends :not-before ["o"]}
    {:here "ating" :to "6-346" :at :not-start :word-ends (ends "ating 6-346") :not-before ["o"]}
    {:here "ation" :to "6-3456" :at :not-start :word-ends (ends "ation 6-3456")}
@@ -929,6 +931,8 @@
    {:here "it" :to "1346" :at :word :joins :next :join-only [:special]
     :tags [:special]}
    {:here "it" :to "56" :at :not-start :word-ends (ends "it 56")}
+   # in CITY, whatever follows (citysearch, citywide)
+   {:here "it" :to "56" :at :not-start :before ["c"] :after ["y"]}
    {:here "its" :to "1346-234" :at :word :tags [:special]}
    {:here "itself" :to "1346-124" :at :word :tags [:special]}
    {:here "itud" :to "24-2345-145" :at :not-start :word-ends (ends "itud 24-2345-145")
