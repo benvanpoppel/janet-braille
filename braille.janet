@@ -145,6 +145,7 @@
   to the loaded table from then on."
   [path name value]
   (++ settings-generation)
+  (search/forget-memos)
   (def v (get (table-env path) (symbol name)))
   (unless (and (table? v) (v :ref) (not (v :private)))
     (errorf "%s has no setting %s" path name))

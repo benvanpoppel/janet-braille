@@ -369,12 +369,20 @@
       (for i 0 (inc (length suf)) (put t (string/slice suf 0 i) true)))
     t))
 (def- memo-cache @{})   # lexicon -> spelling costs, up to memo-limit each
+(def- forward-caches @{})   # table -> forward translations, up to forward-limit each
+
+(def- forward-limit
+  "How many forward translations a table's cache keeps before it starts
+  again: each collection walks them all, so fewer than other memos."
+  10000)
 
 (defn forget-memos
-  "Forget the spelling costs worked out so far (the letter models,
-  which depend only on a lexicon's words, are kept)."
+  "Forget the spelling costs and forward translations worked out so far
+  (the letter models, which depend only on a lexicon's words, are
+  kept): when a table's settings change, say."
   []
-  (table/clear memo-cache))
+  (table/clear memo-cache)
+  (table/clear forward-caches))
 
 (defn- letter-model
   "Counts of each letter after each two letters (with ^ and $ for the
@@ -611,9 +619,11 @@
   (def cs (cells/utf8-decode chunk))
   (def n (length cs))
   (def limit (or limit 20000))
-  (def fwd-cache @{})
-  # forward-in, remembered for this chunk (G3M's spaced ! and . are why
-  # the blanks around it matter).
+  # forward-in, remembered for the table across chunks: a third of the
+  # translations that check readings come round again in other words
+  # (G3M's spaced ! and . are why the blanks around a word matter).
+  (def fwd-cache (or (forward-caches t) (let [c @{}] (put forward-caches t c) c)))
+  (when (>= (length fwd-cache) forward-limit) (table/clear fwd-cache))
   (defn forward [s &opt before after plain]
     (def plain (if (or (nil? plain) (empty? plain)) nil (tuple ;plain)))
     (def key [s before after plain])
