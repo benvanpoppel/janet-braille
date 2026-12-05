@@ -66,7 +66,7 @@
 (def- lower-punctuation (b/cells/utf8-decode ",;:.!?\"“”‘’"))
 
 (defn- lower-wordsign-ok?
-  "§10.5.3: be, were, his and was touch only spaces or brackets. in and
+  "§10.5.1-4: be, were, his and was touch only spaces or brackets. in and
   enough may also touch a hyphen, and take 's."
   [strict]
   (fn [m]
@@ -106,7 +106,7 @@
    "sn" "sp" "sw" "tr" "tw" "wr" "ch" "sh" "th" "wh"])
 
 (defn be-syllable?
-  "§10.6.2: be at the start of a word, as its own syllable: a single
+  "§10.6.1-2: be at the start of a word, as its own syllable: a single
   consonant (not r) and a vowel follow, as in before, belong, beyond."
   [m]
   (def r (word-rest m))
@@ -169,11 +169,11 @@
 # For signs' :when
 
 (def lower-strict?
-  "§10.5.3 for be, were, his, was: touching only spaces or brackets."
+  "§10.5.1 for be, were, his, was: touching only spaces or brackets."
   (lower-wordsign-ok? true))
 
 (def lower-loose?
-  "§10.5.3 for enough and in: may also touch a hyphen, and take 's."
+  "§10.5.2-4 for enough and in: may also touch a hyphen, and take 's."
   (lower-wordsign-ok? false))
 
 (defn no-longer-sign-lost?
@@ -211,7 +211,7 @@
        (ever-ok? m)))
 
 (defn shortform-in-word?
-  "§10.9.3: a shortform starting a longer word, as its :shortform allows."
+  "§10.9.2-3: a shortform starting a longer word, as its :shortform allows."
   [m]
   (def kind (get-in m [:rule :sign :shortform]))
   (def rest (word-rest m))
@@ -228,7 +228,7 @@
     true))
 
 # ------------------------------------------------------------------
-# For signs' :back: the braille side of §10.5.3
+# For signs' :back: the braille side of §10.5
 
 (def- lower-cells
   "Cells with no dot 1 or 4: a lower wordsign can't touch these."
@@ -237,7 +237,7 @@
 (def- prefix-cells (map |(+ 0x2800 (b/cells/dots $)) ["5" "45" "456" "4" "46"]))
 
 (defn- back-contact-ok?
-  "The back side of §10.5.3: a lower wordsign's cell doesn't touch
+  "The back side of §10.5: a lower wordsign's cell doesn't touch
   another lower cell (punctuation, a dash), except a blank. In and
   enough may take 's."
   [strict m]

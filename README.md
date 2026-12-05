@@ -402,8 +402,9 @@ as `braille`, with the tables.
 
 ### UEB grade 2: `braille/tables/ueb-g2.janet`
 
-Unified English Braille, contracted, written from *The Rules of Unified
-English Braille* (ICEB, 2nd edition 2013): every contraction with its
+Unified English Braille, contracted, modelled on liblouis's
+en-ueb-g2.ctb and kept to *The Rules of Unified English Braille* (ICEB,
+3rd edition 2024): every contraction with its
 placement rules, capitals, numbers, grade 1 indicators, punctuation and
 accented letters, in both directions.
 
@@ -421,20 +422,20 @@ the sections they implement:
 
 - `alone?`: standing alone (§2.6), with 's, 'd, n't and the like
 - `lower-strict?`, `lower-loose?`: the contact rule for be, were, his,
-  was, in, enough (§10.5.3), and `back-contact-strict?` and
+  was, in, enough (§10.5), and `back-contact-strict?` and
   `back-contact-loose?` for the same in braille
 - `be-syllable?`, `con-syllable?`, `dis-syllable?`: lower groupsigns
   only as syllables (§10.6)
 - `no-sign-lost?` and its kin, built on `overlapped?`: a contraction
   gives way when it would cost a longer one starting inside it (e-ar,
   e-f-for, t-o-n-er, busi-ness), using the lookahead described above
-- `shortform-in-word?`: shortforms in longer words (§10.9.3); in
+- `shortform-in-word?`: shortforms in longer words (§10.9.2-3); in
   back-translation only before known suffixes, as braille alone can't
   tell al-l (all) from also-l
 - in `ueb-g2.janet`, with letters, punctuation and the rules that aren't
   one sign: a guard keeping letters after digits uncontracted (15th)
 
-Checked against liblouis's en-ueb-g2.ctb, used only as a reference:
+Checked against liblouis's en-ueb-g2.ctb:
 
 | test set | same as liblouis | round trip |
 | --- | --- | --- |

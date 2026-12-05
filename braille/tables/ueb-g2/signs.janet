@@ -15,7 +15,7 @@
 
 # UEB grade 2 signs: every contraction, in alphabetical order of the
 # print it stands for, from The Rules of Unified English Braille (ICEB,
-# 2nd ed. 2013), §10. ueb-g2.janet turns each into rules, and holds what
+# 3rd edition 2024), §10. ueb-g2.janet turns each into rules, and holds what
 # isn't a sign: letters, punctuation, capitals, numbers, the grade 1
 # indicator.
 #

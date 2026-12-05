@@ -14,9 +14,10 @@
 
 # Unified English Braille, grade 2 (contracted).
 #
-# Written from The Rules of Unified English Braille (ICEB, 2nd ed. 2013).
-# Section numbers in comments refer to it. liblouis's en-ueb-g2.ctb is
-# used only as a reference when testing (see tools/check.py).
+# Modelled on liblouis's en-ueb-g2.ctb, and kept to The Rules of
+# Unified English Braille (ICEB, 3rd edition 2024); section numbers in
+# comments refer to that edition. tools/check.py compares the two
+# tables.
 #
 # The contractions are in ueb-g2/signs.janet, alphabetically, each saying
 # where it applies; the predicates they name are in ueb-g2/predicates.
@@ -98,7 +99,7 @@
   (and (>= (length cells) 3) (not (all |(letter-of-cell (ubr $)) cells))))
 
 # The letters of each shortform's braille, e.g. "ab", for spotting
-# words that would be misread as shortforms (§5.6).
+# words that would be misread as shortforms (§5.7.2, §10.9.7).
 (def shortform-letters
   (tabseq [[w d] :in shortforms
            :let [cells (string/split "-" d)]
@@ -109,7 +110,7 @@
 # Rules
 
 
-# Back-translation: a shortform starting a longer word (§10.9.3) is read
+# Back-translation: a shortform starting a longer word (§10.9.2-3) is read
 # as the shortform only when that makes a word the word list knows:
 # agained for aged, accordinger for acer are not words.
 (def- word-list-path
@@ -231,7 +232,7 @@
      # It always follows something; standing alone ⠠⠴ is capital "was".
      :back {:here (ubr "6-356") :at :not-start :to "’" :tags [:symbol]}}
 
-    # §10.9.4 a short word whose contracted form would read as a
+    # §10.9.6 a short word whose contracted form would read as a
     # shortform (sch would be ⠎⠡, such) is written out.
     {:here ~(some :letter)
      :when (fn [m]
@@ -264,9 +265,9 @@
      :to true
      :tags [:letter :needs-grade-1]}
 
-    # §5.6 letters standing alone that spell a shortform's braille, or a
-    # groupsign that is also a wordsign: written letter by letter, with
-    # a grade 1 indicator where they would be misread.
+    # §5.7.2, §10.9.7 letters standing alone that spell a shortform's
+    # braille, or a groupsign that is also a wordsign: written letter by
+    # letter, with a grade 1 indicator where they would be misread.
     {:here ~(some :letter)
      :when (fn [m] (and (shortform-letters (m :match-folded)) (alone? m)))
      :to true
