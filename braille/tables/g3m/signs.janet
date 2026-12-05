@@ -773,6 +773,8 @@
    {:here "gett" :to "1245-2345" :before ["be" "for"] :after ["a" "e" "i"]}
    {:here "gh" :to true :at :inside :before :consonant}
    {:here "gh" :to "126"}
+   # GH gives way to HEAD after it (bighead)
+   {:here "ghead" :to "1245-125-145" :at :not-start}
    {:here "gift" :to "1245-124-2345"}
    {:here "giv" :to "1245-1236" :after ["a" "e" "i"] :tags [:silent-e]}
    {:here "giveness" :to "1245-1236-56-234"}
@@ -815,7 +817,8 @@
     :join-except [:lower-prefix]}
    {:here "he" :to "4-236" :at :word :joins :next
     :join-except [:lower-prefix]}
-   {:here "headlong" :to "125-2-145-123-1245" :at :word}
+   {:here "head" :to "125-145"}
+   {:here "headlong" :to "125-145-123-1245" :at :word}
    {:here "hear" :to "45-125"}
    {:here "help" :to "125-123-1234"}
    {:here "her" :to "456-236" :at :word :joins :next
@@ -834,7 +837,6 @@
     :join-except [:lower-prefix]}
    {:here "hold" :to "125-123-145"}
    {:here "hom" :to "125-134" :after ["a" "e" "i"] :tags [:silent-e]}
-   {:here "hood" :to "125-145" :at :not-start}
    {:here "hop" :to "125-1234" :after ["e" "ing"] :tags [:silent-e]}
    {:here "hour" :to "125-1235"}
    {:here "how" :to "4-346" :at :word :joins :next
@@ -868,7 +870,8 @@
    {:here "ifi" :to "124" :before before-ifi
     :after ["abil" "abl" "cation" "ed" "er" "es"] :tags [:silent-e]}
    {:here "ify" :to "124" :before before-ifi}
-   {:here "igh" :to "126" :at :not-start :before :consonant}
+   # not where HEAD follows (bighead, pigheaded)
+   {:here "igh" :to "126" :at :not-start :before :consonant :not-after ["ead"]}
    {:here "importanc" :to "5-24-46" :after ["e"]}
    {:here "important" :to "5-24"}
    {:here "in" :to "35" :at :word :next-word words-after-in :joins :next}
@@ -977,7 +980,7 @@
    # not before R inside a word (proliferate, fossiliferous): L I F ER
    {:here "life" :to "123-124" :at :word-start}
    {:here "life" :to "123-124" :at :not-start :not-after ["r"]}
-   {:here "lihood" :to "456-125-145" :at :not-start}
+   {:here "lihood" :to "456-125-135-135-145" :at :not-start}
    {:here "like" :to "123" :at :word-end :word-starts ["" "dis" "un"]
     :joins :next :join-only ["the"]}
    {:here "like" :to "123" :word-starts ["" "un"]
@@ -1360,6 +1363,8 @@
     :tags [:silent-e]}
    {:here "she" :to "4-146" :at :word :joins :next
     :join-except [:lower-prefix]}
+   # SH gives way to HEAD after it (hogshead)
+   {:here "shead" :to "234-125-145" :at :not-start}
    {:here "ship" :to "146-1234" :at :not-start :word-ends ["" "s"]}
    {:here "short" :to "5-146"}
    {:here "should" :to "146-145" :at :word}
@@ -1460,6 +1465,8 @@
     :join-only [:special]}
    {:here "the" :to "2346" :at :word :joins :next
     :join-except ["are" "be" "is"] :tags [:special]}
+   # TH gives way to HEAD after it (hothead)
+   {:here "thead" :to "2345-125-145" :at :not-start}
    {:here "their" :to "456-2346" :at :word-start :joins :next
     :join-except [:lower-prefix]}
    {:here "their so" :to "456-2346-0-234" :at :word :joins :next
@@ -1481,7 +1488,6 @@
    {:here "third" :to "1456-145"}
    {:here "this" :to "1456" :at :word :joins :next :join-only ["the"]
     :tags [:special]}
-   {:here "thood" :to "2345-125-145" :at :not-start}
    {:here "those" :to "45-1456" :at :word :joins :next
     :join-except [:lower-prefix]}
    {:here "though" :to "456-1456" :at :word :needs-next-word true
@@ -1589,6 +1595,8 @@
    {:here "what" :to "1246" :at :word :joins :next :join-only ["the"]}
    {:here "whatever" :to "1246-5-15" :at :word}
    {:here "whatsoever" :to "1246-234-5-15" :at :word}
+   # WH gives way to HEAD after it (towhead)
+   {:here "whead" :to "2456-125-145" :at :not-start}
    {:here "when" :to "4-1246" :at :word :joins :next
     :join-except [:lower-prefix]}
    {:here "where" :to "5-156" :at :word-start :joins :next
