@@ -101,16 +101,36 @@
     (def c (cells/unit->cell (in part k)))
     (when (and c (not (zero? (band c caps)))) k)))
 
+(defn- capital-letter?
+  "Is cell j of cs a capital letter: the capital dot, and without it a
+  cell the table reads as a letter alone."
+  [t idx cs j]
+  (def caps (t :search-caps-dot))
+  (when-let [u (get cs j)
+             _ (and caps (> j -1))
+             c (cells/unit->cell u)
+             _ (and (not= 0 (band c caps)) (= 0 (band c 0x80)))]
+    (def plain (cells/cell->cp (band c (bnot caps))))
+    (some |(let [ps (cells/utf8-decode ($ :print))]
+             (and (= 1 (length ps)) (g/letter-cp? (in ps 0))))
+          (get idx (piece-key [plain]) []))))
+
 (defn- lookup
   "Pieces matching cells at position i: [n print piece] where n is the
   number of cells taken. A cell with dot 7 at its start (when the table
   says capitals are dot 7) gives the piece a capital. A table's
   :search-pieces-at, (fn [cells i]) -> [[n print] ...], adds pieces of
-  its own: cells it reads however long they are."
+  its own: cells it reads however long they are. With
+  :search-capitals-literal, a capital letter next to another (a word
+  in capitals, which G3M writes letter for letter) is that letter
+  alone."
   [t cs i]
   (def idx (pieces t))
   (def caps (t :search-caps-dot))
   (def out @[])
+  (def literal (and (t :search-capitals-literal)
+                    (capital-letter? t idx cs i)
+                    (or (capital-letter? t idx cs (dec i)) (capital-letter? t idx cs (inc i)))))
   (for n 1 (inc (min (t :cache/max) (- (length cs) i)))
     (def part (slice cs i (+ i n)))
     # The cells as they are, and (if one has the capital dot) without it:
@@ -137,7 +157,11 @@
   (when-let [f (t :search-pieces-at)]
     (each [n pr] (f cs i)
       (array/push out [n pr @{:print pr :tags [:extra] :rules @[]}])))
-  out)
+  (if literal
+    (filter (fn [[n pr]] (and (= n 1) (let [ps (cells/utf8-decode pr)]
+                                          (and (= 1 (length ps)) (g/letter-cp? (in ps 0))))))
+            out)
+    out))
 
 (def- suffixes
   "Endings a known word may take, for words the lexicon doesn't list."

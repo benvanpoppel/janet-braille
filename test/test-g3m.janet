@@ -122,6 +122,12 @@
   (unless (= got want) (++ failures) (eprintf "%s %s, %s: want %s got %s" setting value text want got)))
 (b/set-table-setting tpath "dropped-e" "keep")
 
+# A word in capitals is letter for letter: read so, not as signs (REPAl)
+(each [braille want] [["⡗⡑⡏⡇" "REPL"] ["⠮⡗⡑⡏⡇⠀⠊⠎" "the REPL is"] ["⡮⡗⡑⡏⡇" "The REPL"]
+                      ["⢆⡗⡑⡏⡇⡰" "(REPL)"] ["⡙⠧⠉" "Device"] ["⡞⡧" "TV"]]
+  (def got ((b/back-search t braille) :text))
+  (unless (= got want) (++ failures) (eprintf "capitals %s: want %s got %s" braille want got)))
+
 # A slash typed as ⣌ between letters reads as the ⠐⠂ G3M writes there;
 # elsewhere ⣌ is the slash as written
 (each [braille want] [["⠙⠑⠧⠊⠉⣌⠰⠑" "devic/e"] ["⠯⣌⠪" "and/or"] ["⠽⠱⣌⠈⠝" "yes/no"]
