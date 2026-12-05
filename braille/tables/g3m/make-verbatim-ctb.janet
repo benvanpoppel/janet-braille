@@ -17,20 +17,26 @@
 # layer (letters, dot-7 capitals, dot-8 digits, §2's punctuation and
 # symbols; no contractions, no indicators), from the same definitions.
 #
-#   janet braille/tables/g3m/make-verbatim-ctb.janet OUT.ctb
+#   janet braille/tables/g3m/make-verbatim-ctb.janet [FOLDER]
+#
+# writes two files into FOLDER (the current one, if not given):
+# en-g3m-chars.uti, the characters all of G3M's liblouis tables share -
+# small letters, digits, punctuation and symbols, each as one cell or a
+# few - and en-g3m-verbatim.ctb, which includes it, adds the capitals, and
+# writes ?, “ and the arrows and dashes as the verbatim layer must.
+# Capitals aren't shared: en-g3m.ctb writes them as their small letter
+# with a capital mark, so contractions still apply to them.
 
 (import ../../../braille :as b)
 (import ./signs :as s)
 (import ../g3m-verbatim :as v)
 
-(def [_ out] (dyn :args))
-(def f (file/open (or out "en-g3m-verbatim.ctb") :w))
+(def [_ folder] (dyn :args))
+(defn place [name] (string (or folder ".") "/" name))
+(var f nil)
 (defn line [& xs] (file/write f (string ;xs "\n")))
 
-(each l (string/split "\n" ``# liblouis: English G3M verbatim layer, 8-dot, computer braille
-#
-# Copyright (c) 2026 by Ben van Poppel <benvanpoppel@gmail.com>
-#
+(def licence ``#
 #  This file is part of liblouis.
 #
 #  liblouis is free software: you can redistribute it and/or modify it
@@ -45,7 +51,63 @@
 #
 #  You should have received a copy of the GNU Lesser General Public
 #  License along with liblouis. If not, see
-#  <http://www.gnu.org/licenses/>.
+#  <http://www.gnu.org/licenses/>.``)
+
+# The ASCII cells, as v/ascii-shaped? reckons them
+(def ascii-cells
+  (tabseq [m :in [v/letters v/capitals v/digits v/symbols]
+           [c d] :pairs m :when (< (first c) 128)]
+    (first (string/split "-" d)) true))
+(defn ascii-shaped? [d] (all ascii-cells (string/split "-" d)))
+(defn esc [c] (if (= c "\\") "\\\\" c))
+
+# Each symbol once: [kind c d], and whether its braille is ASCII's (— is
+# --), which only the verbatim table writes, forward only.
+(def symbols @[])
+(let [seen @{"?" true}]
+  (each [kind c d] s/characters
+    (unless (or (seen c) (v/letters c) (= d "0") (= c "“"))
+      (put seen c true)
+      (array/push symbols [kind c d (and (>= (first c) 128) (ascii-shaped? d))]))))
+
+# ------------------------------------------------------------------
+# The characters shared
+
+(set f (file/open (place "en-g3m-chars.uti") :w))
+(each l (string/split "\n" (string ``# liblouis: English Grade 3 Modern (G3M), 8-dot: the characters its tables share
+#
+# Copyright (c) 2026 by Ben van Poppel <benvanpoppel@gmail.com>
+`` licence ``
+
+# Small letters, digits, punctuation and symbols, as G3M writes each on
+# its own, for en-g3m.ctb, en-g3m-verbatim.ctb and en-ueb-g2-g3m.ctb to
+# include. Not capitals: each table has its own way with those.
+#
+# Generated from janet-braille's braille/tables/g3m-verbatim.janet by
+# braille/tables/g3m/make-verbatim-ctb.janet; change that, not this.
+``)) (line l))
+(line "# Letters")
+(each c (sort (keys v/letters))
+  (line "lowercase " c " " (v/letters c)))
+(line "")
+(line "# Digits: a-j with dot 8, no number sign")
+(each c (sort (keys v/digits))
+  (line "digit " c " " (v/digits c)))
+(line "")
+(line "# Punctuation and symbols")
+(line "punctuation ? 236")
+(each [kind c d ascii] symbols
+  (unless ascii (line (string kind) " " (esc c) " " d)))
+(file/close f)
+
+# ------------------------------------------------------------------
+# The verbatim table
+(set f (file/open (place "en-g3m-verbatim.ctb") :w))
+
+(each l (string/split "\n" (string ``# liblouis: English G3M verbatim layer, 8-dot, computer braille
+#
+# Copyright (c) 2026 by Ben van Poppel <benvanpoppel@gmail.com>
+`` licence ``
 
 # G3M's verbatim layer: every character as G3M (en-g3m.ctb) writes it
 # on its own, with no contractions and no indicators, for typing and
@@ -71,42 +133,22 @@
 
 include unicode.dis
 include spaces.uti
-``) (line l))
+include en-g3m-chars.uti
+``)) (line l))
 
-(line "# Letters; capitals are the letter with dot 7")
-(each c (sort (keys v/letters))
-  (line "lowercase " c " " (v/letters c)))
+(line "# Capitals: the letter with dot 7")
 (each c (sort (keys v/capitals))
   (line "uppercase " c " " (v/capitals c)))
 (line "")
-(line "# Digits: a-j with dot 8, no number sign")
-(each c (sort (keys v/digits))
-  (line "digit " c " " (v/digits c)))
-(line "")
-
-# The ASCII cells, as v/ascii-shaped? reckons them
-(def ascii-cells
-  (tabseq [m :in [v/letters v/capitals v/digits v/symbols]
-           [c d] :pairs m :when (< (first c) 128)]
-    (first (string/split "-" d)) true))
-(defn ascii-shaped? [d] (all ascii-cells (string/split "-" d)))
-(defn esc [c] (if (= c "\\") "\\\\" c))
-
-(line "# Punctuation and symbols")
-(line "punctuation ? 236")
+(line "# ? is plain only after a letter or digit, and takes dot 8 elsewhere")
 (line "match - ? %[a#] 2368")
 (line "match ^|!%[a#] ? - 2368")
 (line "nofor always ? 2368")
-(def seen @{"?" true})
-(each [kind c d] s/characters
-  (unless (or (seen c) (v/letters c) (= d "0") (= c "“"))
-    (put seen c true)
-    (if (and (>= (first c) 128) (ascii-shaped? d))
-      # its braille is ASCII's (— is --): forward only, so -- reads back
-      (line "noback always " c " " d)
-      (line (string kind) " " (esc c) " " d))))
+(line "# Signs written as ASCII is (— as --): forward only, so -- reads back as --")
+(each [kind c d ascii] symbols
+  (when ascii (line "noback always " c " " d)))
 (line "# “ is ⠦ too: ⠦ starting a word reads back as “, since ? there is 2368")
 (line "noback always “ 236")
 (line "nofor begword “ 236")
 (file/close f)
-(eprint "wrote " (or out "en-g3m-verbatim.ctb"))
+(eprint "wrote " (place "en-g3m-chars.uti") " and " (place "en-g3m-verbatim.ctb"))

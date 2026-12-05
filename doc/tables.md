@@ -87,7 +87,9 @@ at about 90 ms a line (a Raspberry Pi 5).
   plain ⠦ only after a letter or digit and ⢦ elsewhere, so ⠦ starting a
   word is “. Back-translation is one-to-one and ASCII reads back
   exactly. `braille/tables/g3m/make-verbatim-ctb.janet` writes its liblouis
-  twin, `en-g3m-verbatim.ctb`, from the same definitions.
+  twin, `en-g3m-verbatim.ctb`, from the same definitions, and with it
+  `en-g3m-chars.uti`, the characters all three G3M liblouis tables
+  include: small letters, digits, punctuation and symbols.
 - `braille/tables/ueb-g2-g3m.janet`: UEB grade 2's contractions with G3M's
   8-dot characters: dot-7 capitals, capital words spelt out and capital
   phrases (§1.2), dot-8 digits with no numeric indicator, G3M's
