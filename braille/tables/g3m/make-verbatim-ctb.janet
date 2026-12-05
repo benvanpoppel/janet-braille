@@ -25,7 +25,7 @@
 
 (def [_ out] (dyn :args))
 (def f (file/open (or out "en-g3m-verbatim.ctb") :w))
-(defn line [& xs] (file/write f (string ;xs "\r\n")))
+(defn line [& xs] (file/write f (string ;xs "\n")))
 
 (each l (string/split "\n" ``# liblouis: English G3M verbatim layer, 8-dot, computer braille
 #
