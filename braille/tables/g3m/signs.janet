@@ -620,8 +620,11 @@
    {:here "di" :to "145-24" :after ["sa" "se" "si"]}
    {:here "did" :to "145-145" :at :word}
    {:here "didn't" :to "145-145-3" :at :word}
+   # DIFFER, and its longer forms by a cue letter: DIFFERENC/E with C,
+   # DIFFERENT with T
+   {:here "differ" :to "4-256"}
    {:here "differenc" :to "4-256-14" :after ["e"] :tags [:silent-e]}
-   {:here "different" :to "4-256"}
+   {:here "different" :to "4-256-2345"}
    {:here "difficult" :to "45-145"}
    {:here "direct" :to "45-256"}
    {:here "dis" :to "256" :at :begins :tags [:lower-prefix]}
@@ -1138,7 +1141,8 @@
    {:here "on" :to "135" :at :word :joins :next :join-only ["the"]}
    {:here "once" :to "4-135" :at :word :joins :next
     :join-except [:lower-prefix]}
-   {:here "one" :to "5-135"}
+   # not in COMMON + -er, -est: commoner, commonest
+   {:here "one" :to "5-135" :not-before ["comm"]}
    {:here "onel" :to true :before ["col" "li"]}
    {:here "onen" :to "135-1345-26" :at :not-start :word-ends (ends "onen 135-1345-26")}
    {:here "ong" :to "56-1245" :at :not-start}
