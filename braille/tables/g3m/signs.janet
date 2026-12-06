@@ -934,7 +934,9 @@
    {:here "isive" :to "46-1236" :at :not-start}
    {:here "ism" :to "46-134" :at :not-start}
    {:here "isn't" :to "25-3" :at :word}
-   {:here "issu" :to "456-24" :after ["a" "e" "i"] :tags [:silent-e]}
+   # ISSU/E starting a word, or after a prefix (reissue): not in tissue
+   {:here "issu" :to "456-24" :after ["a" "e" "i"] :tags [:silent-e]
+    :word-starts ["" "non" "over" "re"]}
    {:here "ist" :to "34" :before '(* :letter :letter :letter "v")}
    {:here "istic" :to "34-14" :at :not-start :before :consonant}
    {:here "it" :to "1346" :at :word :next-word words-after-it :joins :next
@@ -1095,7 +1097,9 @@
    {:here "necessary" :to "1345-15-14"}
    {:here "necessit" :to "1345-15-14-56" :at :word-start
     :after ["at" "ies" "y"]}
-   {:here "need" :to "1345-145"}
+   # not in needle and its forms (needling, needlework), but in needless
+   {:here "need" :to "1345-145" :not-after ["l"]}
+   {:here "need" :to "1345-145" :after ["less"]}
    {:here "needn't" :to "1345-145-3" :at :word}
    {:here "ness" :to "56-234" :at :not-start}
    {:here "new" :to "1345-2456"}
@@ -1485,6 +1489,8 @@
    {:here "that" :to "2345" :at :word :joins :next :join-only ["the"]}
    {:here "that it" :to "2345-1346" :at :word :joins :next
     :join-only [:special]}
+   # by analogy with THAT IT; like ITS, it doesn't join what follows
+   {:here "that its" :to "2345-1346-234" :at :word}
    {:here "the" :to "2346" :at :word :joins :next
     :join-except ["are" "be" "is"] :tags [:special]}
    # TH gives way to HEAD after it (hothead)
