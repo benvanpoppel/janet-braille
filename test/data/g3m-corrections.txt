@@ -341,3 +341,15 @@ tissue	⠞⠊⠮⠥⠑
 tissues	⠞⠊⠮⠥⠱
 reissued	⠪⠸⠊⠫
 issuing	⠸⠊⠬
+# AS sequences with a following personal or demonstrative pronoun
+as he said	⠵⠈⠦⠎⠙
+as I	⠵⡊
+as I'm	⠵⡊⠄⠍
+as them	⠵⠣
+as that	⠵⠞
+as those	⠵⠘⠹
+As they	⡵⠈⠣
+such as we	⠎⠡⠵⠻
+as long as you	⠵⠇⠛⠵⠽
+as his	⠵⠀⠐⠦
+as Item	⠵⠀⡊⠞⠑⠍

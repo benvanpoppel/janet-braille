@@ -159,6 +159,12 @@
    "part" "short" "that the" "theese" "their" "theirs" "theose" "there"
    "time" "what" "whom" "whose" "your" "yours"])
 
+(def as-pronouns
+  "The personal and demonstrative pronouns, which AS joins (it and this
+  are special words already)."
+  ["i" "me" "you" "he" "him" "she" "her" "we" "us" "they" "them"
+   "that" "these" "those"])
+
 (def words-after-it
   ["can" "can't" "cannot" "could" "couldn't" "did" "didn't" "does"
    "doesn't" "may" "might" "mightn't" "must" "mustn't" "need" "needn't"
@@ -398,33 +404,35 @@
     :after '(* (some :space) (+ "an" "An" "AN") (some :space)
                (! (* (set "hH") (+ "our" "onest" "onor" "onour" "eir" "erb")))
                (set "bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ"))}
+   # AS sequences with A, AN, the special words (the, it, this...) and
+   # the personal and demonstrative pronouns
    {:here "as" :to "1356" :at :word :joins :next
-    :join-only [:special "a" "an"] :tags [:special]}
+    :join-only [:special "a" "an" ;as-pronouns] :tags [:special]}
    # sequences as AS does: with A and AN too, but spaced before AN and a consonant
    {:here "as far as" :to "1356-124-345-1356" :at :word
     :after '(* (some :space) (+ "an" "An" "AN") (some :space)
                (! (* (set "hH") (+ "our" "onest" "onor" "onour" "eir" "erb")))
                (set "bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ"))}
    {:here "as far as" :to "1356-124-345-1356" :at :word :joins :next
-    :join-only [:special "a" "an"] :tags [:special]}
+    :join-only [:special "a" "an" ;as-pronouns] :tags [:special]}
    {:here "as long as" :to "1356-123-1245-1356" :at :word
     :after '(* (some :space) (+ "an" "An" "AN") (some :space)
                (! (* (set "hH") (+ "our" "onest" "onor" "onour" "eir" "erb")))
                (set "bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ"))}
    {:here "as long as" :to "1356-123-1245-1356" :at :word :joins :next
-    :join-only [:special "a" "an"] :tags [:special]}
+    :join-only [:special "a" "an" ;as-pronouns] :tags [:special]}
    {:here "as much as" :to "1356-134-16-1356" :at :word
     :after '(* (some :space) (+ "an" "An" "AN") (some :space)
                (! (* (set "hH") (+ "our" "onest" "onor" "onour" "eir" "erb")))
                (set "bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ"))}
    {:here "as much as" :to "1356-134-16-1356" :at :word :joins :next
-    :join-only [:special "a" "an"] :tags [:special]}
+    :join-only [:special "a" "an" ;as-pronouns] :tags [:special]}
    {:here "as soon as" :to "1356-234-1345-1356" :at :word
     :after '(* (some :space) (+ "an" "An" "AN") (some :space)
                (! (* (set "hH") (+ "our" "onest" "onor" "onour" "eir" "erb")))
                (set "bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ"))}
    {:here "as soon as" :to "1356-234-1345-1356" :at :word :joins :next
-    :join-only [:special "a" "an"] :tags [:special]}
+    :join-only [:special "a" "an" ;as-pronouns] :tags [:special]}
    {:here "as such" :to "1356-234-16" :at :word :tags [:special]}
    {:here "as well" :to "1356-2456-123" :at :word :tags [:special]}
    {:here "as well as" :to "1356-2456-123-1356" :at :word
@@ -432,7 +440,7 @@
                (! (* (set "hH") (+ "our" "onest" "onor" "onour" "eir" "erb")))
                (set "bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ"))}
    {:here "as well as" :to "1356-2456-123-1356" :at :word :joins :next
-    :join-only [:special "a" "an"] :tags [:special]}
+    :join-only [:special "a" "an" ;as-pronouns] :tags [:special]}
    {:here "ask" :to "5-1356" :word-starts ["" "over" "un" "under"]}
    {:here "assiz" :to "1-2346-24-1356" :after ["e"]}
    {:here "as|" :to "1356" :at :word-start :word-ends ["many"]
@@ -1418,7 +1426,7 @@
                (! (* (set "hH") (+ "our" "onest" "onor" "onour" "eir" "erb")))
                (set "bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ"))}
    {:here "so long as" :to "234-123-1245-1356" :at :word :joins :next
-    :join-only [:special "a" "an"]}
+    :join-only [:special "a" "an" ;as-pronouns]}
    {:here "social" :to "234-14"}
    {:here "some" :to "5-234" :at :word :joins :next
     :join-except [:lower-prefix]}
@@ -1465,7 +1473,7 @@
                (! (* (set "hH") (+ "our" "onest" "onor" "onour" "eir" "erb")))
                (set "bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ"))}
    {:here "such as" :to "234-16-1356" :at :word :joins :next
-    :join-only [:special "a" "an"]}
+    :join-only [:special "a" "an" ;as-pronouns]}
    {:here "sudden" :to "234-145-26"}
    {:here "suggest" :to "234-1245-34"}
    {:here "swear" :to "234-2456-2-1235"}
@@ -1636,7 +1644,7 @@
                (! (* (set "hH") (+ "our" "onest" "onor" "onour" "eir" "erb")))
                (set "bcdfghjklmnpqrstvwxzBCDFGHJKLMNPQRSTVWXZ"))}
    {:here "whereas" :to "5-156-1356" :at :word :joins :next
-    :join-only [:special "a" "an"] :tags [:special]}
+    :join-only [:special "a" "an" ;as-pronouns] :tags [:special]}
    {:here "whether" :to "45-1246" :at :word :joins :next
     :join-except [:lower-prefix]}
    {:here "which" :to "156" :at :word :joins :next :join-only ["the"]
