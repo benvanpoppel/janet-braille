@@ -19,8 +19,11 @@ rock'n'roll	⠗⠕⠉⠅⠄⠝⠄⠗⠕⠿
 he said 'b' then	⠈⠦⠎⠙⠀⠄⠰⠃⠄⠀⠈⠮
 THAT’S	⡞⡓⡁⡞⠄⡎
 B's	⡃⠄⠎
-I am	⡊⠂
-so I am.	⠎⠀⡊⠂⠲
+# I AM only joining the word after it; else spelled out (§3.12)
+I am	⡊⠀⠁⠍
+so I am.	⠎⠀⡊⠀⠁⠍⠲
+I am, he said	⡊⠀⠁⠍⠂⠀⠈⠦⠎⠙
+I am happy	⡊⠂⠓⠁⠯⠽
 O	⠠⡕
 Q	⠰⠠⡟
 Xylophone	⠠⡭⠽⠇⠕⠏⠓⠐⠕

@@ -867,7 +867,9 @@
    {:here "however" :to "4-346-5-15" :at :word}
    {:here "human" :to "125-134-1345"}
    {:here "i" :to "24" :at :word}
-   {:here "i am" :to "24-2" :at :word :joins :next}
+   # I AM only where it joins the word after it; at a line's end, or
+   # before punctuation, it is spelled out: ⡊⠂ would read as "I,"
+   {:here "i am" :to "24-2" :at :word :joins :next :needs-next-word true}
    {:here "i'm" :to "24-3-134" :at :word}
    {:here "ia" :to "6" :at :ends}
    {:here "iag" :to "6-1245" :at :not-start :before :consonant
