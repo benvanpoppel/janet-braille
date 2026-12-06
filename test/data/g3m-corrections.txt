@@ -353,3 +353,25 @@ such as we	⠎⠡⠵⠻
 as long as you	⠵⠇⠛⠵⠽
 as his	⠵⠀⠐⠦
 as Item	⠵⠀⡊⠞⠑⠍
+# PRESS in suppress and oppress, the E dropped as in press
+suppress	⠎⠥⠏⠏⠗⠮
+oppression	⠕⠏⠏⠗⠮⠼
+support	⠎⠥⠯⠪⠞
+# SINGULAR as SINGLE and AR
+singular	⠘⠵⠜
+singularly	⠘⠵⠜⠸
+# -BLED in trembled; remember (its own sign) unchanged
+trembled	⠞⠗⠑⠍⠘⠫
+tremble	⠞⠗⠑⠍⠘
+remember	⠪⠍⠍
+# -se after a vowel before -ful and -ly
+useful	⠥⠵⠋⠇
+precisely	⠼⠉⠊⠵⠸
+proselyte	⠟⠎⠑⠇⠽⠞⠑
+# -SURE before -ly and -ment
+surely	⠎⠗⠸
+measurement	⠍⠂⠎⠗⠰⠞
+# ANT after any consonant
+romantic	⠗⠕⠍⠝⠞⠉
+advantage	⠁⠙⠧⠝⠞⠚
+antique	⠁⠝⠞⠊⠟⠑

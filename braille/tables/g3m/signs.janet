@@ -362,8 +362,8 @@
    {:here "another" :to "45-2" :at :word :joins :next
     :join-except [:lower-prefix]}
    {:here "answer" :to "4-12456"}
-   {:here "ant" :to "1345-2345" :before :consonant :after ["ial" "ly"]}
-   {:here "ant" :to "1345-2345" :before :consonant :word-ends ["" "s"]}
+   # after a consonant, wherever it falls in the word (romantic, advantage)
+   {:here "ant" :to "1345-2345" :before :consonant}
    # in SUBSTANT-, whatever follows: substantive, substantiate
    {:here "ant" :to "1345-2345" :before ["subst"]}
    {:here "any" :to "4-12346" :at :word :joins :next
@@ -1236,7 +1236,8 @@
    {:here "point" :to "1234-2345"}
    {:here "pointe" :to true :word-ends ["" "s"]}
    {:here "possi" :to "1234-234" :after '(* "b" (? "i") "l" :letter)}
-   {:here "pp" :to "12346" :at :inside :before :vowel}
+   # not where its second P starts PRESS (suppress, oppress)
+   {:here "pp" :to "12346" :at :inside :before :vowel :not-after ["ress"]}
    {:here "practica" :to "4-3456-14"
     :after '(+ "l" (* "b" (? "i") "l" :letter))}
    {:here "practicalit" :to "4-3456-14-46" :after ["ies" "y"]}
@@ -1338,7 +1339,9 @@
    {:here "reign" :to true :at :word-start :word-ends ["" "s" "ed" "ing"]}
    {:here "rein" :to "1235-15-35" :at :word-start :word-ends ["" "s"]}
    {:here "rein" :to "1235-15-35" :after after-rein}
-   {:here "remb" :to true}
+   # REM is written out before B (remember), but the B is left to what
+   # follows (trembled ⠞⠗⠑⠍⠘⠫)
+   {:here "rem" :to true :after ["b"]}
    {:here "remeny" :to "1235-15-134-26-13456"}
    {:here "remm" :to true}
    {:here "ren" :to "1235-26" :at :not-end :after :consonant}
@@ -1374,6 +1377,9 @@
     :after ["a" "e" "i"] :tags [:silent-e]}
    {:here "script" :to "234-14-1235-1234-2345"}
    {:here "se" :to "1356" :at :ends :before :vowel}
+   # and before -ful and -ly (useful ⠥⠵⠋⠇, precisely ⠼⠉⠊⠵⠸)
+   {:here "se" :to "1356" :at :inside :before :vowel
+    :word-ends ["ful" "fully" "fulness" "fuls" "ly"]}
    {:here "search" :to "45-16"}
    {:here "second" :to "234-14-145"}
    {:here "sect" :to "234-14-2345"}
@@ -1413,6 +1419,8 @@
     :join-except [:lower-prefix]}
    {:here "singl" :to "45-1356" :after ["a" "e" "i"] :tags [:silent-e]}
    {:here "singularit" :to "45-1356-345-56" :after ["ies" "y"]}
+   # SINGULAR as SINGLE's sign and AR (singularly ⠘⠵⠜⠸)
+   {:here "singular" :to "45-1356-345"}
    {:here "siz" :to "234-1356"
     :word-starts ["" "cap" "over" "re" "super" "under"] :after ["a" "e" "i"]
     :tags [:silent-e]}
@@ -1584,6 +1592,8 @@
    {:here "ural" :to "1235-123" :before ["d" "s" "t"] :word-ends ["" "s"]}
    {:here "ural" :to "1235-123" :before ["d" "s" "t"] :after after-ural}
    {:here "ure" :to "1235" :before ["d" "s" "t"] :word-ends ["" "s"]}
+   # -SURE also before -ly and -ment (surely ⠎⠗⠸, measurement ⠍⠂⠎⠗⠰⠞)
+   {:here "ure" :to "1235" :before ["s"] :word-ends ["ly" "ment" "ments"]}
    {:here "ures" :to "1235-234" :at :word-end :before ["d" "s" "t"]}
    {:here "us" :to "136" :at :word :joins :next :join-only ["the"]}
    {:here "usual" :to "456-136"}
