@@ -1713,7 +1713,8 @@
    {:here "your so" :to "456-13456-0-234" :at :word :joins :next
     :join-only ["the"]}
    {:here "yourself" :to "13456-1235-124" :at :word}
-   {:here "yourselves" :to "13456-1235-1236-156" :at :word}
+   # ends in V S like the other -selves (was ⠧⠱)
+   {:here "yourselves" :to "13456-1235-1236-234" :at :word}
    {:here "z" :to "6-1356" :at :ends}
    # zeah- is written out: ⠵⠂⠓ starting a word is AS AN H- (as an hour)
    {:here "zeah" :to "1356-15-1-125" :at :begins}
@@ -1858,7 +1859,7 @@
    "trbts" "tr" "trst" "trsts" "trth" "trths" "tp" "tps" "tpcl" "u" "vl"
    "vls" "v" "vw" "vws" "vc" "vcs" "vcl" "vcls" "vclz" "vclzs" "wt"
    "wts" "wlk" "wlks" "wch" "wk" "wks" "wl" "whl" "whls" "whlst" "whm"
-   "w" "wmn" "wmen" "ws" "wsen" "wst" "wth" "wd" "yd" "y" "yrf" "yrves"
+   "w" "wmn" "wmen" "ws" "wsen" "wst" "wth" "wd" "yd" "y" "yrf" "yrvs"
    "zfarz" "zlgz" "zmchz" "zsch" "schz" "zsnz" "zwl" "zwlz" "slgz" "cdn"
    "ddn" "dn" "dsn" "hn" "mstn" "ndn" "shn" "shdn" "wn" "wdn" "cx" "cdx"
    "dx" "ddx" "dnx" "dsx" "hx" "mstx" "ndx" "shx" "shdx" "wx" "wdx" "xc"

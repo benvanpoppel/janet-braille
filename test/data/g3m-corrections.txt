@@ -378,3 +378,7 @@ measurement	⠍⠂⠎⠗⠰⠞
 romantic	⠗⠕⠍⠝⠞⠉
 advantage	⠁⠙⠧⠝⠞⠚
 antique	⠁⠝⠞⠊⠟⠑
+# -selves signs end in V S
+yourselves	⠽⠗⠧⠎
+ourselves	⠳⠗⠧⠎
+themselves	⠣⠧⠎
