@@ -284,13 +284,13 @@ lesbo	⠇⠑⠎⠃⠕
 mateo	⠍⠁⠞⠑⠕
 resp	⠗⠑⠎⠏
 francesco	⠋⠗⠁⠝⠉⠑⠎⠉⠕
-# DIFFER (new sign), with DIFFERENC/E and DIFFERENT by a cue letter
+# DIFFER (new sign), its derivations regular
 differ	⠈⠲
 differed	⠈⠲⠫
-different	⠈⠲⠞
-differently	⠈⠲⠞⠸
-difference	⠈⠲⠉
-indifferent	⠔⠈⠲⠞
+different	⠈⠲⠢⠞
+differently	⠈⠲⠢⠞⠸
+difference	⠈⠲⠰⠑
+indifferent	⠔⠈⠲⠢⠞
 # no ONE in COMMON + -er, -est
 commoner	⠉⠍⠍⠕⠝⠻
 commonest	⠉⠍⠍⠕⠝⠑⠌
@@ -356,9 +356,9 @@ such as we	⠎⠡⠵⠻
 as long as you	⠵⠇⠛⠵⠽
 as his	⠵⠀⠐⠦
 as Item	⠵⠀⡊⠞⠑⠍
-# PRESS in suppress and oppress, the E dropped as in press
-suppress	⠎⠥⠏⠏⠗⠮
-oppression	⠕⠏⠏⠗⠮⠼
+# -ESS after PR: suppress and oppress drop the E as press does; PP stays
+suppress	⠎⠥⠯⠗⠮
+oppression	⠕⠯⠗⠮⠼
 support	⠎⠥⠯⠪⠞
 # SINGULAR as SINGLE and AR
 singular	⠘⠵⠜

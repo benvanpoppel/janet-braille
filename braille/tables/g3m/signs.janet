@@ -204,7 +204,7 @@
    "conceiv" "concern" "consider" "consist" "continu" "control"
    "controll" "copy" "could" "coupl" "cours" "day" "deceipt" "deceiv"
    "decept" "decid" "defin" "depend" "design" "detail" "determin"
-   "develop" "did" "differenc" "different" "difficult" "direct" "does"
+   "develop" "did" "difficult" "direct" "does"
    "down" "either" "enquir" "enter" "environment" "equal" "ever"
    "everyone" "everywhere" "exact" "example" "except" "exist" "expect"
    "fac" "fact" "failure" "family" "father" "favor" "fear" "feel"
@@ -638,11 +638,8 @@
    {:here "di" :to "145-24" :after ["sa" "se" "si"]}
    {:here "did" :to "145-145" :at :word}
    {:here "didn't" :to "145-145-3" :at :word}
-   # DIFFER, and its longer forms by a cue letter: DIFFERENC/E with C,
-   # DIFFERENT with T
+   # DIFFER, its derivations regular (different ⠈⠲⠢⠞)
    {:here "differ" :to "4-256"}
-   {:here "differenc" :to "4-256-14" :after ["e"] :tags [:silent-e]}
-   {:here "different" :to "4-256-2345"}
    {:here "difficult" :to "45-145"}
    {:here "direct" :to "45-256"}
    {:here "dis" :to "256" :at :begins :tags [:lower-prefix]}
@@ -712,7 +709,8 @@
    {:here "es" :to "156" :at :ends}
    {:here "es" :to "156" :at :not-start :word-ends (ends "es 156")}
    {:here "esh" :to "15-146"}
-   {:here "ess" :to "2346" :before ["dr" "gr" "tr"]}
+   # after PR too: suppress ⠎⠥⠯⠗⠮, the E dropped as in press
+   {:here "ess" :to "2346" :before ["dr" "gr" "pr" "tr"]}
    {:here "ess" :to "15-2346"}
    {:here "est" :to "15-34" :at :ends}
    {:here "even" :to "456-26" :at :word :joins :next
@@ -1238,8 +1236,7 @@
    {:here "point" :to "1234-2345"}
    {:here "pointe" :to true :word-ends ["" "s"]}
    {:here "possi" :to "1234-234" :after '(* "b" (? "i") "l" :letter)}
-   # not where its second P starts PRESS (suppress, oppress)
-   {:here "pp" :to "12346" :at :inside :before :vowel :not-after ["ress"]}
+   {:here "pp" :to "12346" :at :inside :before :vowel}
    {:here "practica" :to "4-3456-14"
     :after '(+ "l" (* "b" (? "i") "l" :letter))}
    {:here "practicalit" :to "4-3456-14-46" :after ["ies" "y"]}
