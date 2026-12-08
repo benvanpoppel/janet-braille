@@ -234,7 +234,7 @@ The reign ended; they reigned, then reignited it.	⡮⠗⠑⠊⠛⠝⠀⠢⠙⠫
 # No OVER in overt, covert, introvert, extrovert, controvert, controversy
 An overt or covert controversy among introverts, overturned.	⡂⠕⠧⠻⠞⠀⠪⠀⠉⠕⠧⠻⠞⠀⠒⠞⠗⠕⠧⠻⠎⠽⠀⠐⠁⠔⠞⠗⠕⠧⠻⠞⠎⠂⠀⠐⠧⠞⠿⠝⠫⠲
 # No LIFE before R inside a word (proliferate); lifer keeps it
-Weapons proliferate; nonproliferation, fossiliferous rock, a lifer for life.	⡺⠂⠏⠕⠝⠎⠀⠟⠇⠊⠋⠻⠾⠆⠀⠝⠕⠝⠏⠗⠕⠇⠊⠋⠻⠠⠼⠂⠀⠋⠕⠮⠊⠇⠊⠋⠻⠳⠎⠀⠗⠕⠉⠅⠂⠀⠁⠀⠇⠋⠗⠀⠿⠇⠋⠲
+Weapons proliferate; nonproliferation, fossiliferous rock, a lifer for life.	⡺⠂⠏⠕⠝⠎⠀⠟⠇⠊⠋⠻⠾⠆⠀⠝⠝⠏⠗⠕⠇⠊⠋⠻⠠⠼⠂⠀⠋⠕⠮⠊⠇⠊⠋⠻⠳⠎⠀⠗⠕⠉⠅⠂⠀⠁⠀⠇⠋⠗⠀⠿⠇⠋⠲
 # WHOMEVER is WH M EVER, like whom and whomsoever; whoever keeps its O
 Ask whomever you like, or whoever comes.	⡐⠵⠀⠱⠍⠐⠑⠀⠽⠀⠇⠂⠀⠪⠀⠱⠕⠐⠑⠀⠉⠍⠱⠲
 # The -ATE family is not used where the A belongs to OA (boater, floated, gloating) or in EAT (eating); dating keeps it
@@ -389,3 +389,14 @@ churchwarden	⠡⠿⠡⠺⠜⠙⠢
 backward	⠘⠅⠺
 Edward	⡫⠺⠜⠙
 Woodward	⡺⠕⠕⠙⠺⠜⠙
+# NON- as a prefix, but not where non isn't one
+nonexistent	⠝⠝⠐⠭⠢⠞
+nonsense	⠝⠝⠎⠢⠎⠑
+nonagon	⠝⠕⠝⠁⠛⠕⠝
+nonetheless	⠝⠐⠕⠹⠑⠐⠇
+# ISION and ISIVE after C: precision, incisive; precise unchanged
+precision	⠼⠉⠨⠼
+concision	⠒⠉⠨⠼
+recision	⠪⠉⠨⠼
+precise	⠼⠉⠊⠵
+incisive	⠔⠉⠨⠧

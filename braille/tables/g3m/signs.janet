@@ -104,6 +104,15 @@
 (def after-memor
   ["abil" "abl" "and" "ial" "isa" "ise" "isi" "iza" "ize" "izi"])
 
+(def non-not-prefix
+  "Words starting non whose non isn't the prefix NON-."
+  (tabseq [w :in ["nona" "nonage" "nonages" "nonagenarian" "nonagenarians"
+                  "nonagon" "nonagons" "nonaries" "nonary" "nonce" "nonchalance"
+                  "nonchalant" "nonchalantly" "none" "nones" "nonesuch"
+                  "nonesuches" "nonet" "nonets" "nonetheless" "nonillion"
+                  "nonillions" "nonillionth" "nonillionths"]]
+    w true))
+
 (def after-rein
   ["b" "deer" "f" "h" "k" "l" "m" "p" "r" "w" "z"])
 
@@ -579,7 +588,9 @@
    {:here "choos" :to "16-234" :after ["a" "e" "i"] :tags [:silent-e]}
    {:here "chose" :to "16-1356"}
    {:here "chosen" :to "16-234-26"}
-   {:here "ci" :to "14-24" :after ["sa" "se" "si"]}
+   # not before -SION or -SIVE, where ISION ⠨⠼ and ISIVE ⠨⠧ take the I
+   # (precision ⠼⠉⠨⠼, incisive ⠔⠉⠨⠧)
+   {:here "ci" :to "14-24" :after ["sa" "se" "si"] :not-after ["sion" "siv"]}
    {:here "circumstanc" :to "14-14-34" :after ["e" "i"] :tags [:silent-e]}
    {:here "citizen" :to "14-24-2345-24-1356-26"}
    {:here "clar" :to "45-14" :after ["ifi" "ify" "iti" "ity"]}
@@ -1120,6 +1131,15 @@
    {:here "no where" :to "1345-0-5-156" :at :word}
    {:here "nobody" :to "1345-12-145" :at :word}
    {:here "non" :to "1345-1345" :at :word}
+   # NON- as a prefix too (nonexistent ⠝⠝⠐⠭⠢⠞), but not in the words
+   # whose non isn't the prefix (nonagon, nonet, nonchalant...)
+   {:here "non" :to "1345-1345" :at :begins
+    :when (fn [m]
+            (def text (m :text))
+            (def cps (get-in m [:ctx :cps]))
+            (var e (m :end))
+            (while (and (< e (length cps)) (let [c (in cps e)] (or (<= 97 c 122) (<= 65 c 90)))) (++ e))
+            (not (non-not-prefix (string/ascii-lower (string/from-bytes ;(slice cps (m :start) e))))))}
    {:here "none" :to "45-1345" :at :word :joins :next
     :join-except [:lower-prefix]}
    {:here "norm" :to "1345-134" :after ["al" "at" "s"]}
