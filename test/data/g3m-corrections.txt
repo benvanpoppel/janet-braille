@@ -400,3 +400,5 @@ concision	⠒⠉⠨⠼
 recision	⠪⠉⠨⠼
 precise	⠼⠉⠊⠵
 incisive	⠔⠉⠨⠧
+# A word all of consonants takes the letter sign whole, CH and all
+chf	⠰⠉⠓⠋

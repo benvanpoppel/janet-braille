@@ -575,8 +575,15 @@
     :before ["ac" "con" "inter" "pre" "pro" "re"]}
    {:here "ch" :to "16" :at :part}
    # written out starting a word before a consonant but L or R, where ⠡
-   # would read as AU (chthonian, chthonic)
-   {:here "ch" :to true :at :word-start :after :consonant :not-after ["l" "r"] :priority 1}
+   # would read as AU (chthonian, chthonic); not in a word all of
+   # consonants, which takes the letter sign whole (chf ⠰⠉⠓⠋, §6.1e)
+   {:here "ch" :to true :at :word-start :after :consonant :not-after ["l" "r"] :priority 1
+    :when (fn [m]
+            (def cps (get-in m [:ctx :cps]))
+            (var e (m :end))
+            (while (and (< e (length cps)) (let [c (in cps e)] (or (<= 97 c 122) (<= 65 c 90)))) (++ e))
+            (not (all |(index-of (bor $ 32) (string/bytes "bcdfghjklmnpqrstvwxz"))
+                      (slice cps (m :start) e))))}
    {:here "chang" :to "4-16" :after ["ab" "e" "ing"] :tags [:silent-e]}
    {:here "character" :to "5-16"}
    {:here "chasti" :to "16-1-34-24" :after ["sa" "se" "si"]}
