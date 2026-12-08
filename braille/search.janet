@@ -824,24 +824,6 @@
   replace the code's own reading."
   4)
 
-(defn- best-reading
-  "The code's own reading of a chunk, unless it is poor (a word nobody
-  knows) and reading some contractions as declined is clearly better:
-  ⠁⠝⠙ is and spelled out, though G3M could write aneed so. With no
-  reading of its own, the one with contractions declined."
-  [t ch lexicon limit before after]
-  (defn read [lenient]
-    (read-chunk t ch :lexicon lexicon :limit limit :space-before before
-                :space-after after :lenient lenient))
-  (def strict (read false))
-  (cond
-    (nil? strict) (read true)
-    (<= (strict :cost) spelled-margin) strict
-    (let [spelled (read true)]
-      (if (and spelled (< (+ (spelled :cost) spelled-margin) (strict :cost)))
-        spelled
-        strict))))
-
 (def- letter-cells-cache @{})
 
 (defn- letter-cells
@@ -856,6 +838,62 @@
           (when (= 3 (length o)) (put m (in o 1) true)))
         (put letter-cells-cache t m)
         m)))
+
+(defn- signed-variants
+  "Chunk ch with each sign the table's :search-starting-optional lists
+  put in where a run of letters starts (at the chunk's start, or after a
+  cell that isn't a letter) and none is already: a letter sign the
+  writer left out (⠎⠺ for sw, which the table writes ⠰⠎⠺)."
+  [t ch]
+  (def letters (letter-cells t))
+  (seq [o :in (get t :search-starting-optional [])
+        :let [cs (cells/utf8-decode ch)
+              oc (cells/utf8-decode o)
+              starts (seq [i :range [0 (length cs)]
+                           :when (and (letters (in cs i))
+                                      (or (= i 0) (not (letters (in cs (dec i)))))
+                                      (not (deep= (tuple/slice cs (max 0 (- i (length oc))) i) (tuple ;oc))))]
+                       i)]
+        :when (not (empty? starts))]
+    (cells/utf8-encode (mapcat (fn [i] (if (index-of i starts) [;oc (in cs i)] [(in cs i)]))
+                               (range (length cs))))))
+
+(defn- best-reading
+  "The code's own reading of a chunk, unless it is poor (a word nobody
+  knows) and reading some contractions as declined is clearly better:
+  ⠁⠝⠙ is and spelled out, though G3M could write aneed so. With no
+  reading of its own, the one with contractions declined."
+  [t ch lexicon limit before after]
+  (defn read [lenient]
+    (read-chunk t ch :lexicon lexicon :limit limit :space-before before
+                :space-after after :lenient lenient))
+  (def strict (read false))
+  (def r
+    (cond
+      (nil? strict) (read true)
+      (<= (strict :cost) spelled-margin) strict
+      (let [spelled (read true)]
+        (if (and spelled (< (+ (spelled :cost) spelled-margin) (strict :cost)))
+          spelled
+          strict))))
+  # Letters typed without the letter sign they need, read as signs and
+  # making nonsense (⠓⠞⠍⠇ as htmal): if the same cells with the sign put
+  # in read as known words (html), that reading. Only where every cell is
+  # a letter.
+  (defn words? [text]
+    (and lexicon (not (empty? text))
+         (all |(has lexicon (string/ascii-lower $))
+              (peg/match ~(any (+ (<- (some (+ (range "az") (range "AZ") "'"))) 1)) text))))
+  (def letters (letter-cells t))
+  (or (when (and r lexicon
+                 (all |(letters $) (cells/utf8-decode ch))
+                 (not (words? (r :text))))
+        (some (fn [v]
+                (when-let [x (read-chunk t v :lexicon lexicon :limit limit
+                                         :space-before before :space-after after)]
+                  (when (words? (x :text)) x)))
+              (signed-variants t ch)))
+      r))
 
 (defn- written-form
   "A chunk with all the table's :search-inside pairs applied where they
@@ -905,20 +943,8 @@
       (cells/utf8-encode (seq [[i c] :pairs cs
                                :unless (some |(<= $ i (+ $ n -1)) at)]
                            c))))
-  # And the other way: such a sign left out where a run of letters starts
-  # (⠎⠺ for sw, which the table writes ⠰⠎⠺): the chunk with it put in.
-  (def signed
-    (seq [o :in (get t :search-starting-optional [])
-          :let [cs (cells/utf8-decode ch)
-                oc (cells/utf8-decode o)
-                starts (seq [i :range [0 (length cs)]
-                             :when (and (letters (in cs i))
-                                        (or (= i 0) (not (letters (in cs (dec i)))))
-                                        (not (deep= (tuple/slice cs (max 0 (- i (length oc))) i) (tuple ;oc))))]
-                         i)]
-          :when (not (empty? starts))]
-      (cells/utf8-encode (mapcat (fn [i] (if (index-of i starts) [;oc (in cs i)] [(in cs i)]))
-                                 (range (length cs))))))
+  # And the other way: such a sign left out where a run of letters starts.
+  (def signed (signed-variants t ch))
   (array/concat
     (if (> (length singles) 1)
       @[;singles (reduce (fn [s p] (or (apply-pair s p) s)) ch pairs)]

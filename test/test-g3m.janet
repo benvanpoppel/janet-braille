@@ -132,7 +132,9 @@
 (each [braille want] [["⠰⠝⠑" "ne"] ["⠰⠎⠑" "se"] ["⠰⠎⠺" "sw"] ["⠝⠑" "ne"] ["⠛⠀⠰⠝⠑" "go ne"]
                       ["⢆⠰⠝⠑⡰" "(ne)"] ["⠦⠰⠎⠺⠴" "“sw”"] ["⠰⡝⡑" "NE"]
                       # and left out where the table writes one
-                      ["⠎⠺" "sw"] ["⠛⠀⠎⠺" "go sw"] ["⢆⠎⠺⡰" "(sw)"] ["⠝⠺" "new"]]
+                      ["⠎⠺" "sw"] ["⠛⠀⠎⠺" "go sw"] ["⢆⠎⠺⡰" "(sw)"] ["⠝⠺" "new"]
+                      # letters read as nonsense signs give way to a known word
+                      ["⠓⠞⠍⠇" "html"] ["⠃⠍⠺" "bmw"] ["⠉⠙" "could"]]
   (def got ((b/back-search t braille) :text))
   (unless (= got want) (++ failures) (eprintf "optional letter sign %s: want %s got %s" braille want got)))
 
