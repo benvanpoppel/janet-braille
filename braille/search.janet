@@ -859,9 +859,17 @@
       out))
   (def pairs (get t :search-inside []))
   (def singles (keep |(apply-pair ch $) pairs))
-  (if (> (length singles) 1)
-    [;singles (reduce (fn [s p] (or (apply-pair s p) s)) ch pairs)]
-    singles))
+  # A sign the table's :search-starting-optional lists, typed at the
+  # start of a chunk where the table wouldn't write it (G3M's letter sign
+  # before ne, which needs none): the chunk without it.
+  (def bare (seq [o :in (get t :search-starting-optional [])
+                  :when (and (string/has-prefix? o ch) (> (length ch) (length o)))]
+              (string/slice ch (length o))))
+  (array/concat
+    (if (> (length singles) 1)
+      @[;singles (reduce (fn [s p] (or (apply-pair s p) s)) ch pairs)]
+      (array ;singles))
+    bare))
 
 (defn- read-plain [t braille lexicon limit &opt index memo]
   # Chunks at blanks; those that can't be read, even as spelling out

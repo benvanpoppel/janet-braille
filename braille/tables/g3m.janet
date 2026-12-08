@@ -671,6 +671,8 @@
                    {:open "⣿" :close "⣿" :literal true}]
     # A slash typed as ⣌ between letters reads as the ⠐⠂ written there (§2)
     :search-inside [["⣌" "⠐⠂"]]
+    # A letter sign typed before letters that need none (⠰⠝⠑ for ne)
+    :search-starting-optional ["⠰"]
     # A word in capitals is written letter for letter (§1.2), so read so
     :search-capitals-literal true
     :name (if sequencing "G3M" "G3M without sequencing")
