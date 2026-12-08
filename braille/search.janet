@@ -842,6 +842,33 @@
         spelled
         strict))))
 
+(def- letter-cells-cache @{})
+
+(defn- letter-cells
+  "The code points of table t's cells for the letters a to z and A to Z,
+  each as the table writes it between two a's with no contractions,
+  where it is one cell: a set."
+  [t]
+  (or (letter-cells-cache t)
+      (let [m @{}]
+        (each c (string/bytes "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
+          (def o (cells/utf8-decode (forward-in t (string "a" (string/from-bytes c) "a") false false [0 1 2])))
+          (when (= 3 (length o)) (put m (in o 1) true)))
+        (put letter-cells-cache t m)
+        m)))
+
+(defn- written-form
+  "A chunk with all the table's :search-inside pairs applied where they
+  have cells on both sides: the braille as the table would write it."
+  [t ch]
+  (var out ch)
+  (each [typed written] (get t :search-inside [])
+    (def n (length typed))
+    (def hits (filter |(and (> $ 0) (< (+ $ n) (length out))) (string/find-all typed out)))
+    (each i (reverse hits)
+      (set out (string (string/slice out 0 i) written (string/slice out (+ i n))))))
+  out)
+
 (defn- inside-variants
   "A chunk with each of the table's :search-inside pairs [typed written]
   applied where typed has cells on both sides: braille a writer may
@@ -859,12 +886,25 @@
       out))
   (def pairs (get t :search-inside []))
   (def singles (keep |(apply-pair ch $) pairs))
-  # A sign the table's :search-starting-optional lists, typed at the
-  # start of a chunk where the table wouldn't write it (G3M's letter sign
-  # before ne, which needs none): the chunk without it.
-  (def bare (seq [o :in (get t :search-starting-optional [])
-                  :when (and (string/has-prefix? o ch) (> (length ch) (length o)))]
-              (string/slice ch (length o))))
+  # A sign the table's :search-starting-optional lists, typed where a
+  # run of letters starts (at the chunk's start, or after a cell that
+  # isn't a letter) though the table wouldn't write it there (G3M's
+  # letter sign before ne, which needs none): the chunk without it.
+  (def letters (letter-cells t))
+  (def bare
+    (seq [o :in (get t :search-starting-optional [])
+          :let [cs (cells/utf8-decode ch)
+                oc (cells/utf8-decode o)
+                n (length oc)
+                at (seq [i :range [0 (- (length cs) n)]
+                         :when (and (deep= (tuple/slice cs i (+ i n)) (tuple ;oc))
+                                    (letters (get cs (+ i n)))
+                                    (or (= i 0) (not (letters (get cs (dec i))))))]
+                     i)]
+          :when (not (empty? at))]
+      (cells/utf8-encode (seq [[i c] :pairs cs
+                               :unless (some |(<= $ i (+ $ n -1)) at)]
+                           c))))
   (array/concat
     (if (> (length singles) 1)
       @[;singles (reduce (fn [s p] (or (apply-pair s p) s)) ch pairs)]
@@ -984,7 +1024,7 @@
     (def out ((tr/run t :forward text) :output))
     # The braille as typed, or with each chunk's :search-inside cells as
     # the table writes them
-    (def written (string/join (map |(or (last (inside-variants t $)) $) (string/split "⠀" braille)) "⠀"))
+    (def written (string/join (map |(or (written-form t $) $) (string/split "⠀" braille)) "⠀"))
     (when (some (fn [br] (if loose-blanks
                            (= (no-blanks out) (no-blanks br))
                            (= out br)))

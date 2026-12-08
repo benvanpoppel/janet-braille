@@ -129,7 +129,8 @@
   (unless (= got want) (++ failures) (eprintf "capitals %s: want %s got %s" braille want got)))
 
 # A letter sign typed before letters that need none reads as the letters
-(each [braille want] [["⠰⠝⠑" "ne"] ["⠰⠎⠑" "se"] ["⠰⠎⠺" "sw"] ["⠝⠑" "ne"] ["⠛⠀⠰⠝⠑" "go ne"]]
+(each [braille want] [["⠰⠝⠑" "ne"] ["⠰⠎⠑" "se"] ["⠰⠎⠺" "sw"] ["⠝⠑" "ne"] ["⠛⠀⠰⠝⠑" "go ne"]
+                      ["⢆⠰⠝⠑⡰" "(ne)"] ["⠦⠰⠎⠺⠴" "“sw”"] ["⠰⡝⡑" "NE"]]
   (def got ((b/back-search t braille) :text))
   (unless (= got want) (++ failures) (eprintf "optional letter sign %s: want %s got %s" braille want got)))
 
