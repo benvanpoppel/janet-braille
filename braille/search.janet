@@ -905,11 +905,26 @@
       (cells/utf8-encode (seq [[i c] :pairs cs
                                :unless (some |(<= $ i (+ $ n -1)) at)]
                            c))))
+  # And the other way: such a sign left out where a run of letters starts
+  # (⠎⠺ for sw, which the table writes ⠰⠎⠺): the chunk with it put in.
+  (def signed
+    (seq [o :in (get t :search-starting-optional [])
+          :let [cs (cells/utf8-decode ch)
+                oc (cells/utf8-decode o)
+                starts (seq [i :range [0 (length cs)]
+                             :when (and (letters (in cs i))
+                                        (or (= i 0) (not (letters (in cs (dec i)))))
+                                        (not (deep= (tuple/slice cs (max 0 (- i (length oc))) i) (tuple ;oc))))]
+                         i)]
+          :when (not (empty? starts))]
+      (cells/utf8-encode (mapcat (fn [i] (if (index-of i starts) [;oc (in cs i)] [(in cs i)]))
+                                 (range (length cs))))))
   (array/concat
     (if (> (length singles) 1)
       @[;singles (reduce (fn [s p] (or (apply-pair s p) s)) ch pairs)]
       (array ;singles))
-    bare))
+    bare
+    signed))
 
 (defn- read-plain [t braille lexicon limit &opt index memo]
   # Chunks at blanks; those that can't be read, even as spelling out

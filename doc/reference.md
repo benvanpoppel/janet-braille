@@ -271,7 +271,8 @@ G3M's (see `braille/data/README.md`). A table can help it:
   may type between cells for what the table writes there. `:search-starting-optional ["⠰"]`: signs a writer may type where a
   run of letters starts (at a word's start, or after a cell that isn't a
   letter) though the table writes none there (G3M's letter sign before
-  ne); a word that can't be read is read again without them.
+  ne); a word that can't be read is read again without them, and with
+  them where they were left out (⠎⠺ read as ⠰⠎⠺, sw).
 
 See `braille/tables/g3m/NOTES.md` for how it does on G3M.
 
