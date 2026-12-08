@@ -105,7 +105,7 @@
   ["abil" "abl" "and" "ial" "isa" "ise" "isi" "iza" "ize" "izi"])
 
 (def after-rein
-  ["b" "f" "h" "k" "l" "m" "p" "r" "w" "z"])
+  ["b" "deer" "f" "h" "k" "l" "m" "p" "r" "w" "z"])
 
 (def after-systemat
   ["ic" "isa" "ise" "isi" "iza" "ize" "izi"])
@@ -1338,6 +1338,9 @@
    {:here "reign" :to true :at :word-start :word-ends ["" "s" "ed" "ing"]}
    {:here "rein" :to "1235-15-35" :at :word-start :word-ends ["" "s"]}
    {:here "rein" :to "1235-15-35" :after after-rein}
+   # REI that isn't the prefix RE: Reich, reiki, Reilly, Reims, reify
+   {:here "rei" :to "1235-15-24" :at :word-start :after ["ch" "ki" "lly" "fy"]}
+   {:here "rei" :to "1235-15-24" :at :word-start :word-ends ["ms"]}
    # REM is written out before B (remember), but the B is left to what
    # follows (trembled ⠞⠗⠑⠍⠘⠫)
    {:here "rem" :to true :after ["b"]}
@@ -1618,7 +1621,11 @@
    {:here "wait" :to "2456-2345"}
    {:here "walk" :to "2456-123-13"}
    {:here "want" :to "4-2456"}
-   {:here "ward" :to "2456" :at :not-start :before :consonant}
+   # the suffix only: not in sward (greensward), where W is the stem's,
+   # nor in warden (churchwarden), nor in the names whose -ward is a
+   # guardian (Edward, Woodward, Durward)
+   {:here "ward" :to "2456" :at :not-start :before :consonant
+    :not-before ["s" "ed" "wood" "dur"] :not-after ["en"]}
    {:here "was" :to "356" :between-words true :joins :both}
    {:here "was" :to "356" :at :word :next-word pronouns :joins :next}
    {:here "was" :to "356" :at :spaced :joins :next :join-only ["the"]}

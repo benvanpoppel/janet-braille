@@ -382,3 +382,10 @@ antique	⠁⠝⠞⠊⠟⠑
 yourselves	⠽⠗⠧⠎
 ourselves	⠳⠗⠧⠎
 themselves	⠣⠧⠎
+# -WARD the suffix only: not in sward, warden, or names (Edward)
+sward	⠎⠺⠜⠙
+greensward	⠛⠗⠑⠢⠎⠺⠜⠙
+churchwarden	⠡⠿⠡⠺⠜⠙⠢
+backward	⠘⠅⠺
+Edward	⡫⠺⠜⠙
+Woodward	⡺⠕⠕⠙⠺⠜⠙
