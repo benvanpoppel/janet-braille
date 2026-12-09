@@ -563,6 +563,44 @@
     (++ i))
   segs)
 
+(def- written-low
+  "The low signs that join the word before them, as they are written out
+  (they are ⠈⠣⠜⠑ at a line's end)."
+  {"are" [0x281C 0x2811] "was" [0x283A 0x2801 0x280E] "were" [0x283A 0x283B 0x2811]
+   "has" [0x2813 0x2801 0x280E] "be" [0x2803 0x2811]})
+
+(def- line-end-marks
+  "What may follow a word at a line's end: . , ; : ! ? … and closing
+  quotes and brackets (’ reads as ' here)."
+  [46 44 59 58 33 63 0x2026 41 93 125 0x201D 34 39])
+
+(defn- line-end-low-hook
+  "At the end of a line (nothing but punctuation after it), a low sign
+  that the word before has joined onto is written out, not contracted:
+  they are ⠈⠣⠜⠑, he was ⠈⠦⠺⠁⠎. Glued to the line's end, its sign would
+  read as punctuation. Standing apart it keeps its sign (dog are ⠙⠕⠛⠀⠲).
+  AND there is written out, as AT and TO are: this and ⠹⠀⠁⠝⠙."
+  [segs ctx]
+  (def cps (ctx :cps))
+  (for i 0 (length segs)
+    (def seg (in segs i))
+    (def L (get segs (dec i) {:out [0x2800] :end -1}))
+    # The line's end: only punctuation marks after it, no space (a space
+    # after means more follows: back-search translates a word so)
+    (def at-end (all |(index-of $ line-end-marks) (slice cps (seg :end))))
+    (def here (get-in seg [:rule :sign :here]))
+    (when-let [w (written-low here)]
+      (when (and at-end
+                 (= 1 (length (seg :out)))
+                 (not= [0x2800] (tuple ;(L :out)))
+                 (> (seg :start) (L :end) -1))
+        (put segs i (merge seg {:out (array ;w)}))))
+    # AND, like AT and TO, is written out at a line's end, joined or not
+    (when (and at-end (= here "and") (= [0x282F] (tuple ;(seg :out)))
+               (= :word (get-in seg [:rule :at])))
+      (put segs i (merge seg {:out @[0x2801 0x281D 0x2819]}))))
+  segs)
+
 (def- is-after-marks
   "Punctuation that IS keeps its space after: , ; : . ! ? … ) ] } ” ’ \" '
   (’ reads as ' here)."
@@ -682,7 +720,7 @@
     :grammar grammar
     :guards [caps-guard after-digit-guard ;(caps :guards) ;(emph :guards)]
     # Emphasis (§1.4) last: its indicators go between the finished signs.
-    :hooks [;(if sequencing [joining/hook] []) short-sign-hook is-after-punct-hook
+    :hooks [;(if sequencing [joining/hook line-end-low-hook] []) short-sign-hook is-after-punct-hook
             ;(caps :hooks) silent-e-hook
             dash-are-hook
             ;(emph :hooks)]

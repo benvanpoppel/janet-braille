@@ -243,7 +243,7 @@ The boater floated, gloating, eating and dating.	⡮⠃⠕⠁⠞⠻⠀⠋⠇⠕�
 see ⠞⠁⠃ here	⠎⠑⠑⠀⣿⠞⠁⠃⣿⠀⠐⠓
 x⠁y	⠰⠭⣿⠁⣿⠰⠽
 (⠁⠃)	⢆⣿⠁⠃⣿⡰
-the cells ⠀⠿⠀ and	⠮⠉⠑⠿⠎⠀⣿⠀⠿⠀⣿⠀⠯
+the cells ⠀⠿⠀ and	⠮⠉⠑⠿⠎⠀⣿⠀⠿⠀⣿⠀⠁⠝⠙
 1⠃2	⢁⣿⠃⣿⢃
 # HAVEN'T, HADN'T and SHAN'T are their word's sign and dot 3 (§3.9)
 haven't	⠓⠄
@@ -402,3 +402,10 @@ precise	⠼⠉⠊⠵
 incisive	⠔⠉⠨⠧
 # A word all of consonants takes the letter sign whole, CH and all
 chf	⠰⠉⠓⠋
+# At a line's end: joined on the left, written out; spaced, its sign
+they are	⠈⠣⠜⠑
+he has	⠈⠦⠓⠁⠎
+dog are	⠙⠕⠛⠀⠲
+they are here	⠈⠣⠲⠐⠓
+this and	⠹⠀⠁⠝⠙
+cats and dogs	⠉⠁⠞⠎⠀⠯⠙⠕⠛⠎
