@@ -413,3 +413,10 @@ cats and dogs	⠉⠁⠞⠎⠀⠯⠙⠕⠛⠎
 evaluate	⠑⠧⠇⠾
 evaluates	⠑⠧⠇⠠⠱
 valuate	⠧⠇⠾
+# ATE as a suffix or ending a stem; not running on into the word
+latent	⠇⠁⠞⠢⠞
+concatenate	⠒⠉⠁⠞⠢⠾
+category	⠉⠁⠞⠑⠛⠪⠽
+statement	⠌⠾⠰⠞
+latest	⠇⠾⠌
+gatekeeper	⠛⠾⠅⠏⠻
