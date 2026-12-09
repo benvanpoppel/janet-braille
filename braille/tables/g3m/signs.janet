@@ -688,6 +688,9 @@
    {:here "during" :to "5-256" :at :word :joins :next
     :join-except [:lower-prefix]}
    {:here "dwell" :to "145-2456-15-123456" :at :word-start}
+   # CREATE's longer forms: CRE, then the -AT- series (created ⠉⠗⠑⠠⠫,
+   # creation ⠉⠗⠑⠠⠼); create itself keeps EA
+   {:here "cre" :to true :after ["ated" "ates" "ating" "ation" "ator" "ativ"]}
    {:here "ea" :to "2" :at :inside}
    {:here "each" :to "16" :at :word :joins :next :join-only ["the"]}
    {:here "eana" :to true :at :ends}

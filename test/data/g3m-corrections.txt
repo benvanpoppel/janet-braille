@@ -420,3 +420,9 @@ category	⠉⠁⠞⠑⠛⠪⠽
 statement	⠌⠾⠰⠞
 latest	⠇⠾⠌
 gatekeeper	⠛⠾⠅⠏⠻
+# CREATE's longer forms: CRE and the -AT- series; create keeps EA
+create	⠉⠗⠂⠞⠑
+created	⠉⠗⠑⠠⠫
+creation	⠉⠗⠑⠠⠼
+creativity	⠉⠗⠑⠠⠧⠰⠽
+creature	⠉⠗⠂⠞⠗
