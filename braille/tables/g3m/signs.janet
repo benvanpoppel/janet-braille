@@ -1626,6 +1626,8 @@
    {:here "ures" :to "1235-234" :at :word-end :before ["d" "s" "t"]}
    {:here "us" :to "136" :at :word :joins :next :join-only ["the"]}
    {:here "usual" :to "456-136"}
+   # VALU, then ATE as after a consonant: evaluate ⠑⠧⠇⠾ (the U is VALU's)
+   {:here "valuate" :to "1236-123-23456" :word-ends [""]}
    {:here "valu" :to "1236-123" :after ["a" "e" "i"] :tags [:silent-e]}
    {:here "varia" :to "4-1236" :after ["b" "d"]}
    {:here "varia" :to "4-1236" :after '(* "n" (! "c"))}

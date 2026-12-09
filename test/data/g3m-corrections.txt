@@ -409,3 +409,7 @@ dog are	⠙⠕⠛⠀⠲
 they are here	⠈⠣⠲⠐⠓
 this and	⠹⠀⠁⠝⠙
 cats and dogs	⠉⠁⠞⠎⠀⠯⠙⠕⠛⠎
+# -VALUATE: VALU then ATE
+evaluate	⠑⠧⠇⠾
+evaluates	⠑⠧⠇⠠⠱
+valuate	⠧⠇⠾

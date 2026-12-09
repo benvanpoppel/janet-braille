@@ -43,7 +43,7 @@
    "see ⠞⠁⠃ here" "A ⡍⠗ b" "“⠞⠁⠘⠱⠲” came through" "x⠁y" "the cells ⠀⠿⠀ and"
    "THE BIG ⠃ CAT" "(⠁⠃)" "Mrs ⠍⠗⠎, Dr ⡙⠗." "# and ⠁" "⠁" "HE SAID ⣰⢀⡂⠠⠠⠄ OK"
    # Signs that could also be a word and an apostrophe (could')
-   "watchlist" "pause" "caution" "head" "ahead" "shithead" "bighead" "childhood" "likelihood" "I am" "so I am." "I am happy" "nonexistent" "nonsense" "nonagon" "precision" "concision" "sward" "warden" "backward" "suppressed" "singular" "trembled" "useful" "precisely" "surely" "measurement" "romantic" "advantage" "as he said" "as I" "As they" "such as we" "as those" "that its owner" "needle" "needles" "needless" "tissue" "reissue" "device" "devices" "Device" "devoice" "couldn't" "haven't" "hadn't" "shan't" "I haven't been" "didn't" "doesn't" "mightn't" "mustn't" "needn't" "shouldn't" "wouldn't"
+   "watchlist" "pause" "caution" "head" "ahead" "shithead" "bighead" "childhood" "likelihood" "I am" "so I am." "I am happy" "evaluate" "evaluates" "nonexistent" "nonsense" "nonagon" "precision" "concision" "sward" "warden" "backward" "suppressed" "singular" "trembled" "useful" "precisely" "surely" "measurement" "romantic" "advantage" "as he said" "as I" "As they" "such as we" "as those" "that its owner" "needle" "needles" "needless" "tissue" "reissue" "device" "devices" "Device" "devoice" "couldn't" "haven't" "hadn't" "shan't" "I haven't been" "didn't" "doesn't" "mightn't" "mustn't" "needn't" "shouldn't" "wouldn't"
    "Couldn't" "I couldn't go." "He didn't, but she won't." "the dogs' bowls"
    # Letters after a digit are written out, so each reads as itself
    "g3m" "g3more" "3m" "3more" "3b" "3but" "x3y" "mp3s" "4x4" "4chan" "2nd" "3rd" "1st" "5th"
