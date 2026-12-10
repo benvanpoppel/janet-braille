@@ -397,6 +397,9 @@
    {:here "are" :to "256" :between-words true :joins :both
     :when not-after-the-or-into?}
    {:here "are" :to "256" :at :word :next-word pronouns :joins :next}
+   # ARE, BE, IS and WAS start a run with THERE (are there ⠲⠐⠮), as
+   # with a pronoun; not WERE or HAS
+   {:here "are" :to "256" :at :word :next-word ["there"] :joins :next}
    {:here "are" :to "256" :at :spaced :joins :next :join-only ["the"]
     :when not-after-the-or-into?}
    {:here "are not" :to "256-1345" :at :word :joins :both
@@ -493,6 +496,7 @@
     :tags [:lower-prefix]}
    {:here "be" :to "23" :word-starts ["" "un"]
     :word-ends ["lie" "lied" "lies"] :tags [:lower-prefix]}
+   {:here "be" :to "23" :at :word :next-word ["there"] :joins :next}
    {:here "be" :to "23" :at :spaced :joins :next :join-only ["the"]
     :when not-after-the-or-into?}
    {:here "bear" :to "45-12"}
@@ -954,6 +958,7 @@
    {:here "is" :to "25" :between-words true :joins :both
     :when not-after-the-or-into?}
    {:here "is" :to "25" :at :word :next-word pronouns :joins :next}
+   {:here "is" :to "25" :at :word :next-word ["there"] :joins :next}
    # and before TO, joining it even where IS doesn't join the word before
    {:here "is" :to "25" :at :word :next-word ["to"] :joins :next}
    {:here "is" :to "1356" :at :not-start :before :consonant
@@ -1660,6 +1665,7 @@
     :not-before ["s" "ed" "wood" "dur"] :not-after ["en"]}
    {:here "was" :to "356" :between-words true :joins :both}
    {:here "was" :to "356" :at :word :next-word pronouns :joins :next}
+   {:here "was" :to "356" :at :word :next-word ["there"] :joins :next}
    {:here "was" :to "356" :at :spaced :joins :next :join-only ["the"]}
    {:here "was not" :to "356-1345" :at :word :joins :both
     :join-only ["the"]}
