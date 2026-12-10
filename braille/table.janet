@@ -102,6 +102,9 @@
 #                           first cell past these cells
 #   :search-inside          [[typed written] ...]: braille a writer may
 #                           type between cells for what the table writes
+#   :search-escape          [escape letter-sign]: an escape typed where
+#                           a run of letters starts that the table
+#                           wouldn't write there
 #   :search-respell         (fn [word helpers]): a word's preferred
 #                           spelling, where the braille allows either
 #

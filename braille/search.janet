@@ -952,6 +952,59 @@
     bare
     signed))
 
+(def- escaped-cells-cache @{})
+
+(defn- escaped-letter-cells
+  "The letter cells, with those the table writes after `esc` inside a
+  word (G3M's q in aqa, ⠁⠠⠟⠁)."
+  [t esc]
+  (or (escaped-cells-cache t)
+      (let [m (table/clone (letter-cells t))
+            [e] (cells/utf8-decode esc)]
+        (each c (string/bytes "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
+          (def o (cells/utf8-decode (forward-in t (string "a" (string/from-bytes c) "a") false false [0 1 2])))
+          (when (and (= 4 (length o)) (= e (in o 1))) (put m (in o 2) true)))
+        (put escaped-cells-cache t m)
+        m)))
+
+(defn- escape-variants
+  "Readings to try for a chunk with the table's :search-escape [escape
+  letter-sign] where a run of letters starts (G3M's ⠠ for a literal j,
+  q, z or x, §6.1), written where the table wouldn't put it: [chunk
+  check] pairs, check nil or a test the reading's text must pass.
+  Standing alone, the escape needs the letter sign as well (⠠⠟ as ⠰⠠⠟,
+  q) or is used for it (⠠⠭ as ⠰⠭, x); before more letters it may be
+  needless (⠠⠚⠁⠵⠵, jazz), and is dropped if the letter then still reads
+  as itself: the text without it gives the cells without it."
+  [t ch before after]
+  (when-let [[esc sign] (t :search-escape)]
+    (def letters (escaped-letter-cells t esc))
+    (def cs (cells/utf8-decode ch))
+    (def [e] (cells/utf8-decode esc))
+    (def [l] (cells/utf8-decode sign))
+    (def at (seq [i :range [0 (dec (length cs))]
+                  :when (and (= e (in cs i)) (letters (in cs (inc i)))
+                             (or (= i 0) (and (not= l (in cs (dec i))) (not (letters (in cs (dec i)))))))]
+              i))
+    (unless (empty? at)
+      (defn replaced [f] (cells/utf8-encode (mapcat (fn [i] (if (index-of i at) (f) [(in cs i)])) (range (length cs)))))
+      # Standing alone: the escaped letter has no letter after it.
+      (def alone (all |(not (letters (get cs (+ $ 2)))) at))
+      (def out (if alone @[[(replaced (fn [] [l e])) nil] [(replaced (fn [] [l])) nil]] @[]))
+      (when (and (not alone) (= 1 (length at)))
+        (def i (first at))
+        (def bare (replaced (fn [] [])))
+        # The cells and text with the escaped letter taken out.
+        (def rest (cells/utf8-encode (seq [[k c] :pairs cs :unless (or (= k i) (= k (inc i)))] c)))
+        (array/push out
+          [bare
+           (fn [text]
+             (when-let [k (peg/match ~(* (any (if-not (+ (range "az") (range "AZ")) 1)) ($)) text)]
+               (def k (first k))
+               (= rest (forward-in t (string (string/slice text 0 k) (string/slice text (inc k)))
+                                   before after))))]))
+      out)))
+
 (defn- read-plain [t braille lexicon limit &opt index memo]
   # Chunks at blanks; those that can't be read, even as spelling out
   # what the code contracts, are left as braille.
@@ -972,8 +1025,20 @@
               (best-reading t ch lexicon limit before after)))
         (def r (if-let [m (and memo (memo key))]
                  (m :reading)
-                 (let [r (or (read-one ch)
-                             (some read-one (inside-variants t ch)))]
+                 (let [escaped (or (escape-variants t ch before after) [])
+                       read-escaped
+                       (fn [checked]
+                         (some (fn [[v check]]
+                                 (when (= checked (truthy? check))
+                                   (when-let [x (read-one v)]
+                                     (when (or (nil? check) (check (x :text))) x))))
+                               escaped))
+                       # A needless escape first: its check makes sure it
+                       # was, and the chunk as typed fails only slowly.
+                       r (or (read-escaped true)
+                             (read-one ch)
+                             (some read-one (inside-variants t ch))
+                             (read-escaped false))]
                    (when memo (put memo key {:reading (when r {:text (r :text)})}))
                    r)))
         (if r

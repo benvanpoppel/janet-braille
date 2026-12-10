@@ -138,6 +138,20 @@
   (def got ((b/back-search t braille) :text))
   (unless (= got want) (++ failures) (eprintf "optional letter sign %s: want %s got %s" braille want got)))
 
+# The dot-6 escape (§6.1) typed where a run of letters starts but the
+# table wouldn't write it: an escaped letter standing alone, without
+# the letter sign or for it; a needless one before more letters
+(each [braille want] [["⠠⠟" "q"] ["⠠⠚" "j"] ["⠠⠵" "z"] ["⠠⠭" "x"] ["⠰⠠⠟" "q"] ["⠠⠟⠀⠊⠎" "q is"]
+                      ["⠁⠀⠠⠟⠀⠃" "a q but"] ["⠠⠚⠁⠵⠵" "jazz"] ["⢆⠠⠚⠁⠵⠵⡰" "(jazz)"] ["⠠⠵⠊⠏" "zip"]
+                      ["⠠⠭⠤⠗⠁⠽" "x-ray"]
+                      # where the table writes it, as before
+                      ["⠊⠗⠁⠠⠟" "iraq"] ["⠠⠭⠽⠇⠕⠏⠓⠐⠕" "xylophone"] ["⠠⡟⠁⠞⠜" "Qatar"]
+                      # dropped only if the letter still reads as itself:
+                      # ⠟⠅ is quick, so ⠠⠟⠅ isn't
+                      ["⠠⠟⠅" "⠠⠟⠅"] ["⠟" "quite"]]
+  (def got ((b/back-search t braille) :text))
+  (unless (= got want) (++ failures) (eprintf "escape %s: want %s got %s" braille want got)))
+
 # A slash typed as ⣌ between letters reads as the ⠐⠂ G3M writes there;
 # elsewhere ⣌ is the slash as written
 (each [braille want] [["⠙⠑⠧⠊⠉⣌⠰⠑" "devic/e"] ["⠯⣌⠪" "and/or"] ["⠽⠱⣌⠈⠝" "yes/no"]

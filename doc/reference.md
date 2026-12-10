@@ -268,7 +268,12 @@ G3M's (see `braille/data/README.md`). A table can help it:
 - `:search-pieces` and `:search-variants`: more readings for cells.
   `:search-pieces-at` (fn [cells i]) reads pieces of any length itself
   (the escape module's). `:search-inside [["⣌" "⠐⠂"]]`: braille a writer
-  may type between cells for what the table writes there. `:search-starting-optional ["⠰"]`: signs a writer may type where a
+  may type between cells for what the table writes there. `:search-escape ["⠠" "⠰"]`: an
+  escape and the letter sign, for an escape typed where a run of letters
+  starts though the table wouldn't write it there: standing alone, read
+  with the letter sign too or in its place (G3M's ⠠⠟ as q); before more
+  letters, read without it, if the letter then still reads as itself
+  (⠠⠚⠁⠵⠵ jazz, but not ⠠⠟⠅, as ⠟⠅ is quick). `:search-starting-optional ["⠰"]`: signs a writer may type where a
   run of letters starts (at a word's start, or after a cell that isn't a
   letter) though the table writes none there (G3M's letter sign before
   ne); a word that can't be read is read again without them, and with

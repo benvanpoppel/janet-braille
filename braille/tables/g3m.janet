@@ -712,6 +712,11 @@
     # A letter sign typed where a run of letters starts, though the
     # letters need none (⠰⠝⠑ for ne, ⢆⠰⠝⠑⡰ for (ne))
     :search-starting-optional ["⠰"]
+    # The escape for a literal j, q, z or x (§6.1) where a run of
+    # letters starts but the table wouldn't write it: alone, with or
+    # for the letter sign (⠠⠟ q, ⠠⠭ x); before more letters, needless
+    # (⠠⠚⠁⠵⠵ jazz)
+    :search-escape ["⠠" "⠰"]
     # A word in capitals is written letter for letter (§1.2), so read so
     :search-capitals-literal true
     :name (if sequencing "G3M" "G3M without sequencing")
