@@ -601,6 +601,27 @@
         o (if (and before (string/has-prefix? "⠀" o)) (string/slice o (length "⠀")) o)]
     (if (and after (string/has-suffix? "⠀" o)) (string/slice o 0 (- (length o) (length "⠀"))) o)))
 
+(def- *chunk-budget*
+  "Dynamic binding: a table @{:left n}, the work left for the chunk being
+  read, shared by every reading tried for it (as typed, lenient, and its
+  variants). A search step costs 1, a full check of a reading
+  check-weight. Braille no reading fits would otherwise be searched to
+  the end, every way, again and again: a dozen cells that make no word
+  took over a minute."
+  :braille/chunk-budget)
+
+(def- check-weight
+  "What one full check of a reading costs in the budget, in search
+  steps: it translates the whole chunk forward, about ten steps' time."
+  10)
+
+(def- chunk-budget
+  "The work one chunk of braille may take before it is left unread:
+  search steps, plus check-weight for each reading checked in full.
+  In test/corpus-prose.txt the costliest English word takes about
+  10,500, and a line of code (⠁⠙⠙⠎⠖⠰⠎⠏⠉⣖⠰⠍⠲) 19,891."
+  20000)
+
 (defn- read-chunk
   "The cheapest reading of one chunk of braille (a string, no blanks)
   whose forward translation gives it back, or nil. Returns
@@ -664,14 +685,19 @@
   (var tried 0)
   (var found nil)
   (var expansions 0)
-  (while (and (nil? found) (< expansions limit))
+  # The chunk's budget, shared by every attempt at it (read-plain).
+  (def budget (dyn *chunk-budget*))
+  (while (and (nil? found) (< expansions limit)
+              (or (nil? budget) (> (budget :left) 0)))
     (def state (pop))
     (unless state (break))
     (def [cost pos print prev final wstart wpstart wjoined plain] state)
     (++ expansions)
+    (when budget (put budget :left (- (budget :left) 1)))
     (cond
       final
       (do (++ tried)
+        (when budget (put budget :left (- (budget :left) check-weight)))
         (when (or (= (forward print space-before space-after) chunk)
                   (and lenient (not (empty? plain))
                        (= (forward print space-before space-after plain) chunk)))
@@ -1025,22 +1051,23 @@
               (best-reading t ch lexicon limit before after)))
         (def r (if-let [m (and memo (memo key))]
                  (m :reading)
-                 (let [escaped (or (escape-variants t ch before after) [])
-                       read-escaped
-                       (fn [checked]
-                         (some (fn [[v check]]
-                                 (when (= checked (truthy? check))
-                                   (when-let [x (read-one v)]
-                                     (when (or (nil? check) (check (x :text))) x))))
-                               escaped))
-                       # A needless escape first: its check makes sure it
-                       # was, and the chunk as typed fails only slowly.
-                       r (or (read-escaped true)
-                             (read-one ch)
-                             (some read-one (inside-variants t ch))
-                             (read-escaped false))]
-                   (when memo (put memo key {:reading (when r {:text (r :text)})}))
-                   r)))
+                 (with-dyns [*chunk-budget* @{:left chunk-budget}]
+                   (let [escaped (or (escape-variants t ch before after) [])
+                         read-escaped
+                         (fn [checked]
+                           (some (fn [[v check]]
+                                   (when (= checked (truthy? check))
+                                     (when-let [x (read-one v)]
+                                       (when (or (nil? check) (check (x :text))) x))))
+                                 escaped))
+                         # A needless escape first: its check makes sure it
+                         # was, and the chunk as typed fails only slowly.
+                         r (or (read-escaped true)
+                               (read-one ch)
+                               (some read-one (inside-variants t ch))
+                               (read-escaped false))]
+                     (when memo (put memo key {:reading (when r {:text (r :text)})}))
+                     r))))
         (if r
           (array/push out (r :text))
           (do (++ unread) (array/push out ch))))))

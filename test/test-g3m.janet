@@ -81,6 +81,14 @@
                       ["⠁⠝⠙" "and"] ["⠏⠇⠑⠁⠎⠑⠀⠁⠝⠙⠀⠍⠁⠅⠑" "please and make"]]
   (def got ((b/back-search t braille) :text))
   (unless (= got want) (++ failures) (eprintf "spelled out %s: want %s got %s" braille want got)))
+# Braille no reading fits is left as it is, and soon: the search for it
+# gives up once its budget is spent (it took over a minute).
+(let [braille "⡮⠪⠌⠴⠙⠑⠇⠊⠃⠻⠾⠲⣿"
+      t0 (os/clock)
+      got ((b/back-search t braille) :text)
+      secs (- (os/clock) t0)]
+  (unless (= got braille) (++ failures) (eprintf "unreadable %s: got %s" braille got))
+  (when (> secs 30) (++ failures) (eprintf "unreadable %s: took %.1fs" braille secs)))
 # The short-signs-alone setting
 (def tpath "braille/tables/g3m.janet")
 (each [setting text want] [[true "if he." "⠈⠊⠈⠦⠲"] [false "if he." "⠈⠊⠓⠑⠲"]

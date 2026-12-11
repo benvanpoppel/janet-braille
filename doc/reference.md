@@ -244,7 +244,10 @@ G3M writes ⠏⠇⠂⠵ and ⠹⠅) is read too, since a writer may decline any
 contraction: where no reading gives the braille back as the code writes
 it, one is accepted if it does with its letters read one by one written
 uncontracted (`translate`'s `{:uncontracted spans}` mode). Only braille
-that still can't be read is left as it is. A word list is a file of
+that still can't be read is left as it is. Each chunk has a budget of
+work shared by all of these attempts (20,000 search steps, a full check
+of a reading counting as ten), so braille no reading fits is given up
+in a second or two rather than searched every way. A word list is a file of
 `word<TAB>cost` lines (0 for the commonest), or of words alone, most
 common first; `braille/data/words-en-au.tsv`, Australian English from SCOWL, is
 G3M's (see `braille/data/README.md`). A table can help it:
