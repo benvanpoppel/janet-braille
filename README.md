@@ -1,19 +1,25 @@
 # janet-braille
 
-Braille translation in Janet. A table is Janet data: a list of rules,
-each matched with Janet's PEG, with Janet functions wherever a rule
-needs judgement. Output carries tags saying which kinds of rule made
-it, and hooks rework the result with those tags before it is joined
-up. The same engine runs both directions, and braille that rules alone
-can't read, such as G3M's, is read back by search, checked by
-translating each reading forward again.
+Braille translation library and CLI front-end in Janet.
 
-It was started as a second engine for Dot, the braille-only editing
-environment, and is meant for anyone writing apps on Dot, or anywhere
-else in Janet, to extend or hook into.
+A table is Janet data: a list of rules, each matched with Janet's PEG,
+with Janet functions wherever a rule needs further verification. Output
+carries tags saying which kinds of rule made it, and hooks rework the
+result with those tags before it is concatenated. The same engine runs
+both directions, and braille that rules alone can't read (such as G3M)
+is read back by search, checked by translating each reading forward
+again.
 
-It is alpha: the tables are complete, well tested and used every day,
-but the API may still change.
+Janet-braille began life primarily because liblouis currently has
+limitations that prevent it from back-translating
+[G3M](https://github.com/benvanpoppel/g3m/). My main use case for
+back-translating G3M was inside the
+[Dot](https://github.com/benvanpoppel/dot/) ecosystem, so writing it in
+Janet was the obvious choice. It is alpha: it was thrown together so
+quickly I haven't had a chance to cast a thorough human eye over it.
+That said, the tables bundled with it thus far are complete, well tested
+and have withstood daily use for a number of weeks, but the API may
+still change.
 
 ## Installing
 
@@ -31,7 +37,7 @@ native module.
 To use it from a copy of the source instead, build that module there
 first: `jpm run native` puts it at `braille/native.so`.
 
-## The command
+## Running from the command line
 
 `braille` (`bin/braille` in a copy of the source) translates a file or a
 pipe, line by line:
@@ -99,6 +105,6 @@ liblouis for the rest: set a mode's table to `g3m.janet`, say. Its
 
 janet-braille is free software: you may copy and change it under the
 GNU General Public License, version 3 or (at your option) any later
-version; see `COPYING`. Assistive software should never be sealed
+version; see `COPYING`. Assistive software should ideally never be sealed
 behind a vendor's wall, so whatever is built from this stays as open
 as it is. The word list in `braille/data/` carries SCOWL's own notices.
