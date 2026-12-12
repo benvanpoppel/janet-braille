@@ -45,6 +45,11 @@
         (put t :g3m/joining-words ws)
         ws)))
 
+(defn capital-i?
+  "Is the match's last letter a capital I (am I)?"
+  [m]
+  (= 0x49 (get-in m [:ctx :orig-cps (dec (m :end))])))
+
 (defn previous-word-stands-apart?
   "Is the word before the match one that doesn't join the next word
   anyway? (\"when am I\": WHEN joins AM already.)"
@@ -62,7 +67,8 @@
   "Does a ? or ! end a word: straight after a letter or digit, or after
   closing brackets, braces, parentheses or quotation marks, or other
   end-of-word punctuation (? ! . , ; : …), that follow one (word!
-  word)! \"yes\"! word?! word.!), with no letter or digit next?
+  word)! \"yes\"! word?! word.!), with no letter or digit next, nor
+  after the run of ? and ! it is in (h??se: they stand for letters)?
   Anywhere else it takes dot 8 (a!b, ?word, word )?, a ? b, (?), 3!4)."
   [m]
   (def cps (get-in m [:ctx :cps]))
@@ -71,8 +77,10 @@
   (while (and (>= i 0) (index-of (get cps i) [41 93 125 34 39 0x201D 0x2019
                                               63 33 46 44 59 58 0x2026]))
     (-- i))
+  (var j (m :end))
+  (while (index-of (get cps j) [63 33]) (++ j))
   (and (>= i 0) (word-cp? (get cps i))
-       (not (word-cp? (get cps (m :end))))))
+       (not (word-cp? (get cps j)))))
 
 (defn plain-quote?
   "Is a straight double quote an ordinary opening or closing one? It

@@ -165,14 +165,16 @@
 (def words-after-in
   ["all" "among" "amongst" "fact" "general" "her" "here" "hers" "him"
    "his" "many" "me" "more" "most" "my" "one" "order" "our" "ours"
-   "part" "short" "that the" "theese" "their" "theirs" "theose" "there"
-   "time" "what" "whom" "whose" "your" "yours"])
+   "part" "short" "that it" "that the" "theese" "their" "theirs" "theose"
+   "there" "time" "what" "which" "whom" "whose" "you" "your" "yours"])
 
 (def as-pronouns
   "The personal and demonstrative pronouns, which AS joins (it and this
-  are special words already)."
+  are special words already), and the possessives with signs of their
+  own (as his ⠵⠐⠦, as whose ⠵⠘⠱)."
   ["i" "me" "you" "he" "him" "she" "her" "we" "us" "they" "them"
-   "that" "these" "those"])
+   "that" "these" "those"
+   "his" "hers" "my" "our" "ours" "their" "theirs" "your" "yours" "whose"])
 
 (def words-after-it
   ["can" "can't" "cannot" "could" "couldn't" "did" "didn't" "does"
@@ -211,7 +213,7 @@
    "character" "check" "chief" "child" "choice" "choos" "chose"
    "chosen" "circumstanc" "clar" "clear" "clos" "comes" "coming"
    "conceiv" "concern" "consider" "consist" "continu" "control"
-   "controll" "copy" "could" "coupl" "cours" "day" "deceipt" "deceiv"
+   "controll" "copi" "copy" "could" "coupl" "cours" "day" "deceiv"
    "decept" "decid" "defin" "depend" "design" "detail" "determin"
    "develop" "did" "difficult" "direct" "does"
    "down" "either" "enquir" "enter" "environment" "equal" "ever"
@@ -284,11 +286,15 @@
    {:here "'s" :to "3-234" :at :ends}
    {:here "'ve" :to "3-1236" :at :ends}
    {:here "," :to "28" :at :not-end}
-   {:here "," :to "28" :before '(range "09") :after '(range "09")}
+   # . , : between digits are plain, so decimals, thousands and times
+   # read cleanly (3.14 ⢉⠲⢁⢙, 2,000, 5:15); other marks there take dot 8
+   {:here "," :to "2" :before '(range "09") :after '(range "09") :priority 1}
+   # TO between numbers joins both (9 to 5 ⢊⠖⢑)
+   {:here " to " :to "235" :before '(range "09") :after '(range "09")}
    {:here "-" :to "36"}
    {:here "." :to "2568" :at :not-end}
    {:here "." :to "2568" :before :space :after :space}
-   {:here "." :to "2568" :before '(range "09") :after '(range "09")}
+   {:here "." :to "256" :before '(range "09") :after '(range "09") :priority 1}
    {:here "." :to "2568" :when starts-text?}
    # three full stops, or the ellipsis character, are an ellipsis
    {:here "..." :to "3-3-3"}
@@ -304,7 +310,7 @@
                      (and (= 32 (get cps z)) (= 46 (get cps (inc z)))))))}
    {:here "/" :to "5-2" :at :inside}
    {:here ":" :to "258" :at :not-end}
-   {:here ":" :to "258" :before '(range "09") :after '(range "09")}
+   {:here ":" :to "25" :before '(range "09") :after '(range "09") :priority 1}
    {:here ";" :to "6-23" :at :not-end}
    {:here ";" :to "6-23" :before :space}
    # > not after a letter or digit takes the dot-6 escape: ⡢ there is a
@@ -326,10 +332,12 @@
    {:here "acquisition" :to "1-12345-3456"}
    {:here "across" :to "1-14-1235" :at :word}
    {:here "act" :to "4-1" :word-starts starts-before-act}
-   {:here "act" :to "4-1" :before ["de"] :after ["ivata" "ivate" "ivati"]}
+   # ACT after de- in deactivat/e, before EA can take the e and a
+   {:here "deactiv" :to "145-15-4-1-1236" :at :word-start :after ["a" "e" "i"]
+    :tags [:silent-e]}
    {:here "activ" :to "4-1-1236" :after ["a" "e" "i"] :tags [:silent-e]}
    {:here "after" :to "1-124" :at :word-start}
-   {:here "after" :to "1-124" :before ["here"]}
+   {:here "after" :to "1-124" :before ["here" "herein"]}
    {:here "afternoon" :to "1-124-1345" :at :word-start}
    {:here "afterward" :to "1-124-2456" :at :word-start}
    {:here "ag" :to "245" :at :not-start :before :consonanty
@@ -355,12 +363,20 @@
    {:here "although" :to "1-123-1456" :at :word}
    {:here "altogether" :to "1-2345-1245" :at :word}
    {:here "always" :to "1-123-2456" :at :word}
+   # AM I joins the word before (where am I ⠐⠱⠂⠊), and keeps its sign
+   # where nothing does, at a line's end too
+   {:here "am i" :to "2-247" :at :word :previous-word '(some :letter)
+    :joins :previous :when capital-i? :print "am I"}
+   {:here "am i" :to "2-247" :at :word :when capital-i? :print "am I"}
    {:here "am i" :to "2-24" :at :word :previous-word '(some :letter)
-    :joins :previous :when previous-word-stands-apart?}
+    :joins :previous}
+   {:here "am i" :to "2-24" :at :word}
    {:here "among" :to "5-1" :at :word :joins :next
     :join-except ["still" :lower-prefix]}
    {:here "amongst" :to "5-1-34" :at :word}
-   {:here "an" :to "2" :at :word :needs-next-word true :joins :next}
+   # not before the pronoun I, where ⠂⡊ is AM I: an I is written out
+   {:here "an" :to "2" :at :word :needs-next-word true :joins :next
+    :not-after '(* (some :space) (set "iI") (! :letter))}
    {:here "anc" :to "1345-14" :before :consonant :after ["ial" "ies" "y"]}
    {:here "anc" :to "46" :at :not-start :word-ends (ends "anc 46")}
    {:here "and" :to "12346" :at :word :joins :next
@@ -390,7 +406,7 @@
    {:here "approach" :to "1-12346-16"}
    {:here "approv" :to "1-12346-1236" :after ["a" "e" "i"]
     :tags [:silent-e]}
-   {:here "approximate" :to "1-12346-1346" :after ["a" "e" "i"]}
+   {:here "approximat" :to "1-12346-1346" :after ["a" "e" "i"] :tags [:silent-e]}
    {:here "ar" :to "345" :at :part}
    {:here "are" :to "256" :between-words true :joins :both
     :when not-after-the-or-into?}
@@ -639,10 +655,11 @@
    {:here "cours" :to "456-14" :after ["e" "i"] :tags [:silent-e]}
    {:here "cy" :to "46" :at :ends}
    {:here "day" :to "5-145"}
-   {:here "deceipt" :to "145-14-1234-2345"}
+   {:here "deceit" :to "145-14-2345" :at :word}
    {:here "deceiv" :to "145-14-1236" :after ["a" "e" "i"] :tags [:silent-e]}
    {:here "decept" :to "145-14-1234-2345" :after ["i"]}
    {:here "decid" :to "145-14-145" :after ["a" "e" "i"] :tags [:silent-e]}
+   {:here "declar" :to "145-14-123" :after ["a" "e" "i"] :tags [:silent-e]}
    {:here "decision" :to "145-14-46-3456"}
    {:here "decisive" :to "145-14-46-1236"}
    {:here "defin" :to "145-124" :after ["e" "i"] :tags [:silent-e]}
@@ -977,8 +994,8 @@
    {:here "it" :to "1346" :at :word :next-word words-after-it :joins :next
     :tags [:special]}
    {:here "it" :to "1346" :at :word :previous-word words-before-it
-    :joins :both :join-only [:special]}
-   {:here "it" :to "1346" :at :word :joins :next :join-only [:special]
+    :joins :both :join-only [:special "a" "an" ;words-after-it ;words-before-it]}
+   {:here "it" :to "1346" :at :word :joins :next :join-only [:special "a" "an"]
     :tags [:special]}
    {:here "it" :to "56" :at :not-start :word-ends (ends "it 56")}
    # in CITY, whatever follows (citysearch, citywide)
@@ -1211,7 +1228,7 @@
    {:here "only" :to "456-135" :at :word :joins :next
     :join-except [:lower-prefix]}
    {:here "oong" :to true :at :not-start}
-   {:here "or" :to "246" :at :word :joins :next :join-only [:special]
+   {:here "or" :to "246" :at :word :joins :next :join-only [:special "a" "an"]
     :tags [:special]}
    {:here "or" :to "246" :at :not-start}
    {:here "order" :to "5-246"}
@@ -1323,6 +1340,7 @@
    {:here "qualitative" :to "456-12345-6-1236"}
    {:here "qualities" :to "456-12345-234"}
    {:here "quality" :to "456-12345"}
+   {:here "quant" :to "4-12345" :after ["ifi" "ify"]}
    {:here "quant" :to "12345-1345-2345" :at :part}
    {:here "quantitative" :to "4-12345-6-1236" :at :word}
    {:here "quantity" :to "4-12345" :at :word :joins :next
@@ -1465,7 +1483,8 @@
    {:here "sleep" :to "234-123-1234"}
    {:here "slept" :to "234-123-1234-2345"}
    {:here "slov" :to true :after ["ak" "en"]}
-   {:here "so" :to "234" :at :word :joins :next :join-only ["the"]}
+   # SO joins THAT (so that ⠎⠞), which goes on joining THE or IT
+   {:here "so" :to "234" :at :word :joins :next :join-only ["the" "that"]}
    # sequences as the other phrases ending in AS do (such as, as long as)
    {:here "so long as" :to "234-123-1245-1356" :at :word
     :after '(* (some :space) (+ "an" "An" "AN") (some :space)
@@ -1494,6 +1513,8 @@
    {:here "spoke" :to "126-13" :at :word-end}
    {:here "spoken" :to "126-13-26"}
    {:here "ss" :to "2346" :at :not-start :before :vowely}
+   # st standing alone (saint, street) takes the escape: ⠎⠞ is SO THAT
+   {:here "st" :to "6-234-2345" :at :word}
    {:here "st" :to "34" :at :part}
    {:here "st" :to "34" :before :digit}
    {:here "still" :to "34" :at :word :joins :next :join-only ["the"]}
@@ -1542,7 +1563,7 @@
     :join-except [:lower-prefix]}
    {:here "that" :to "2345" :at :word :joins :next :join-only ["the"]}
    {:here "that it" :to "2345-1346" :at :word :joins :next
-    :join-only [:special]}
+    :join-only [:special ;words-after-it]}
    # by analogy with THAT IT; like ITS, it doesn't join what follows
    {:here "that its" :to "2345-1346-234" :at :word}
    {:here "the" :to "2346" :at :word :joins :next
@@ -1856,7 +1877,8 @@
    [:punctuation "’" "678"]
    [:punctuation "—" "36-36"]
    [:punctuation "–" "6-36"]
-   [:sign "•" "2348-1567"]
+   # the filled bullet shaded, the hollow one hollow
+   [:sign "•" "234568-123567"]
    [:sign "◦" "2348-1567"]
    [:math "½" "18-348-128"]
    [:math "¼" "18-348-1458"]

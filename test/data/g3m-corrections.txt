@@ -65,7 +65,7 @@ bb's	⠰⠃⠃⠄⠎
 Mrs Smith	⡍⠗⠎⠀⡎⠍⠊⠹
 Ms Smith	⡍⠎⠀⡎⠍⠊⠹
 Mx Smith	⡍⠭⠀⡎⠍⠊⠹
-St Paul	⡎⠞⠀⡏⠡⠇
+St Paul	⠠⡎⠞⠀⡏⠡⠇
 Rt Hon	⡗⠞⠀⡓⠕⠝
 Dr Smith	⡙⠗⠀⡎⠍⠊⠹
 dure	⠙⠥⠗⠑
@@ -145,11 +145,11 @@ watercolor	⠺⠠⠻⠉⠕⠇⠪
 multitude	⠍⠇⠞⠞⠙
 multitudinous	⠍⠇⠞⠞⠙⠔⠳⠎
 # dot 8 where a mark could be misread: a straight quote that neither opens nor
-# closes a quote, . starting a word, punctuation between digits
+# closes a quote, . starting a word, punctuation between digits but . , :
 (f " ")	⢆⠰⠋⠀⢶⠀⢶⡰
 (var p "")	⢆⠧⠜⠀⠰⠏⠀⢶⢶⡰
 see ./run	⠎⠑⠑⠀⢲⣌⠗⠥⠝
-at 5:15 or 2,000	⠁⠞⠀⢑⢒⢁⢑⠀⠪⠀⢃⢂⢚⢚⢚
+at 5:15 or 2,000	⠁⠞⠀⢑⠒⢁⢑⠀⠪⠀⢃⠂⢚⢚⢚
 He said "Hello." and "yes"!	⡈⠦⠎⠙⠀⠶⡓⠑⠿⠕⠲⠶⠀⠯⠀⠶⠽⠱⠶⠖
 # Janet only: a quote after a symbol takes dot 8 (liblouis can't see the symbol)
 a \"b\" c	⠁⠀⣡⢶⠰⠃⣡⢶⠀⠰⠉
@@ -244,7 +244,7 @@ The boater floated, gloating, eating and dating.	⡮⠃⠕⠁⠞⠻⠀⠋⠇⠕�
 see ⠞⠁⠃ here	⠎⠑⠑⠀⣿⠞⠁⠃⣿⠀⠐⠓
 x⠁y	⠰⠭⣿⠁⣿⠰⠽
 (⠁⠃)	⢆⣿⠁⠃⣿⡰
-the cells ⠀⠿⠀ and	⠮⠉⠑⠿⠎⠀⣿⠀⠿⠀⣿⠀⠁⠝⠙
+the cells ⠀⠿⠀ and	⠮⠉⠑⠿⠎⠀⣿⠀⠿⠀⣿⠀⠯
 1⠃2	⢁⣿⠃⣿⢃
 # HAVEN'T, HADN'T and SHAN'T are their word's sign and dot 3 (§3.9)
 haven't	⠓⠄
@@ -355,7 +355,7 @@ as those	⠵⠘⠹
 As they	⡵⠈⠣
 such as we	⠎⠡⠵⠻
 as long as you	⠵⠇⠛⠵⠽
-as his	⠵⠀⠐⠦
+as his	⠵⠐⠦
 as Item	⠵⠀⡊⠞⠑⠍
 # -ESS after PR: suppress and oppress drop the E as press does; PP stays
 suppress	⠎⠥⠯⠗⠮
@@ -408,7 +408,6 @@ they are	⠈⠣⠜⠑
 he has	⠈⠦⠓⠁⠎
 dog are	⠙⠕⠛⠀⠲
 they are here	⠈⠣⠲⠐⠓
-this and	⠹⠀⠁⠝⠙
 cats and dogs	⠉⠁⠞⠎⠀⠯⠙⠕⠛⠎
 # -VALUATE: VALU then ATE
 evaluate	⠑⠧⠇⠾
@@ -446,3 +445,60 @@ rebuilt	⠪⠃⠇⠞
 buildable	⠃⠇⠙⠘
 built-in	⠃⠇⠞⠤⠔
 Build	⡃⠇⠙
+# DECEIT ⠙⠉⠞ as a whole word; DECLAR/E ⠙⠉⠇
+deceit	⠙⠉⠞
+declare	⠙⠉⠇
+declared	⠙⠉⠇⠫
+declaration	⠙⠉⠇⠠⠼
+# QUANTIF/Y is QUANTITY's sign and -IFY; "quantity from" stays spaced
+quantify	⠈⠟⠋
+quantification	⠈⠟⠋⠉⠠⠼
+# ACT in deactivat/e, ahead of EA
+deactivate	⠙⠑⠈⠁⠧⠾
+deactivation	⠙⠑⠈⠁⠧⠠⠼
+# AFTER in hereinafter; APPROXIMAT/E ⠁⠯⠭; copiable as copyable
+hereinafter	⠐⠓⠔⠁⠋
+approximate	⠁⠯⠭
+approximately	⠁⠯⠭⠸
+approximation	⠁⠯⠭⠼
+copiable	⠉⠏⠘
+# The filled bullet shaded, the hollow one hollow
+• one ◦ two	⢾⡷⠀⠐⠕⠀⢎⡱⠀⠞⠺⠕
+# IT and OR sequence with A and AN
+it a dog	⠭⠁⠀⠙⠕⠛
+or an apple	⠪⠂⠁⠯⠇⠑
+# IN with YOU, WHICH and "that it" too
+in you	⠔⠽
+in which	⠔⠱
+in that it	⠔⠞⠭
+# AS with the possessives that have signs of their own
+as his hat	⠵⠐⠦⠓⠁⠞
+as their hat	⠵⠸⠮⠓⠁⠞
+as whose hat	⠵⠘⠱⠓⠁⠞
+# IT joined on the left still joins a modal after it
+will it do	⠺⠭⠙
+can it have	⠉⠭⠓
+That it will not do it.	⡞⠭⠺⠝⠀⠙⠭⠲
+dogs it will	⠙⠕⠛⠎⠀⠭⠺
+# SO THAT, joining THE or IT; st and St take the escape
+so that the	⠎⠞⠮
+so that he	⠎⠞⠀⠈⠦
+St Kilda, Main St.	⠠⡎⠞⠀⡅⠊⠇⠙⠁⠂⠀⡍⠁⠔⠀⠠⡎⠞⠲
+# . , : plain between digits; other marks take dot 8; TO joins numbers
+3.1415 and 9"5	⢉⠲⢁⢙⢁⢑⠀⠯⠀⢊⢶⢑
+working 9 to 5	⠐⠺⠬⠀⢊⠖⢑
+# AND keeps its sign at a line's end
+this and	⠹⠀⠯
+it and	⠭⠯
+# AM I joins the word before and keeps its sign, at the end too; a capital I
+where am I	⠐⠱⠂⡊
+Where am I?	⡐⠱⠂⡊⠦
+Am I right?	⡂⡊⠀⠐⠗⠦
+so am i	⠎⠂⠊
+what am I to do?	⠫⠂⡊⠖⠙⠦
+# AN doesn't join the pronoun I: an I is written out (an Irish joins)
+an I	⠁⠝⠀⡊
+an Irish	⠂⡊⠗⠊⠩
+# janet-braille only: question marks standing for letters inside a word take dot 8, and the letters they join take no letter sign
+h??se	⠓⢦⢦⠎⠑
+b?d	⠃⢦⠙

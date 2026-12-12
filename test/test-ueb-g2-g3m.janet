@@ -32,7 +32,7 @@
    ["“Why?” he asked." "⣆⡱⠽⠦⣰⠀⠓⠑⠀⠁⠎⠅⠫⠲"]
    # dot 8 where a mark could be misread
    ["a;b, x . y, wow ! no, a:b, x?y" "⠁⠠⠆⠃⠂⠀⠰⠭⠀⢲⠀⠰⠽⠂⠀⠺⠪⠀⢖⠀⠝⠕⠂⠀⠁⢒⠃⠂⠀⠭⢦⠽"]
-   ["at 5:15, 2,000 men" "⠁⠞⠀⢑⢒⢁⢑⠂⠀⢃⢂⢚⢚⢚⠀⠍⠢"]
+   ["at 5:15, 2,000 men" "⠁⠞⠀⢑⠒⢁⢑⠂⠀⢃⠂⢚⢚⢚⠀⠍⠢"]
    ["Enough > less, 3>2" "⡢⠀⠠⡢⠀⠇⠑⠎⠎⠂⠀⢉⡢⢃"]
    # quotes: " is ⠶, with dot 8 unless it opens or closes a quote
    ["He said \"Hello.\" and \"yes\"!" "⡓⠑⠀⠎⠙⠀⠶⡓⠑⠇⠇⠕⠲⠶⠀⠯⠀⠶⠽⠑⠎⠶⠖"]

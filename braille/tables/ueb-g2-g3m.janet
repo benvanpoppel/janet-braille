@@ -59,16 +59,26 @@
 # only, so code reads back exactly.
 (def- ascii-shaped ["—" "←" "→" "⇐" "⇒"])
 
+(def- digit-cell
+  "A digit's cell, a-j with dot 8 (one cell is three bytes, so not a set)."
+  ~(+ "⢁" "⢃" "⢉" "⢙" "⢑" "⢋" "⢛" "⢓" "⢊" "⢚"))
+
 (def- g3m-punctuation
   "G3M's rules for punctuation in context: dot 8 where a mark could be
   misread (inside a word, spaced, between digits, a straight quote that
   neither opens nor closes a quote, . starting a word), the dot-6
   escapes, the spaced dash; each reads back as its mark wherever it
-  stands."
+  stands, but for the plain . , : between digits (3.14), which read back
+  so only there: elsewhere their cells are UEB's."
   (seq [sn :in g3m-signs/signs
         :unless (some |(or (<= 97 $ 122) (<= 65 $ 90)) (sn :here))]
+    (def between-digits (and (sn :priority) (index-of (sn :to) ["2" "25" "256"])))
     (merge (g3m/sign-rule sn)
-           {:back (if (index-of (string/trim (sn :here)) ascii-shaped) false
+           {:back (cond
+                    (index-of (string/trim (sn :here)) ascii-shaped) false
+                    between-digits
+                    {:here (ubr (sn :to)) :to (sn :here) :tags [:symbol]
+                     :before digit-cell :after digit-cell :priority 1}
                     {:here (ubr (sn :to)) :to (sn :here) :tags [:symbol]})})))
 
 # UEB rules this table writes its own way: its symbols, its quotes, and

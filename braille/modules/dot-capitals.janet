@@ -48,7 +48,8 @@
   {:dot 0x40 :phrase "6-6" :phrase-end "6-3"
    :skip ["56" "6"]          # a letter sign or dot-6 escape before the capital
    :no-dot ["6" "36" "56"]   # cells that never take the dot (⡠ ⡤ ⡰ are symbols)
-   :literal nil})
+   :literal nil
+   :inner-ok nil})            # (fn [m]): may this sign have a capital inside?
 
 (def- upper? g/upper?)
 
@@ -117,7 +118,9 @@
            (some |(in cw $) (range (m :start) (m :end))))
       (or (all |(not (g/letter-cp? (in cps $))) (range (m :start) (m :end)))
           (and (= len 1) (index-of :letter (m :tags)) (not (index-of :letsign (m :tags)))))
-      # A capital can only start a sign.
+      # A capital can only start a sign, unless the table's :inner-ok says
+      # this sign may have one inside (G3M's AM I, ⠂⡊), writing it itself.
+      (and (opts :inner-ok) ((opts :inner-ok) m)) true
       (> (- (in uc (m :end)) (in uc (min (m :end) (inc (m :start))))) 0) false
       true)))
 

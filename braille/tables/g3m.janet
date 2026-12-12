@@ -220,7 +220,7 @@
   "The rule for one sign (see signs.janet): the sign itself, with its
   contexts as patterns."
   [sn]
-  (def r (merge sn {:tags [:sign ;(get sn :tags [])] :sign sn :print (sn :here)}))
+  (def r (merge sn {:tags [:sign ;(get sn :tags [])] :sign sn :print (or (sn :print) (sn :here))}))
   (each k context-keys (when-let [x (sn k)] (put r k (pattern x))))
   (when (sn :forward-only) (put r :back false))
   # Signs that write EAR as EA then R (swear, beard, rear ...) write it
@@ -245,14 +245,28 @@
 
 (def- contraction-set (tabseq [c :in signs/letter-groups] c true))
 
+(defn- marks-join-letters?
+  "Do question marks run between these letters and more letters,
+  standing for letters inside one word (h??se, b?d)?"
+  [cps start end]
+  (defn mark? [c] (= c 63))
+  (var i (dec start))
+  (while (mark? (get cps i)) (-- i))
+  (var j end)
+  (while (mark? (get cps j)) (++ j))
+  (or (and (< i (dec start)) (>= i 0) (g/letter-cp? (get cps i)))
+      (and (> j end) (g/letter-cp? (get cps j 32)))))
+
 (defn- letsign-ok?
   "Alone, not after a digit, and not joined by an apostrophe to a word
   before it, nor (a single letter) to one after it: you'd, y'all, but
-  Mr's and bb's take the letter sign."
+  Mr's and bb's take the letter sign. Nor where question marks join the
+  letters to more, inside a word (h??se ⠓⢦⢦⠎⠑)."
   [m &opt group]
   (def cps (get-in m [:ctx :cps]))
   (def before (get cps (dec (m :start))))
   (and (not-part? m)
+       (not (marks-join-letters? cps (m :start) (m :end)))
        (or group
            (not (and (= (get cps (m :end)) 39) (g/letter-cp? (get cps (inc (m :end)) 32)))))
        (not (and (= before 39) (g/letter-cp? (get cps (- (m :start) 2) 32))))
@@ -326,10 +340,10 @@
 
 (def- titles
   "Titles that are clusters but read as no sign without the letter sign,
-  so take none (§6.1e): Mr, Mrs, Ms, Mx, St, Rt, and Dr, as DURE alone
+  so take none (§6.1e): Mr, Mrs, Ms, Mx, Rt, and Dr, as DURE alone
   is written out. Fr, Sr, Lt and the like keep it, since ⡋⠗ is FRIEND,
   ⡎⠗ SURE, ⡇⠞ LET."
-  {"mr" true "mrs" true "ms" true "mx" true "st" true "rt" true "dr" true})
+  {"mr" true "mrs" true "ms" true "mx" true "rt" true "dr" true})
 
 (defn- plain-letters?
   "Every character of s one of the plain letters a-z: the letter sign
@@ -363,7 +377,8 @@
 # hook goes among G3M's own (below), after joining and the short signs.
 # G3M adds two exceptions of its own (caps-guard).
 
-(def- caps (dot-capitals/module))
+# AM I may have its capital I inside it (⠂⡊), written by its own rule.
+(def- caps (dot-capitals/module {:inner-ok |(= "am i" (get-in $ [:rule :sign :here]))}))
 (def- emph (emphasis/module))
 
 (def- upper? g/upper?)
@@ -571,7 +586,8 @@
   that the word before has joined onto is written out, not contracted:
   they are ⠈⠣⠜⠑, he was ⠈⠦⠺⠁⠎. Glued to the line's end, its sign would
   read as punctuation. Standing apart it keeps its sign (dog are ⠙⠕⠛⠀⠲).
-  AND there is written out, as AT and TO are: this and ⠹⠀⠁⠝⠙."
+  (AND always keeps its sign; AT, AN and TO are written out at a line's
+  end by their own rules.)"
   [segs ctx]
   (def cps (ctx :cps))
   (for i 0 (length segs)
@@ -586,11 +602,7 @@
                  (= 1 (length (seg :out)))
                  (not= [0x2800] (tuple ;(L :out)))
                  (> (seg :start) (L :end) -1))
-        (put segs i (merge seg {:out (array ;w)}))))
-    # AND, like AT and TO, is written out at a line's end, joined or not
-    (when (and at-end (= here "and") (= [0x282F] (tuple ;(seg :out)))
-               (= :word (get-in seg [:rule :at])))
-      (put segs i (merge seg {:out @[0x2801 0x281D 0x2819]}))))
+        (put segs i (merge seg {:out (array ;w)})))))
   segs)
 
 (def- is-after-marks
