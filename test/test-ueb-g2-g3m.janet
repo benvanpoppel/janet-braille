@@ -28,6 +28,8 @@
    # dot-8 digits; G3M's symbols
    ["(2024) cost $5 & more." "⢆⢃⢚⢃⢙⡰⠀⠉⠕⠌⠀⣙⢑⠀⣯⠀⠍⠲"]
    ["Email Ben@example.com" "⡑⠍⠁⠊⠇⠀⡃⠢⣁⠑⠭⠁⠍⠏⠇⠑⢲⠉⠕⠍"]
+   # G3M's curly double quotes, ⣆ and ⣰
+   ["“Why?” he asked." "⣆⡱⠽⠦⣰⠀⠓⠑⠀⠁⠎⠅⠫⠲"]
    # dot 8 where a mark could be misread
    ["a;b, x . y, wow ! no, a:b, x?y" "⠁⠠⠆⠃⠂⠀⠰⠭⠀⢲⠀⠰⠽⠂⠀⠺⠪⠀⢖⠀⠝⠕⠂⠀⠁⢒⠃⠂⠀⠭⢦⠽"]
    ["at 5:15, 2,000 men" "⠁⠞⠀⢑⢒⢁⢑⠂⠀⢃⢂⢚⢚⢚⠀⠍⠢"]

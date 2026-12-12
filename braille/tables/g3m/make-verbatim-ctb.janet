@@ -66,7 +66,7 @@
 (def symbols @[])
 (let [seen @{"?" true}]
   (each [kind c d] s/characters
-    (unless (or (seen c) (v/letters c) (= d "0") (= c "“"))
+    (unless (or (seen c) (v/letters c) (= d "0"))
       (put seen c true)
       (array/push symbols [kind c d (and (>= (first c) 128) (ascii-shaped? d))]))))
 
@@ -115,7 +115,7 @@
 # character, but for a few non-ASCII signs: letters
 # a-z as in grade 1, capitals with dot 7, digits a-j with dot 8,
 # punctuation and symbols as in G3M. ? is plain ⠦ only after a letter or
-# digit and takes dot 8 elsewhere, since ⠦ is also “.
+# digit and takes dot 8 elsewhere, as in G3M.
 #
 # Generated from janet-braille's braille/tables/g3m-verbatim.janet by
 # braille/tables/g3m/make-verbatim-ctb.janet; change that, not this.
@@ -147,8 +147,5 @@ include en-g3m-chars.uti
 (line "# Signs written as ASCII is (— as --): forward only, so -- reads back as --")
 (each [kind c d ascii] symbols
   (when ascii (line "noback always " c " " d)))
-(line "# “ is ⠦ too: ⠦ starting a word reads back as “, since ? there is 2368")
-(line "noback always “ 236")
-(line "nofor begword “ 236")
 (file/close f)
 (eprint "wrote " (place "en-g3m-chars.uti") " and " (place "en-g3m-verbatim.ctb"))

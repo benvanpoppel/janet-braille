@@ -145,12 +145,11 @@ watercolor	⠺⠠⠻⠉⠕⠇⠪
 multitude	⠍⠇⠞⠞⠙
 multitudinous	⠍⠇⠞⠞⠙⠔⠳⠎
 # dot 8 where a mark could be misread: a straight quote that neither opens nor
-# closes a quote, ” alone, . starting a word, punctuation between digits
+# closes a quote, . starting a word, punctuation between digits
 (f " ")	⢆⠰⠋⠀⢶⠀⢶⡰
 (var p "")	⢆⠧⠜⠀⠰⠏⠀⢶⢶⡰
 see ./run	⠎⠑⠑⠀⢲⣌⠗⠥⠝
 at 5:15 or 2,000	⠁⠞⠀⢑⢒⢁⢑⠀⠪⠀⢃⢂⢚⢚⢚
-x ” y	⠰⠭⠀⢴⠀⠰⠽
 He said "Hello." and "yes"!	⡈⠦⠎⠙⠀⠶⡓⠑⠿⠕⠲⠶⠀⠯⠀⠶⠽⠱⠶⠖
 # Janet only: a quote after a symbol takes dot 8 (liblouis can't see the symbol)
 a \"b\" c	⠁⠀⣡⢶⠰⠃⣡⢶⠀⠰⠉
@@ -191,8 +190,10 @@ Definable, dependably, achievability; an unavoidable, readable, considerable tas
 He hasn't; she wasn't.	⡈⠦⠀⠦⠄⠆⠀⠈⠩⠀⠴⠄⠲
 # FORE isn't in forest, foreign, forensic, forever; it is in forestall
 The forest, foreign, forensic, forever; forestall, forehead.	⡮⠋⠪⠑⠌⠂⠀⠋⠪⠑⠊⠛⠝⠂⠀⠋⠪⠢⠎⠊⠉⠂⠀⠋⠪⠐⠑⠆⠀⠘⠿⠌⠁⠿⠂⠀⠘⠿⠓⠙⠲
-# A free-standing “ is 6-236
-He said “ and left.	⡈⠦⠎⠙⠀⠠⠦⠀⠯⠸⠧⠲
+# Curly double quotes have cells of their own, ⣆ and ⣰, standing free too
+He said “ and left.	⡈⠦⠎⠙⠀⣆⠀⠯⠸⠧⠲
+x ” y	⠰⠭⠀⣰⠀⠰⠽
+“Why?” he asked.	⣆⡐⠫⠦⣰⠀⠈⠦⠐⠵⠫⠲
 # GET(T) after FOR drops -able's a too
 Gettable, forgettable, unforgettable.	⡛⠞⠘⠂⠀⠋⠪⠛⠞⠘⠂⠀⠬⠋⠪⠛⠞⠘⠲
 # Exactly three spaced full stops are an ellipsis; a longer run is not
@@ -204,7 +205,7 @@ Marriages, carriages; marriaged.	⡍⠜⠗⠊⠁⠛⠱⠂⠀⠉⠜⠗⠊⠁⠛�
 # FACTO (de facto, ipso facto) is written out
 De facto and ipso facto, a factor.	⡙⠑⠀⠋⠁⠉⠞⠕⠀⠯⠊⠏⠎⠕⠀⠋⠁⠉⠞⠕⠂⠀⠁⠀⠈⠖⠪⠲
 # IS, contracted or not, keeps its space after punctuation, IS NOT included
-Tom, my cat, is yellow; it, is not. “Yes” is not.	⡞⠕⠍⠂⠀⠸⠜⠉⠁⠞⠂⠀⠊⠎⠀⠽⠑⠿⠕⠺⠆⠀⠭⠂⠀⠒⠝⠲⠀⠦⡽⠱⠴⠀⠒⠝⠲
+Tom, my cat, is yellow; it, is not. “Yes” is not.	⡞⠕⠍⠂⠀⠸⠜⠉⠁⠞⠂⠀⠊⠎⠀⠽⠑⠿⠕⠺⠆⠀⠭⠂⠀⠒⠝⠲⠀⣆⡽⠱⣰⠀⠒⠝⠲
 # -plicable, -plicably, -plicability, -plicabilities drop the I, and the A before B; -plication drops the first I
 Applicable, inexplicably, applicability, applicabilities; an application.	⡁⠯⠇⠉⠘⠂⠀⠔⠭⠏⠇⠉⠃⠸⠂⠀⠁⠯⠇⠉⠘⠞⠂⠀⠁⠯⠇⠉⠘⠞⠎⠆⠀⠂⠁⠯⠇⠉⠠⠼⠲
 # PRACTITIONER is 4-3456-56-3456-12456
@@ -436,3 +437,12 @@ were there	⠶⠀⠐⠮
 has there	⠦⠀⠐⠮
 is therefore	⠊⠎⠀⠹⠋
 be therein	⠆⠀⠐⠮⠔
+# BUILD and BUILT, and their forms
+build	⠃⠇⠙
+built	⠃⠇⠞
+building	⠃⠇⠙⠬
+builders	⠃⠇⠙⠻⠎
+rebuilt	⠪⠃⠇⠞
+buildable	⠃⠇⠙⠘
+built-in	⠃⠇⠞⠤⠔
+Build	⡃⠇⠙

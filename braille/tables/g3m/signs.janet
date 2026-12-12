@@ -207,7 +207,7 @@
    "bear" "became" "because" "becom" "before" "begin" "behav" "behind"
    "belief" "believ" "belong" "below" "beneath" "beside" "best"
    "better" "between" "beyond" "blind" "body" "book" "both" "braill"
-   "break" "brief" "bring" "broken" "cannot" "caus" "certain" "chang"
+   "break" "brief" "bring" "broken" "build" "cannot" "caus" "certain" "chang"
    "character" "check" "chief" "child" "choice" "choos" "chose"
    "chosen" "circumstanc" "clar" "clear" "clos" "comes" "coming"
    "conceiv" "concern" "consider" "consist" "continu" "control"
@@ -264,7 +264,6 @@
    {:here "!" :to "2358" :when (complement word-final-mark?)}
    # a straight quote that neither opens nor closes a quote takes dot 8
    {:here "\"" :to "23568" :when (fn [m] (not (plain-quote? m)))}
-   # ” standing alone would read as WAS
    # E then NESS after a word's E (completeness ⠉⠍⠏⠇⠑⠞⠑⠰⠎), where EN
    # took the E N (⠢⠑⠮)
    {:here "avoid" :to "1-1236-145"}
@@ -280,7 +279,6 @@
    {:here "restroom" :to "1235-15-34-1235-134" :at :word-start}
    {:here "sth" :to "234-1456" :at :not-start :after ["ete" "etic"]}
    {:here "variation" :to "4-1236-6-3456"}
-   {:here "”" :to "3568" :before '(+ :bot :space) :after '(+ :eot :space)}
    {:here "'ll" :to "3-123456" :at :ends}
    {:here "'re" :to "3-1235" :at :ends}
    {:here "'s" :to "3-234" :at :ends}
@@ -546,6 +544,9 @@
    {:here "blindfold" :to "12-123-124-4-135" :at :word}
    {:here "blindness" :to "12-123-56-234" :at :word-end}
    {:here "blinds" :to "12-123-234" :at :word-end}
+   # BUILD and BUILT anywhere (building ⠃⠇⠙⠬, rebuilt ⠪⠃⠇⠞)
+   {:here "build" :to "12-123-145"}
+   {:here "built" :to "12-123-2345"}
    {:here "blish" :to "12-123-146" :at :not-start}
    {:here "bodies" :to "12-145-234" :at :word-end}
    {:here "bodily" :to "12-145-456" :at :word}
@@ -1847,8 +1848,10 @@
    [:sign "→" "36-6-267"]
    [:sign "⇐" "358-3678"]
    [:sign "⇒" "3678-6-267"]
-   [:punctuation "“" "236"]
-   [:punctuation "”" "356"]
+   # cells of their own, which nothing else uses: ⠦ and ⠴ are word
+   # signs, and a quote read as one (or one read as a quote) was wrong
+   [:punctuation "“" "2378"]
+   [:punctuation "”" "5678"]
    [:punctuation "‘" "378"]
    [:punctuation "’" "678"]
    [:punctuation "—" "36-36"]

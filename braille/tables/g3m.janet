@@ -309,20 +309,12 @@
 
 (def quote-rules
   "Whatever print uses for an apostrophe is ⠄ (the fold reads ’ as '); a
-  ’ is the closing single quote ⣠ only where it closes a ‘ (§2). A
-  free-standing “ is ⠠⠦."
+  ’ is the closing single quote ⣠ only where it closes a ‘ (§2)."
   [{:here "'" :to "678" :tags [:symbol] :priority 1
     :when (fn [m]
             (def ctx (m :ctx))
             (and (= (get-in ctx [:orig-cps (m :start)]) 0x2019)
-                 (closing-quote? (ctx :orig-cps) (m :start))))}
-   # “ standing free, with blanks (or a line's start or end) on both
-   # sides, is ⠠⠦: ⠦ alone would read as a word.
-   {:here "“" :to "6-236" :tags [:punctuation] :priority 1
-    :when (fn [m]
-            (def cps ((m :ctx) :cps))
-            (and (words/space? (get cps (dec (m :start))))
-                 (words/space? (get cps (m :end)))))}])
+                 (closing-quote? (ctx :orig-cps) (m :start))))}])
 
 (defn- consonant-cluster?
   "Two or more letters and no vowel (y counts as one): Mr, gh, bg, hmm.

@@ -23,11 +23,11 @@
    ["Ben_van-Poppel@gmail.com" "⡃⠑⠝⣤⠧⠁⠝⠤⡏⠕⠏⠏⠑⠇⣁⠛⠍⠁⠊⠇⠲⠉⠕⠍"]
    # nothing contracts: and, the, ing, -ation
    ["and the singing nation" "⠁⠝⠙⠀⠞⠓⠑⠀⠎⠊⠝⠛⠊⠝⠛⠀⠝⠁⠞⠊⠕⠝"]
-   # ? is plain only after a letter or digit, and not before one; ⠦
-   # starting a word is “
-   ["“Hi?” a?b x ? y (q?) x?1" "⠦⡓⠊⠦⠴⠀⠁⢦⠃⠀⠭⠀⢦⠀⠽⠀⢆⠟⠦⡰⠀⠭⢦⢁"]
+   # ? is plain only after a letter or digit, and not before one; the
+   # curly quotes are ⣆ and ⣰
+   ["“Hi?” a?b x ? y (q?) x?1" "⣆⡓⠊⠦⣰⠀⠁⢦⠃⠀⠭⠀⢦⠀⠽⠀⢆⠟⠦⡰⠀⠭⢦⢁"]
    ["regex (?:a|b)?" "⠗⠑⠛⠑⠭⠀⢆⢦⠒⠁⣸⠃⡰⢦"]
-   ["--“there” “_You_”" "⠤⠤⠦⠞⠓⠑⠗⠑⠴⠀⠦⣤⡽⠕⠥⣤⠴"]])
+   ["--“there” “_You_”" "⠤⠤⣆⠞⠓⠑⠗⠑⣰⠀⣆⣤⡽⠕⠥⣤⣰"]])
 
 (var failures 0)
 (defn check [what got want]

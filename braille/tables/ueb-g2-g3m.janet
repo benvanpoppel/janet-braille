@@ -75,7 +75,7 @@
 # the grade 1 indicator for : ; . (here they take dot 8 instead).
 (defn- ueb-only? [r]
   (or (and (r :pairs) (get (r :pairs) ","))
-      (index-of (r :here) ["\"" "‘" "’"])
+      (index-of (r :here) ["\"" "‘" "’" "“" "”"])
       (= (r :here) '(set ":;"))
       (and (= (r :here) ".") (index-of :needs-grade-1 (get r :tags [])))))
 
@@ -101,10 +101,7 @@
                              (= open 0x2018))))))
      :to "678" :tags [:symbol]
      :back {:here (ubr "678") :to "’" :tags [:symbol]}}
-    {:here "’" :to "3" :tags [:symbol] :back false}
-    # ⠦ starting a word opens a quote; elsewhere it is ? (or HIS, alone).
-    {:here "“" :to "236" :tags [:symbol]
-     :back {:here (ubr "236") :at :word-start :after '(* (! :blank) :cell) :to "“" :tags [:symbol]}}])
+    {:here "’" :to "3" :tags [:symbol] :back false}])
 
 (def back-rules
   # UEB's, but for its own escape for unknown characters

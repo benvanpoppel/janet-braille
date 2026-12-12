@@ -138,7 +138,7 @@
 
 # A letter sign typed before letters that need none reads as the letters
 (each [braille want] [["⠰⠝⠑" "ne"] ["⠰⠎⠑" "se"] ["⠰⠎⠺" "sw"] ["⠝⠑" "ne"] ["⠛⠀⠰⠝⠑" "go ne"]
-                      ["⢆⠰⠝⠑⡰" "(ne)"] ["⠦⠰⠎⠺⠴" "“sw”"] ["⠰⡝⡑" "NE"]
+                      ["⢆⠰⠝⠑⡰" "(ne)"] ["⣆⠰⠎⠺⣰" "“sw”"] ["⠰⡝⡑" "NE"]
                       # and left out where the table writes one
                       ["⠎⠺" "sw"] ["⠛⠀⠎⠺" "go sw"] ["⢆⠎⠺⡰" "(sw)"] ["⠝⠺" "new"]
                       # letters read as nonsense signs give way to a known word
