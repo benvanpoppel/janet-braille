@@ -168,7 +168,7 @@
 (def words-after-in
   ["all" "among" "amongst" "fact" "general" "her" "here" "hers" "him"
    "his" "many" "me" "more" "most" "my" "one" "order" "our" "ours"
-   "part" "short" "that it" "that the" "theese" "their" "theirs" "theose"
+   "part" "short" "some" "that it" "that the" "theese" "their" "theirs" "theose"
    "there" "time" "what" "which" "whom" "whose" "you" "your" "yours"])
 
 (def as-pronouns
