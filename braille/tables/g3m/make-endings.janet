@@ -115,7 +115,22 @@
 (eprint "\r" n " words")
 
 (def f (file/open (or out "braille/tables/g3m/endings.janet") :w))
-(file/write f ``# Closed lists of word endings for G3M's suffix and infix signs: a
+(file/write f ``# braille/tables/g3m/endings.janet - closed lists of word endings for G3M's
+# suffix and infix signs
+#
+# This file is part of janet-braille.
+#
+# janet-braille is free software; you are free to copy and/or modify
+# it under the terms of the GNU General Public License (GPL) as
+# published by the Free Software Foundation - version 3 or, at your
+# option, any later version.
+#
+# janet-braille is distributed in the hope that it will be useful, but
+# without any warranty; without even the implied warranty of
+# merchantability or fitness for a particular purpose. See the file
+# COPYING for further details.
+
+# Closed lists of word endings for G3M's suffix and infix signs: a
 # sign contracts only where the rest of the word, from the sign on, is
 # one of its endings. Made by make-endings.janet from the word list
 # (every ending the sign contracted then), and editable by hand.

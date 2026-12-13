@@ -516,3 +516,21 @@ password	⠏⠁⠮⠘⠺
 sentiment	⠎⠢⠞⠊⠰⠞
 smother	⠎⠍⠘⠕
 chemotherapy	⠡⠑⠍⠕⠹⠻⠁⠏⠽
+# The table audit (December 2026): disc and disk written out (DIS kept in discuss); RE before -draft and -draw keeps the d; ALLOW after a consonant but f; treason, teenager, merchandised; AS MANY joins; am I'm takes no letter sign
+disk	⠙⠊⠎⠅
+disc	⠙⠊⠎⠉
+discus	⠙⠊⠎⠉⠥⠎
+Discworld	⡙⠊⠎⠉⠸⠺
+discuss	⠲⠉⠥⠮
+redraft	⠪⠙⠗⠁⠋⠞
+redraw	⠪⠙⠗⠁⠺
+shallow	⠩⠸⠬
+hallowed	⠓⠸⠬⠫
+disallow	⠲⠸⠬
+fallow	⠋⠁⠿⠕⠺
+flying	⠋⠸⠬
+treason	⠞⠗⠂⠎⠕⠝
+teenager	⠞⠑⠢⠁⠛⠻
+merchandised	⠍⠻⠡⠯⠊⠵⠫
+as many	⠵⠸⠍
+am I'm	⠂⡊⠄⠍

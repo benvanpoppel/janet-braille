@@ -33,35 +33,29 @@
   [m]
   (not (index-of (previous-word m) ["the" "into"])))
 
-(defn- joining-words
-  "Words with a sign that joins whatever word follows (cached per table)."
-  [t]
-  (or (t :g3m/joining-words)
-      (let [ws @{}]
-        (each r (get-in t [:forward :rules])
-          (when (and (= (r :joins) :next) (nil? (r :join-only)) (nil? (r :next-word))
-                     (index-of (r :at) [:word :word-start]))
-            (put ws (r :here) true)))
-        (put t :g3m/joining-words ws)
-        ws)))
-
 (defn capital-i?
   "Is the match's last letter a capital I (am I)?"
   [m]
   (= 0x49 (get-in m [:ctx :orig-cps (dec (m :end))])))
 
-(defn previous-word-stands-apart?
-  "Is the word before the match one that doesn't join the next word
-  anyway? (\"when am I\": WHEN joins AM already.)"
-  [m]
-  (not ((joining-words (get-in m [:ctx :table])) (previous-word m))))
+(def closing-marks
+  "Marks that may close a word: . , ; : ! ? … and closing brackets and
+  quotes. The text the rules and hooks see is folded, so ’ is ' here."
+  [46 44 59 58 33 63 0x2026 41 93 125 0x201D 34 39])
+
+(defn word-cp?
+  "Is c a letter or a digit?"
+  [c]
+  (and c (or (g/letter-cp? c) (words/digit? c))))
 
 # ------------------------------------------------------------------
 # Dot 8 on a mark where it could be misread (§2)
 
 (def- gap? words/space?)
-(defn- closing-mark? [c]
-  (or (index-of c [41 93 125 34 46 44 59 58 33 63 0x201D 0x2019 0x2026])))
+(defn- closing-mark?
+  "A closing mark, but not the apostrophe."
+  [c]
+  (and (not= c 39) (index-of c closing-marks)))
 
 (defn word-final-mark?
   "Does a ? or ! end a word: straight after a letter or digit, or after
@@ -72,10 +66,8 @@
   Anywhere else it takes dot 8 (a!b, ?word, word )?, a ? b, (?), 3!4)."
   [m]
   (def cps (get-in m [:ctx :cps]))
-  (defn word-cp? [c] (and c (or (g/letter-cp? c) (<= 48 c 57))))
   (var i (dec (m :start)))
-  (while (and (>= i 0) (index-of (get cps i) [41 93 125 34 39 0x201D 0x2019
-                                              63 33 46 44 59 58 0x2026]))
+  (while (and (>= i 0) (index-of (get cps i) closing-marks))
     (-- i))
   (var j (m :end))
   (while (index-of (get cps j) [63 33]) (++ j))
@@ -96,7 +88,7 @@
   (def before2 (get cps (- i 2)))
   (def after (get cps (m :end)))
   (def dash? |(index-of $ [45 0x2013 0x2014]))
-  (def wordy? |(and $ (or (g/letter-cp? $) (<= 48 $ 57))))
+  (def wordy? word-cp?)
   (def mark? |(and $ (not (gap? $)) (not (wordy? $))))
   (or # one of a pair around a single mark or symbol ("[" ","): plain on
       # both sides, whatever the mark inside takes

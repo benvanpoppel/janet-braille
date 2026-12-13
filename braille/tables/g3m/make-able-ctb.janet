@@ -20,8 +20,10 @@
 #   janet braille/tables/g3m/make-able-ctb.janet > able-rules.ctb
 #
 # Each rule is a liblouis `match`: what may come before the short form
-# (the start of a word, a letter, or one of its prefixes), the short form
-# with its a or i, then b and le, ly or ilit.
+# (the start of a word, a letter, or one of its prefixes, less those its
+# :not-before rules out), the short form with its a or i, then b and le,
+# ly or ilit. A condition a pattern can't say (:when) is an error, so the
+# two tables can't quietly differ.
 
 (import ../../../braille :as b)
 (import ../g3m :as g3m)
@@ -41,10 +43,28 @@
     (string "(^|!%a)(" (string/join (map either-case some) "|") ")"
             (if (index-of "" ps) "?" ""))))
 
+(def- consonants (string/bytes "bcdfghjklmnpqrstvwxz"))
+
+(defn- excluded?
+  "Does prefix p end in what the sign's :not-before rules out?"
+  [p nb]
+  (and nb (not (empty? p))
+       (cond
+         (= nb :consonant) (truthy? (index-of (last p) consonants))
+         (indexed? nb) (truthy? (some |(string/has-suffix? $ p) nb))
+         (errorf "can't write :not-before %q as a liblouis pattern" nb))))
+
 (defn- pre-pattern [sn]
+  # Conditions a match pattern can't say would make the tables differ.
+  (each k [:when :previous-word]
+    (when (sn k) (errorf "%s: can't write %s as a liblouis pattern" (sn :here) k)))
+  (when (and (sn :not-before) (not (sn :word-starts)))
+    (errorf "%s: :not-before only goes with :word-starts here" (sn :here)))
   (cond
     (sn :before) (string/join (map either-case (sn :before)) "|")
-    (sn :word-starts) (prefixes (sn :word-starts))
+    # :not-before: leave out the prefixes it rules out
+    (sn :word-starts) (prefixes (filter |(not (excluded? $ (sn :not-before)))
+                                        (sn :word-starts)))
     (= (sn :at) :word-start) "^|!%a"
     (= (sn :at) :not-start) "%a"
     "-"))

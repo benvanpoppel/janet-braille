@@ -101,7 +101,9 @@ at about 90 ms a line (a Raspberry Pi 5).
   G3M in everything else, settings included.
 - `braille/tables/g3m/make-able-ctb.janet`: writes en-g3m.ctb's rules for short
   forms before -able/-ible (they drop that a or i) from the G3M table's
-  own `able-rules`, so the two tables agree.
+  own `able-rules`, so the two tables agree. Which short forms take
+  -able or -ible, and with which vowel, is the hand-editable list in
+  `braille/tables/g3m/able-vowels.janet`.
 
 ## Others
 

@@ -37,6 +37,8 @@
 (import ../modules/accents)
 (import ../words)
 (import ./g3m/signs :as signs)
+(import ./g3m/predicates :as pr)
+(import ./g3m/able-vowels)
 
 # ------------------------------------------------------------------
 # Characters
@@ -106,9 +108,9 @@
 
 (var ear-as-ea
   ``Write EAR inside a word, not starting a syllable, as EA then R (⠂⠗:
-  heart ⠓⠂⠗⠞)? This is the older grade 2 form, which some readers
+  pearl ⠏⠂⠗⠇)? This is the older grade 2 form, which some readers
   prefer. true (the default): yes; false: EAR is always ⠑⠜, as in
-  modern grade 2 (heart ⠓⠑⠜⠞). Either way it is ⠑⠜ starting a
+  modern grade 2 (pearl ⠏⠑⠜⠇). Either way it is ⠑⠜ starting a
   syllable (earn, unearned) and in a weak one (linear, nuclear). Set
   it with (b/set-table-setting path "ear-as-ea" false), or the
   command's -s ear-as-ea=false.``
@@ -260,7 +262,7 @@
 (defn- letsign-ok?
   "Alone, not after a digit, and not joined by an apostrophe to a word
   before it, nor (a single letter) to one after it: you'd, y'all, but
-  Mr's and bb's take the letter sign. Nor where question marks join the
+  Fr's and bb's take the letter sign. Nor where question marks join the
   letters to more, inside a word (h??se ⠓⢦⢦⠎⠑)."
   [m &opt group]
   (def cps (get-in m [:ctx :cps]))
@@ -270,7 +272,7 @@
        (or group
            (not (and (= (get cps (m :end)) 39) (g/letter-cp? (get cps (inc (m :end)) 32)))))
        (not (and (= before 39) (g/letter-cp? (get cps (- (m :start) 2) 32))))
-       (not (and before (<= 48 before 57)))))
+       (not (words/digit? before))))
 
 (defn- closing-quote?
   "Does the ’ at `at` close a quote? Print uses ’ for the apostrophe too.
@@ -289,7 +291,7 @@
     (def after (get cps (inc j)))
     (and (= (in cps j) 0x2019) before
          (not (words/blank? before))
-         (not (and after (or (g/letter-cp? after) (<= 48 after 57))))))
+         (not (pr/word-cp? after))))
   (defn close-later? [j]
     (var k (inc j))
     (var found false)
@@ -407,7 +409,7 @@
     # In a capital phrase, a sign ending in cell 6 (IA) is spelt out
     # where ⠄ would follow it, so ⠠⠄ can't be taken for the phrase's end:
     # directly before the close (BOHEMIA ⠃⠕⠓⠑⠍⠊⠁⠠⠄, not ⠍⠠⠠⠄) or an
-    # apostrophe (AUSTRALIA'S ⠜⠇⠊⠁⠄⠎) (§1.2).
+    # apostrophe (AUSTRALIA'S ⠡⠌⠗⠁⠇⠊⠁⠄⠎) (§1.2).
     (and (> (m :end) (m :start)) (ends-in-6? m) (in-phrase? ctx (m :start))
          (or (some (fn [[_ e]] (= e (m :end))) (dot-capitals/phrases ctx))
              (index-of (get cps (m :end)) [39 0x2019])))
@@ -424,6 +426,11 @@
             (words/after-digit? m))))
 
 (defn- tag? [seg tag] (index-of tag (get seg :tags [])))
+
+(defn- blank-seg?
+  "Is the segment's output a single blank cell (a space kept)?"
+  [seg]
+  (= [0x2800] (tuple ;(seg :out))))
 
 # ------------------------------------------------------------------
 # Joining (§3) is the library's joining module: each sign's :joins,
@@ -492,7 +499,7 @@
                    plain (short-plain (sn :here))]
           (def R (get segs (inc i)))
           (def joined (and R (g/letter-cp? (get cps (R :start) 32))
-                           (not (= [0x2800] (tuple ;(R :out))))))
+                           (not (blank-seg? R))))
           (unless joined
             (put seg :out (array ;(b/cells/utf8-decode plain))))))
       segs)))
@@ -511,22 +518,24 @@
 (def able-rules
   ``A short form before -able, -ably, -ability, -abilities, or the same
   with i, drops that a or i (dependable ⠙⠏⠘, dependably ⠙⠏⠃⠸,
-  definable ⠙⠋⠘): for each short form's sign (signs/able-stems), the
-  stem with its a or i, written as the sign, before b and le, ly or
-  ilit. A short form's signs count, with what may come before them, but
-  not one that writes the stem out letter by letter (an exception, as
-  READ before d, j, m ...); a sign that may start anywhere must start the
-  word or follow one of able-prefixes (unavoidable), so that a stem
-  inside another word (rang in frangible) isn't taken for it.``
+  definable ⠙⠋⠘): for each short form's sign (signs/able-stems) that
+  takes them (g3m/able-vowels.janet), the stem with its a or i, written
+  as the sign, before b and le, ly or ilit. A short form's signs count,
+  with what may come before them, but not one that writes the stem out
+  letter by letter (an exception, as READ before d, j, m ...); a sign
+  that may start anywhere must start the word or follow one of
+  able-prefixes (unavoidable), so that a stem inside another word (rang
+  in frangible) isn't taken for it.``
   (seq [sn :in signs/signs
         :when (and (string? (sn :to)) (string/find "-" (sn :to))
                    (index-of (sn :here) signs/able-stems)
+                   (able-vowels/able-vowels (sn :here))
                    (or (nil? (sn :at)) (able-position (sn :at)))
                    # not a sign that writes the stem out (an exception)
                    (not= (sn :to) (plain-dots (sn :here)))
                    # nor one with conditions after it of its own
                    (all |(nil? (sn $)) [:not-after :word-ends :next-word]))
-        v :in ["a" "i"]]
+        v :in (map string/from-bytes (able-vowels/able-vowels (sn :here)))]
     (def where
       (cond
         (sn :at) {:at (able-position (sn :at))}
@@ -554,17 +563,18 @@
     (def seg (in segs i))
     (def L (in segs (dec i)))
     (def R (get segs (inc i)))
-    (def last-print (last (filter |(not (words/blank? $))
-                                  (array/slice cps (L :start) (L :end)))))
+    # the cheap tests first; then the last print before ARE a dash
     (when (and (= "are" (get-in seg [:rule :sign :here]))
                (= 0x2824 (last (L :out)))
-               (index-of last-print [0x2013 0x2014]))
+               (index-of (last (filter |(not (words/blank? $))
+                                       (array/slice cps (L :start) (L :end))))
+                         [0x2013 0x2014]))
       (if (= dash-are "spaced")
         (do (array/insert segs i (sg/indicator (seg :start) "0" [:space]))
             (++ i))
         # Joined: the sign where the next word follows with no blank
         # (they sequence), otherwise ⠜⠑.
-        (unless (and R (not= [0x2800] (tuple ;(R :out)))
+        (unless (and R (not (blank-seg? R))
                      (g/letter-cp? (get cps (R :start) 32)))
           (put segs i (merge seg {:out @[0x281C 0x2811]})))))
     (++ i))
@@ -579,7 +589,7 @@
 (def- line-end-marks
   "What may follow a word at a line's end: . , ; : ! ? … and closing
   quotes and brackets (’ reads as ' here)."
-  [46 44 59 58 33 63 0x2026 41 93 125 0x201D 34 39])
+  pr/closing-marks)
 
 (defn- line-end-low-hook
   "At the end of a line (nothing but punctuation after it), a low sign
@@ -593,22 +603,21 @@
   (for i 0 (length segs)
     (def seg (in segs i))
     (def L (get segs (dec i) {:out [0x2800] :end -1}))
-    # The line's end: only punctuation marks after it, no space (a space
-    # after means more follows: back-search translates a word so)
-    (def at-end (all |(index-of $ line-end-marks) (slice cps (seg :end))))
-    (def here (get-in seg [:rule :sign :here]))
-    (when-let [w (written-low here)]
-      (when (and at-end
-                 (= 1 (length (seg :out)))
-                 (not= [0x2800] (tuple ;(L :out)))
-                 (> (seg :start) (L :end) -1))
+    (when-let [w (written-low (get-in seg [:rule :sign :here]))]
+      (when (and (= 1 (length (seg :out)))
+                 (not (blank-seg? L))
+                 (> (seg :start) (L :end) -1)
+                 # The line's end: only punctuation marks after it, no
+                 # space (a space after means more follows: back-search
+                 # translates a word so)
+                 (all |(index-of $ line-end-marks) (slice cps (seg :end))))
         (put segs i (merge seg {:out (array ;w)})))))
   segs)
 
 (def- is-after-marks
   "Punctuation that IS keeps its space after: , ; : . ! ? … ) ] } ” ’ \" '
   (’ reads as ' here)."
-  [44 59 58 46 33 63 0x2026 41 93 125 0x201D 34 39])
+  pr/closing-marks)
 
 (defn- is-after-punct-hook
   "IS, contracted or not, keeps its space after punctuation: it, is not
@@ -616,7 +625,6 @@
   Where joining took the space away, it goes back."
   [segs ctx]
   (def cps (ctx :cps))
-  (defn blank? [seg] (= [0x2800] (tuple ;(seg :out))))
   (var i 1)
   (while (< i (length segs))
     (def seg (in segs i))
@@ -625,7 +633,7 @@
     (when (and (= (g/lower-cp (get cps s 32)) (chr "i"))
                (= (g/lower-cp (get cps (inc s) 32)) (chr "s"))
                (not (g/letter-cp? (get cps (+ s 2) 32)))
-               (not (blank? L))
+               (not (blank-seg? L))
                (words/blank? (get cps (dec s)))
                (index-of (get cps (dec (L :end))) is-after-marks))
       (array/insert segs i (sg/indicator s "0" [:space]))
