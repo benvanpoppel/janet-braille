@@ -1035,10 +1035,14 @@
    {:here "learn" :to "123-1345"}
    {:here "least" :to "45-123" :at :word :joins :next
     :join-except [:lower-prefix]}
-   {:here "leav" :to "45-1236" :after ["a" "e" "i"] :tags [:silent-e]}
+   # Compoundable signs whose letters don't begin a syllable (§: a sign
+   # starting with a consonant only where it does): not in cleavage, bless,
+   # smother, chemotherapy, grange, orange, bright, fright, wright, tweak,
+   # sword (WORD after a consonant only after a second s: password)
+   {:here "leav" :to "45-1236" :after ["a" "e" "i"] :tags [:silent-e] :not-before ["c"]}
    {:here "left" :to "456-1236"}
    {:here "length" :to "123-1245-1456"}
-   {:here "less" :to "5-123"}
+   {:here "less" :to "5-123" :not-before ["b"]}
    {:here "let" :to "123-2345" :word-starts ["" "in" "out" "re" "un"]
     :word-ends ["" "s"]}
    {:here "letter" :to "123-1235"}
@@ -1124,7 +1128,7 @@
     :join-except [:lower-prefix]}
    {:here "most" :to "45-134" :at :ends}
    {:here "mostly" :to "45-134-456" :at :word}
-   {:here "mother" :to "5-134"}
+   {:here "mother" :to "5-134" :not-before ["s" "che"]}
    {:here "mov" :to "134-1236" :after ["a" "e" "i"] :tags [:silent-e]}
    {:here "ms" :to "6-134-234" :at :begins}
    {:here "much" :to "134-16" :at :word}
@@ -1237,6 +1241,9 @@
    {:here "organ" :to "456-246" :word-starts ["" "dis" "un"]}
    {:here "organic" :to "456-246-14"}
    {:here "origin" :to "4-246"}
+   # OTHER inside a word after a consonant (brother ⠃⠗⠘⠕), as a sign
+   # starting with a vowel may be
+   {:here "other" :to "45-135" :at :not-start :before :consonant :not-before ["chem"]}
    {:here "other" :to "45-135" :at :word :joins :next
     :join-except [:lower-prefix]}
    {:here "other so" :to "45-135-0-234" :at :word :joins :next
@@ -1351,7 +1358,7 @@
    {:here "question" :to "5-12345"}
    {:here "quick" :to "12345-13"}
    {:here "quite" :to "12345" :at :word :joins :next :join-only ["the"]}
-   {:here "rang" :to "4-1235" :after ["ab" "e" "ing"] :tags [:silent-e]}
+   {:here "rang" :to "4-1235" :after ["ab" "e" "ing"] :tags [:silent-e] :not-before ["g" "o"]}
    {:here "rather" :to "1235" :at :word :joins :next :join-only ["the"]}
    {:here "rd" :to true :before :digit}
    {:here "re" :to "246" :word-starts ["" "dis" "in" "ir" "mis" "un"]
@@ -1417,7 +1424,7 @@
    {:here "rever" :to "246-1236-12456" :at :begins}
    {:here "revision" :to "246-1236-46-3456"}
    {:here "ri" :to "1235-24" :after ["sa" "se" "si"]}
-   {:here "right" :to "5-1235"}
+   {:here "right" :to "5-1235" :not-before ["b" "f" "w"]}
    {:here "room" :to "1235-134"}
    {:here "rul" :to "456-1235" :after ["abil" "abl" "e" "ing"]
     :tags [:silent-e]}
@@ -1604,7 +1611,8 @@
    {:here "thus" :to "1456-234" :at :word}
    {:here "thyself" :to "1456-13456-124" :at :word}
    {:here "ti" :to "2345-24" :after ["sa" "se" "si"]}
-   {:here "tim" :to "5-2345" :after ["abil" "abl" "e" "ing"]
+   # not the tim of sentiment, centimetre
+   {:here "tim" :to "5-2345" :after ["abil" "abl" "e" "ing"] :not-after ["ent"]
     :tags [:silent-e]}
    {:here "timeshare" :to "5-2345-45-146"}
    {:here "timet" :to true :before '(* :letter :letter) :after ["er" "re"]}
@@ -1694,7 +1702,7 @@
    {:here "wasn't" :to "356-3" :at :word :no-join-before true}
    {:here "watch" :to "2456-16"}
    {:here "we" :to "12456" :at :word :joins :next :join-only ["the"]}
-   {:here "weak" :to "45-12456"}
+   {:here "weak" :to "45-12456" :not-before ["t"]}
    {:here "wear" :to "45-356"}
    {:here "week" :to "2456-13"}
    {:here "well" :to "2456-123"}
@@ -1753,7 +1761,8 @@
    {:here "woman" :to "2456-134-1345"}
    {:here "women" :to "2456-134-26"}
    {:here "won't" :to "2456-3" :at :word}
-   {:here "word" :to "45-2456"}
+   {:here "word" :to "45-2456" :not-before :consonant}
+   {:here "word" :to "45-2456" :before ["ss"]}
    {:here "work" :to "5-2456"}
    {:here "world" :to "456-2456"}
    {:here "worse" :to "2456-234" :at :word}

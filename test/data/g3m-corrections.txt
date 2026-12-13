@@ -502,3 +502,17 @@ an Irish	⠂⡊⠗⠊⠩
 # janet-braille only: question marks standing for letters inside a word take dot 8, and the letters they join take no letter sign
 h??se	⠓⢦⢦⠎⠑
 b?d	⠃⢦⠙
+# Compoundable signs where their letters don't begin a syllable: only a sign starting with a vowel, after a consonant
+brother	⠃⠗⠘⠕
+neither	⠝⠑⠊
+bright	⠃⠗⠣⠞
+upright	⠥⠏⠐⠗
+bless	⠃⠇⠑⠮
+tweak	⠞⠺⠂⠅
+orange	⠕⠗⠁⠝⠛⠑
+cleavage	⠉⠇⠂⠧⠚
+sword	⠎⠺⠪⠙
+password	⠏⠁⠮⠘⠺
+sentiment	⠎⠢⠞⠊⠰⠞
+smother	⠎⠍⠘⠕
+chemotherapy	⠡⠑⠍⠕⠹⠻⠁⠏⠽
