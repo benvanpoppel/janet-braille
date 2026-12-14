@@ -536,3 +536,6 @@ as many	⠵⠸⠍
 am I'm	⠂⡊⠄⠍
 in some way	⠔⠐⠎⠺⠁⠽
 in something	⠔⠀⠸⠎
+anyway	⠈⠯⠺⠁⠽
+any way	⠈⠯⠀⠺⠁⠽
+in any way	⠔⠀⠈⠯⠀⠺⠁⠽

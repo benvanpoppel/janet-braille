@@ -387,6 +387,9 @@
    {:here "any" :to "4-12346" :at :word :joins :next
     :join-except [:lower-prefix]}
    {:here "any how" :to "4-12346-0-4-346" :at :word}
+   # ANY doesn't sequence with WAY, which would read as anyway
+   {:here "any way" :to "4-12346-0-2456-1-13456" :at :word}
+   {:here "any ways" :to "4-12346-0-2456-1-13456-234" :at :word}
    {:here "any where" :to "4-12346-0-5-156" :at :word}
    {:here "anybody" :to "45-12346" :at :word :joins :next
     :join-except [:lower-prefix]}
@@ -395,6 +398,8 @@
     :join-except [:lower-prefix]}
    {:here "anything" :to "456-12346" :at :word :joins :next
     :join-except [:lower-prefix]}
+   {:here "anyway" :to "4-12346-2456-1-13456" :at :word}
+   {:here "anyways" :to "4-12346-2456-1-13456-234" :at :word}
    {:here "anywhere" :to "4-12346-5-156" :at :word}
    {:here "appear" :to "45-1"}
    {:here "appoint" :to "1-12346-2345"}
