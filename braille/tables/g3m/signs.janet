@@ -205,7 +205,7 @@
    "will" "would"])
 
 (def words-before-of
-  ["couple" "each" "enough" "few" "less" "more" "much" "one" "out"])
+  ["couple" "each" "enough" "few" "less" "more" "much" "one" "out" "part"])
 
 
 # Short forms: the words of the manual's compoundable two-cell word
@@ -1605,7 +1605,7 @@
    {:here "trans" :to "4-356" :at :not-end}
    {:here "treacher" :to "2345-2-16-12456" :at :not-end}
    {:here "treason" :to "2345-1235-2-234-135-1345"}
-   {:here "tribut" :to "2345-1235-12-2345" :after ["a" "e" "i"]
+   {:here "tribut" :to "2345-1235-12-2345" :after ["a" "e" "i" "o"]
     :tags [:silent-e]}
    {:here "true" :to "2345-1235" :at :word-end}
    {:here "truly" :to "2345-1235-456" :at :word-end}
@@ -1677,7 +1677,8 @@
    {:here "weak" :to "45-12456" :not-before ["t"]}
    {:here "wear" :to "45-356"}
    {:here "week" :to "2456-13"}
-   {:here "well" :to "2456-123"}
+   # not in jewel's doubled l (jeweller, jewellery)
+   {:here "well" :to "2456-123" :not-before ["je"]}
    {:here "went" :to "5-12456" :at :word :joins :next
     :join-except [:lower-prefix]}
    {:here "were" :to "2356" :between-words true :joins :both}
