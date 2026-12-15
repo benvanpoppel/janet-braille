@@ -21,6 +21,7 @@
 # name. They take and give what Dot's liblouis functions do.
 
 (import ../braille :as b)
+(import ./unicode)
 
 (def- log @"")
 
@@ -80,3 +81,12 @@
   (def res @{:text (r :text) :input-pos (r :input-pos) :output-pos (r :output-pos)})
   (when cursor (put res :cursor (r :cursor)))
   res)
+
+(defn braille-describe-char
+  "What is at code point i of cps (a line, as code points): [start end
+  name], end exclusive. An emoji however many characters it takes, by
+  its emoji name (\"thumbs up: medium skin tone\"); anything else by
+  Unicode's name, in lower case. Nil past the end. Not a liblouis
+  function: for Dot's describe-char."
+  [cps i]
+  (unicode/describe cps i))

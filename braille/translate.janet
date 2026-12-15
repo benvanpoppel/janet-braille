@@ -31,6 +31,7 @@
 # are joined into the output and its position maps.
 
 (import ./cells)
+(import ./unicode)
 (import ./grammar :as g)
 (import ./table :as tb)
 (import ./regex)
@@ -235,7 +236,9 @@
             (array/push segs @{:start (x :start) :end (x :end) :out (x :out)
                                :tags (x :tags) :rule (x :rule) :m x}))
         (set pos (x :end)))
-      (do (array/push segs ((ctx :undefined-fn) pos)) (++ pos))))
+      (let [u ((ctx :undefined-fn) pos)]
+        (array/push segs u)
+        (set pos (max (inc pos) (u :end))))))
   {:segments segs})
 
 (defn- undefined [d ctx cs ce]
@@ -245,6 +248,43 @@
              (tb/units (f m) (d :dir))
              (slice (ctx :orig-cps) cs ce)))
   @{:start cs :end ce :out out :tags [:undefined] :m m})
+
+(defn- compact-cells
+  "The compact form of code points cps: each as ⢥ and then its value in
+  three bytes, high first, each byte the cell of that number (byte |
+  U+2800), so a zero byte is a blank cell and the value always ends
+  three cells on (é ⢥⠀⠀⣩, 🎉 ⢥⠁⣳⢉)."
+  [cps]
+  (def out @[])
+  (each cp cps
+    (array/push out 0x28A5)
+    (each shift [16 8 0]
+      (array/push out (bor 0x2800 (band (brshift cp shift) 0xFF)))))
+  out)
+
+(defn- undefined-at
+  "The segment for a character no rule writes, at code point cs. With
+  the mode {:unhandled ...} (forward): :mark, the full cell ⣿; :omit,
+  nothing; :compact, ⢥ and its value in three cells (see
+  compact-cells); each for
+  the whole character as typed (an emoji with its skin tone, a flag:
+  unicode/cluster-end). A variation selector or skin tone left on its
+  own, after a character the table writes, is dropped by :mark and
+  :omit. Otherwise (:code, or no mode) the table's own :undefined."
+  [d ctx cs]
+  (def mode (ctx :unhandled))
+  (if (or (nil? mode) (= mode :code))
+    (undefined d ctx cs (inc cs))
+    (let [orig (ctx :orig-cps)
+          ce (unicode/cluster-end orig cs)
+          cps (slice orig cs ce)
+          m @{:text (ctx :text) :start cs :end ce :ctx ctx :tags [:undefined]
+              :match (cells/utf8-encode cps)}
+          out (case mode
+                :compact (compact-cells cps)
+                :omit @[]
+                (if (all unicode/invisible? cps) @[] @[0x28FF]))]
+      @{:start cs :end ce :out out :tags [:undefined] :m m})))
 
 (defn- join [segs n]
   # Segments -> output units and position maps.
@@ -335,7 +375,12 @@
   (put ctx :dirtable d)
   (put ctx :candidates @{})
   (put ctx :c2b (cp->byte matched))
-  (put ctx :undefined-fn (fn [cs] (undefined d ctx cs (inc cs))))
+  # {:unhandled :mark} (or :omit, :compact, :code) among the modes: how
+  # a character no rule writes is shown (see undefined-at). Forward only.
+  (when (= dir :forward)
+    (when-let [u (find |(and (dictionary? $) (has-key? $ :unhandled)) (ctx :modes))]
+      (put ctx :unhandled (u :unhandled))))
+  (put ctx :undefined-fn (fn [cs] (undefined-at d ctx cs)))
   (def segs @[])
   (var pos 0)
   (while (< pos n)
@@ -345,8 +390,9 @@
             (array/push segs @{:start (m :start) :end (m :end) :out (m :out)
                                :tags (m :tags) :rule (m :rule) :m m}))
         (set pos (m :end)))
-      (do (array/push segs (undefined d ctx pos (inc pos)))
-        (++ pos))))
+      (let [u (undefined-at d ctx pos)]
+        (array/push segs u)
+        (set pos (max (inc pos) (u :end))))))
   (put ctx :segments segs)
   (var segs segs)
   (each h (d :hooks)
