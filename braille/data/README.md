@@ -13,12 +13,3 @@ the file; the list may be copied and redistributed under them.
 
 A word list of your own can be words alone, one a line, most common
 first, or `word<TAB>cost` lines; lines starting with # are skipped.
-
-`UnicodeData.txt` and `emoji-test.txt`: Unicode's own lists of every
-character's name and of every emoji and emoji sequence (Unicode and
-Emoji 18.0; https://www.unicode.org/Public/), for `braille/unicode`:
-what a character is called, for an editor's describe-char. They are
-searched only when a name is asked for, never as a table loads or
-translates. Copyright © 1991-2026 Unicode, Inc.; they may be copied and
-redistributed under the Unicode License v3, in `UNICODE-LICENSE.txt`
-here (also https://www.unicode.org/license.txt).

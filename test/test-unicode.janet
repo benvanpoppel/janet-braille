@@ -1,5 +1,5 @@
 # test/test-unicode.janet - tests: characters a table has no braille
-# for, as a mark, left out, or in compact form; and their names
+# for, as a mark, left out, or in compact form
 #
 # This file is part of janet-braille.
 #
@@ -14,7 +14,6 @@
 # COPYING for further details.
 
 (import ../braille :as b)
-(import ../braille/unicode)
 (import ../braille/cells)
 
 (var failures 0)
@@ -55,17 +54,6 @@
 (check "text without such characters is as it was"
        (tr "The quick brown fox, \u201cquoted\u201d \u2013 3.14" :mark)
        (tr "The quick brown fox, \u201cquoted\u201d \u2013 3.14"))
-
-# Names: an emoji as a whole, wherever the cursor is in it
-(def line (cells/utf8-decode "A\u00e9 \U01f44d\U01f3fd \u4e2d\uac00\n"))
-(check "a letter" (unicode/describe line 0) [0 1 "latin capital letter a"])
-(check "an accented letter" (unicode/describe line 1) [1 2 "latin small letter e with acute"])
-(check "an emoji with its skin tone" (unicode/describe line 3) [3 5 "thumbs up: medium skin tone"])
-(check "the cursor on the skin tone" (unicode/describe line 4) [3 5 "thumbs up: medium skin tone"])
-(check "a CJK ideograph" (unicode/describe line 6) [6 7 "cjk unified ideograph-4e2d"])
-(check "a Hangul syllable" (unicode/describe line 7) [7 8 "hangul syllable ga"])
-(check "a control character, by its old name" (unicode/describe line 8) [8 9 "line feed (lf)"])
-(check "past the end" (unicode/describe line 9) nil)
 
 (if (zero? failures)
   (printf "unicode: %d cases passed" n)
